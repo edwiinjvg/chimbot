@@ -39,7 +39,7 @@ Los demás comandos de descargas y buscadores usan APIs de terceros (están en c
 ## `.on` / `.off`
 
 Del grupo (admins): `antilink welcome modoadmin autosticker detect antidelete antiviewonce reaction gifs nsfw`.
-`reaction` (reaccionar con emojis a los mensajes, máx. uno cada 5 s por grupo) viene apagado en los grupos nuevos.
+`reaction` (reaccionar con emojis a los mensajes, máx. uno cada 5 s por grupo) viene encendido en los grupos nuevos; `gifs` y `detect`, apagados.
 Del bot (owner): `autolevelup autoread self antiprivate anticall antispam`.
 
 ## Crear un comando

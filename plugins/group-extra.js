@@ -10,6 +10,7 @@ let handler = async (m, { conn, text, command, participants }) => {
 
     // Etiqueta a todos sin mostrar los @
     case 'hidetag':
+    case 'tag':
     case 'ht':
     case 'tagall':
     case 'all': {
@@ -39,7 +40,7 @@ let handler = async (m, { conn, text, command, participants }) => {
   }
 }
 
-handler.command = ['del', 'delete', 'borrar', 'hidetag', 'ht', 'tagall', 'all', 'resetlink', 'revoke']
+handler.command = ['del', 'delete', 'borrar', 'hidetag', 'tag', 'ht', 'tagall', 'all', 'resetlink', 'revoke']
 handler.group = true
 handler.admin = true
 handler.botAdmin = true
