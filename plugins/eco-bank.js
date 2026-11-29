@@ -1,4 +1,5 @@
 import { economia } from '../lib/economia.js'
+import { caja } from '../lib/helpers/caja.js'
 
 const cfg = economia.banco
 
@@ -31,7 +32,12 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
     user.coins -= totalDescontar
     user.bank += cantidad
 
-    return m.reply(`- _Guardaste *${cantidad}* monedas en el banco._ 🏦\n- _*Comisión cobrada:* ${comision} monedas._ 🤖\n- _*Dinero en el banco:* ${user.bank} monedas._ 🪙\n- _*Tu saldo actual:* ${user.coins} monedas_ 💰`)
+    const texto = caja(' 🏦 *「 BANCO 」* 🏦', [
+      ` _Guardaste: *${cantidad}* monedas._ 🪙`,
+      ` _En el banco: *${user.bank}* monedas._ 🏦`,
+      ` _En mano: *${user.coins}* monedas._ 💰`
+    ])
+    return m.reply(`${texto}\n- _Comisión del bot: *${comision}* monedas._ 🤖`)
   }
 
   if (!Number.isInteger(cantidad) || cantidad <= 0) return m.reply('_Ingresa una cantidad válida para retirar._')
