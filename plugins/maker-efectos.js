@@ -2,27 +2,27 @@ import sharp from 'sharp'
 import { getBuffer } from '../lib/helpers/http.js'
 import { subirArchivo } from '../lib/helpers/upload.js'
 import { defaultProfilePic } from '../lib/helpers/ui.js'
-import { getTarget, tag } from '../lib/simple.js'
+import { getTarget } from '../lib/simple.js'
 
 const api = 'https://api.some-random-api.com/canvas/'
 
-// Efectos sobre una foto: comando -> [ruta de la API, texto (sin texto = solo la imagen)]
+// Efectos sobre una foto: comando -> ruta de la API
 const efectosFoto = {
-  simp: ['misc/simpcard', u => `_¡${u} es un simp certificado!_ 😆`],
-  horny: ['misc/horny', u => `_${u} tiene licencia para estar horny._ 🥵`],
-  wasted: ['overlay/wasted', u => `_${u} se murió._ 💀`],
-  carcel: ['overlay/jail', u => `_${u} se fue preso._ 🚔`],
-  passed: ['overlay/passed', u => `_${u} pasó la misión._ 🏆`],
-  comunista: ['overlay/comrade', u => `_${u} es comunista._ ☭`],
-  triggered: ['overlay/triggered', u => `_${u} está furioso._ 😡`],
-  corazon: ['misc/heart'],
-  arcoiris: ['overlay/gay'],
-  vidrio: ['overlay/glass'],
-  byn: ['filter/greyscale'],
-  invertir: ['filter/invert'],
-  sepia: ['filter/sepia'],
-  pixelar: ['filter/pixelate'],
-  borroso: ['filter/blur']
+  simp: 'misc/simpcard',
+  horny: 'misc/horny',
+  wasted: 'overlay/wasted',
+  carcel: 'overlay/jail',
+  passed: 'overlay/passed',
+  comunista: 'overlay/comrade',
+  triggered: 'overlay/triggered',
+  corazon: 'misc/heart',
+  arcoiris: 'overlay/gay',
+  vidrio: 'overlay/glass',
+  byn: 'filter/greyscale',
+  invertir: 'filter/invert',
+  sepia: 'filter/sepia',
+  pixelar: 'filter/pixelate',
+  borroso: 'filter/blur'
 }
 const aliasFoto = { simpcard: 'simp', jail: 'carcel', preso: 'carcel', comrade: 'comunista', heart: 'corazon', gris: 'byn', blur: 'borroso', pixel: 'pixelar' }
 
@@ -92,14 +92,10 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
 
   await m.espera('🎨')
   try {
-    const ruta = foto ? efectosFoto[foto][0] : efectosTexto[conTexto]
+    const ruta = foto ? efectosFoto[foto] : efectosTexto[conTexto]
     const query = new URLSearchParams({ ...params, avatar: await linkFoto(conn, m, who) })
     const image = await getBuffer(`${api}${ruta}?${query}`, { timeout: 45_000 })
-    const textoFoto = foto && efectosFoto[foto][1]
-    await conn.sendMessage(m.chat, {
-      image,
-      ...(textoFoto ? { caption: textoFoto(`*${tag(who)}*`), mentions: [who] } : {})
-    }, { quoted: m })
+    await conn.sendMessage(m.chat, { image }, { quoted: m })
   } catch (e) {
     console.error(`❌ ${command}:`, e.message)
     await m.reply(global.messages.error)
