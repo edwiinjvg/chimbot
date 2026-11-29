@@ -13,7 +13,7 @@ let handler = async (m, { user }) => {
   user.exp += xpRecompensa
 
   return m.reply(`
-- _Reclamaste tu recompensa diaria, obtuviste:_
+- _Reclamaste tu recompensa diaria, obtienes:_
 - _*${recompensa}* monedas._ 🪙
 - _*${xpRecompensa}* XP._ ✨
 - _*${diamantesRecompensa}* diamantes._ 💎`.trim())

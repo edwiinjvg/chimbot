@@ -12,7 +12,7 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
 
   const cantidad = Number(args[0])
   if (!Number.isInteger(cantidad) || cantidad <= 0) {
-    return m.reply(`_Ingresa una cantidad válida para transferir._\n_Uso correcto: *${usedPrefix}${command} <cantidad> @usuario*_`)
+    return m.reply(`_Ingresa una cantidad válida para transferir._`)
   }
 
   if (cantidad < cfg.minimo) {

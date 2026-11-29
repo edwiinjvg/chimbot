@@ -7,7 +7,7 @@ let handler = async (m, { text }) => {
   const data = global.db.data.users[targetJid]
 
   if (!data?.registered) {
-    return m.reply(`_*${tag(targetJid)}* no está registrado._`, { mentions: [targetJid] })
+    return m.reply(`_*${tag(targetJid)}* no está registrado, no se puede mostrar su nivel._`, { mentions: [targetJid] })
   }
 
   const { level, role, exp } = data

@@ -61,7 +61,7 @@ const seccionNsfw = [' 🔞 *「 ACCIONES +18 」* 🔞', [
 ]]
 // Fotos por categoría: salen solas de los archivos de storage/data/nsfw/ (lib/helpers/nsfw.js)
 const seccionesFotos = () => {
-  const precio = `💎 ${economia.fotoNsfw.diamantes} c/u`
+  const precio = `💎 ${economia.fotoNsfw.diamantes}`
   return [
     [` 🔞 *「 HENTAI 」* (${precio})`, comandosMenu('hentai')],
     [` 🔞 *「 NSFW 」* (${precio})`, comandosMenu('nsfw')]

@@ -8,7 +8,7 @@ let handler = async (m, { conn, text }) => {
   const u = global.db.data.users[targetJid]
 
   if (!u) {
-    return m.reply('Ese man no existe en la base de datos 💀')
+    return m.reply('_Usuario no registrado, no se puede mostrar su perfil._')
   }
 
   const mentions = [targetJid]

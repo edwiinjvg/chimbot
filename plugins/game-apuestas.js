@@ -32,10 +32,10 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   args = limpios // si etiquetas al bot, se ignora la mención y se juega contra él
 
   const uso = {
-    cf: `_Usa *${usedPrefix}cf <cara|sello> <cantidad>* para apostar monedas._ 🪙\n_Contra otro usuario: *${usedPrefix}cf @usuario <cara|sello> <cantidad>*._`,
-    ruleta: `_Usa *${usedPrefix}ruleta <rojo|negro|verde> <cantidad>* para apostar monedas._ 🪙\n_*Rojo* y *negro* pagan x2, *verde* paga x14._`,
-    dado: `_Usa *${usedPrefix}dado <cantidad>* para apostar monedas._ 🪙\n_Tiras un dado contra el bot, si hay empate gana la casa._\n_Contra otro usuario: *${usedPrefix}dado @usuario <cantidad>*._`,
-    ppt: `_Usa *${usedPrefix}ppt <piedra|papel|tijera> <cantidad>* para apostar monedas._ 🪙\n_Contra otro usuario: *${usedPrefix}ppt @usuario <cantidad>*._`
+    cf: `- _Usa *${usedPrefix}cf <cara|sello> <cantidad>* para apostar monedas._\n- _Contra otro usuario: *${usedPrefix}cf @usuario <cara|sello> <cantidad>*._`,
+    ruleta: `- _Usa *${usedPrefix}ruleta <rojo|negro|verde> <cantidad>* para apostar monedas._\n- _*Rojo* y *negro* pagan x2, *verde* paga x14._`,
+    dado: `- _Usa *${usedPrefix}dado <cantidad>* para apostar monedas contra el bot._\n- _Contra otro usuario: *${usedPrefix}dado @usuario <cantidad>*._`,
+    ppt: `- _Usa *${usedPrefix}ppt <piedra|papel|tijera> <cantidad>* para apostar monedas contra el bot._\n- _Contra otro usuario: *${usedPrefix}ppt @usuario <cantidad>*._`
   }
 
   const eleccion = cmd === 'dado' ? null : (args[0] || '').toLowerCase()
@@ -49,7 +49,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   if (cantidad < apuestaMinima) return m.reply(`_La apuesta mínima es de *${apuestaMinima}* monedas._`)
 
   if (user.coins < cantidad) {
-    return m.reply(`_No tienes suficientes monedas para apostar *${cantidad}*._ 🪙\n\n_Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
+    return m.reply(`- _No tienes suficientes monedas para apostar *${cantidad}*._ 🪙\n- _Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
   }
 
   user.coins -= cantidad
@@ -65,7 +65,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
 
     titulo = '  🪙 *「 CARA/SELLO 」* 🪙'
     ancho = 17
-    detalle = [`  *ESCOGISTE: _${eleccion}._*`, `  *CAYÓ: _${salio}._*`]
+    detalle = [`  _Escogiste: *${eleccion}*._`, `  _Cayó: *${salio}*._`]
     gif = `cf-${salio}`
   }
 
@@ -78,7 +78,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
 
     titulo = '  🎡 *「 RULETA 」* 🎡'
     ancho = 16
-    detalle = [`  *APOSTASTE A: _${eleccion}._*`, `  *CAYÓ EN: _${emoji} ${numero}_.*`]
+    detalle = [`  _Apostaste a: *${eleccion}*._`, `  _Cayó en: ${emoji} *${numero}*._`]
     gif = `ruleta-${numero}`
   }
 

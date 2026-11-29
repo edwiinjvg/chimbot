@@ -17,11 +17,11 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
     const target = m.pn(getTarget(m, ''))
     if (!target) return m.reply('_Menciona a un usuario o responde su mensaje para proponerle ser tu pareja._')
 
-    if (target === m.sender) return m.reply('_No puedes hacerte pareja de ti mismo, eso sería raro..._ 💀')
+    if (target === m.sender) return m.reply('_No puedes hacerte pareja de ti mismo, rarito_ 💀')
 
     const targetUser = initUser(target)
     if (targetUser.marry) {
-      return m.reply(`_Esa persona ya tiene pareja. No puedes robarle la pareja a ${tag(targetUser.marry)}._ 💔`, { mentions: [target, targetUser.marry] })
+      return m.reply(`_Esa persona ya tiene pareja. Te quieren robar la pareja ${tag(targetUser.marry)}._ 💔`, { mentions: [target, targetUser.marry] })
     }
 
     const existing = [...pendingProposals.values()].find(p =>
@@ -88,7 +88,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
   }
 
   if (['terminar', 'romper'].includes(command)) {
-    if (!user.marry) return m.reply('_No tienes pareja como para terminar una relación, perdedor._ 😹')
+    if (!user.marry) return m.reply('_No tienes a quien terminarle, perdedor._ 😹')
 
     const partner = user.marry
     const partnerUser = global.db.data.users[partner]

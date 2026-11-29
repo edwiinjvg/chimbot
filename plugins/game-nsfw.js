@@ -5,15 +5,15 @@ import { categorias, enviarCategoria, compartidos } from '../lib/helpers/nsfw.js
 // +18: solo se usa en grupos con "nsfw" activado (.on nsfw) y por usuarios registrados con 18 años o más.
 // comando(s) -> [clave en storage/data/acciones-nsfw.json, texto]
 const accionesNsfw = [
-  [['fuck', 'follar', 'coger'], 'fuck', (a, b) => `_*${a}* se cogió bien duro a *${b}*_ 🥵`],
-  [['anal', 'culiar'], 'anal', (a, b) => `_*${a}* le partió el culo a *${b}*_ 🍑`],
-  [['blowjob', 'bj', 'mamada'], 'blowjob', (a, b) => `_*${a}* le chupó la verga a *${b}*_ 🍆`],
-  [['sixnine', '69'], 'sixnine', (a, b) => `_*${a}* le está haciendo un 69 a *${b}*_ 🥵`],
-  [['cum', 'leche'], 'cum', (a, b) => `_*${a}* dejó todo lleno de leche a *${b}*_ 🥛`],
-  [['grabboobs', 'agarrartetas'], 'grabboobs', (a, b) => `_*${a}* le agarró las tetas a *${b}*_ 🍒`],
-  [['spank', 'nalgada'], 'spank', (a, b) => `_*${a}* le dió una nalgada a *${b}*_ 👋`],
-  [['suckboobs', 'chupartetas'], 'suckboobs', (a, b) => `_*${a}* le chupó las tetas a *${b}*_ 👅`],
-  [['yuri', 'lesbianas', 'tijeras'], 'yuri2', (a, b) => `_*${a}* hizo tijeras con *${b}*_ 🥵`]
+  [['fuck', 'follar', 'coger'], 'fuck', (a, b) => `- _*${a}* se cogió bien duro a *${b}*_ 🥵`],
+  [['anal', 'culiar'], 'anal', (a, b) => `- _*${a}* le partió el culo a *${b}*_ 🍑`],
+  [['blowjob', 'bj', 'mamada'], 'blowjob', (a, b) => `- _*${a}* le chupó la verga a *${b}*_ 🍆`],
+  [['sixnine', '69'], 'sixnine', (a, b) => `- _*${a}* le está haciendo un 69 a *${b}*_ 🥵`],
+  [['cum', 'leche'], 'cum', (a, b) => `- _*${a}* dejó todo lleno de leche a *${b}*_ 🥛`],
+  [['grabboobs', 'agarrartetas'], 'grabboobs', (a, b) => `- _*${a}* le agarró las tetas a *${b}*_ 🍒`],
+  [['spank', 'nalgada'], 'spank', (a, b) => `- _*${a}* le dió una nalgada a *${b}*_ 👋`],
+  [['suckboobs', 'chupartetas'], 'suckboobs', (a, b) => `- _*${a}* le chupó las tetas a *${b}*_ 👅`],
+  [['yuri', 'lesbianas', 'tijeras'], 'yuri2', (a, b) => `- _*${a}* hizo tijeras con *${b}*_ 🥵`]
 ]
 
 let handler = async (m, { conn, usedPrefix, command, user }) => {

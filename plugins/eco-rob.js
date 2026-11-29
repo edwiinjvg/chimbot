@@ -24,7 +24,7 @@ let handler = async (m, { user }) => {
   }
 
   if (targetUser.coins < cfg.minimoVictima) {
-    await m.reply(`_*${tag(target)}* no tiene suficientes monedas en mano para robarle, es un pobretón._ 😹`, { mentions: [target] })
+    await m.reply(`_*${tag(target)}* no tiene nada para robarle, es un pobretón._ 😹`, { mentions: [target] })
     return false
   }
 
@@ -37,7 +37,7 @@ let handler = async (m, { user }) => {
     targetUser.coins -= monedas
     user.exp += cfg.exp
 
-    return m.reply(`_¡Robo exitoso!_ 😈\n_Le robaste a *${tag(target)}* *${monedas}* monedas 🪙._`, { mentions: [m.sender, target] })
+    return m.reply(`_¡Robo exitoso!_ 😈\n_Le robaste a *${tag(target)}* *${monedas}* monedas._ 🪙`, { mentions: [m.sender, target] })
   }
 
   // --- FRACASO: le pagas una multa a la víctima ---
@@ -45,7 +45,7 @@ let handler = async (m, { user }) => {
   user.coins -= multa
   targetUser.coins += multa
 
-  return m.reply(`- _El robo a *${tag(target)}* falló._ 👮\n- _Te atraparon y tuviste que pagarle *${multa}* monedas._ 🪙`, { mentions: [m.sender, target] })
+  return m.reply(`_El robo a *${tag(target)}* falló._ 👮\n_Te atrapo la polícia y tuviste que pagar una multa de *${multa}* monedas._ 🪙`, { mentions: [m.sender, target] })
 }
 
 handler.command = ['rob', 'robar']

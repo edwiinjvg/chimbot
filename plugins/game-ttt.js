@@ -69,7 +69,7 @@ handler.before = async (m, { conn, user }) => {
 
 handler.command = ['ttt', 'tresenraya', 'tictactoe']
 handler.registered = true
-handler.allowPrivate = true // contra el bot también se puede jugar por privado
-handler.exp = 0 // el XP lo dan las victorias, no empezar partidas
+handler.allowPrivate = true
+handler.exp = 0
 
 export default handler

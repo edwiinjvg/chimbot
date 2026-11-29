@@ -24,7 +24,7 @@ const acciones = [
   {
     cmds: ['golpear', 'golpe', 'puñetazo', 'puñetazazo', 'puño'],
     file: 'some-guy-getting-punch-anime-punching-some-guy-anime.mp4',
-    text: (a, b) => `_*¡${a}* le reventó la cara a *${b}!*_ 👊`
+    text: (a, b) => `_*¡${a}* le partio la cara a *${b}!*_ 👊`
   },
   {
     cmds: ['luchar', 'pelea', 'pelear'],

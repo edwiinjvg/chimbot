@@ -67,7 +67,7 @@ handler.before = async (m, { conn, user }) => {
     user.coins += monedas
     premio = `- _Gana *${monedas}* monedas._ 🪙`
   } else {
-    premio = '- _No está registrado, así que no recibe premio._ 😿'
+    premio = '- _No está registrado, no recibe premio._'
   }
 
   await conn.sendMessage(m.chat, {
