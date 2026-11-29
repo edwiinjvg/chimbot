@@ -10,11 +10,11 @@ const tipos = {
 
 // Frase según qué tan compatibles salen en .ship
 const frasesShip = [
-  [90, 'son almas gemelas'],
-  [70, 'hacen buena pareja'],
-  [50, 'podría funcionar'],
-  [30, 'mejor como amigos'],
-  [0, 'ni lo intenten']
+  [90, 'son almas gemelas', '💞'],
+  [70, 'hacen buena pareja', '💘'],
+  [50, 'podría funcionar', '💛'],
+  [30, 'mejor como amigos', '🤝'],
+  [0, 'ni lo intenten', '💔']
 ]
 
 // .ship @usuario -> tú y esa persona  |  .ship @a @b -> esas dos personas
@@ -26,9 +26,9 @@ async function ship(m, conn, usedPrefix) {
   if (a === b) return m.reply('_No puedes shippearte contigo mismo, rarito._ 💀')
 
   const porcentaje = Math.floor(Math.random() * 101)
-  const frase = frasesShip.find(([min]) => porcentaje >= min)[1]
+  const [, frase, emoji] = frasesShip.find(([min]) => porcentaje >= min)
   return conn.sendMessage(m.chat, {
-    text: `_*${tag(a)}* y *${tag(b)}* son *${porcentaje}%* compatibles, ${frase}._ 💘`,
+    text: `_*${tag(a)}* y *${tag(b)}* son *${porcentaje}%* compatibles, ${frase}._ ${emoji}`,
     mentions: [a, b]
   }, { quoted: m })
 }
