@@ -57,7 +57,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
 
   const texto = (text || m.quoted?.text || '').trim()
   if (!texto) {
-    await m.reply(`_Escribe qué quieres que dibuje, por ejemplo: *${usedPrefix + command} un burro con la camiseta de Colombia en la playa*_`)
+    await m.reply(`_Escribe qué quieres que dibuje, por ejemplo: *${usedPrefix + command} un burro con la camiseta de Colombia*_`)
     return false
   }
   if (texto.length > maxTexto) {
@@ -99,6 +99,11 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
     const json = await res.json().catch(() => ({}))
     if (!json.result?.image) {
       const error = (json.errors || []).map(e => `${e.code}: ${e.message}`).join(' | ') || `HTTP ${res.status}`
+      // Cloudflare tiene su propio filtro y no genera nada que considere +18 (aunque el grupo tenga nsfw)
+      if (/nsfw/i.test(error)) {
+        await m.reply('_No puedo generar esa imagen, el generador la bloqueó por contenido +18. Prueba describiéndola de otra forma._ 🚫')
+        return false
+      }
       console.error('❌ crear:', error.slice(0, 200))
       await m.reply(res.status === 429 || /allocation|limit|quota/i.test(error)
         ? '_Se acabaron las imágenes gratis de hoy, inténtalo mañana._ ⏳'
@@ -116,6 +121,6 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
   }
 }
 
-handler.command = ['crear', 'dibuja', 'dibujar', 'dalle', 'imagina', 'genera', 'generar']
+handler.command = ['crea', 'crear', 'dibuja', 'dibujar', 'dalle', 'imagina', 'genera', 'generar']
 
 export default handler
