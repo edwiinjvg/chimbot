@@ -8,7 +8,34 @@ const tipos = {
   gilipollas: ['gilipollas', '🤡']
 }
 
-let handler = async (m, { conn, text, command }) => {
+// Frase según qué tan compatibles salen en .ship
+const frasesShip = [
+  [90, 'son almas gemelas'],
+  [70, 'hacen buena pareja'],
+  [50, 'podría funcionar'],
+  [30, 'mejor como amigos'],
+  [0, 'ni lo intenten']
+]
+
+// .ship @usuario -> tú y esa persona  |  .ship @a @b -> esas dos personas
+async function ship(m, conn, usedPrefix) {
+  const mencionados = (m.mentionedJid || []).map(j => m.pn(j))
+  let [a, b] = mencionados.length >= 2 ? mencionados : [m.sender, m.pn(getTarget(m, ''))]
+
+  if (!b) return m.reply(`_Menciona a alguien o responde su mensaje: *${usedPrefix}ship @usuario*._ 💘`)
+  if (a === b) return m.reply('_No puedes shippearte contigo mismo, rarito._ 💀')
+
+  const porcentaje = Math.floor(Math.random() * 101)
+  const frase = frasesShip.find(([min]) => porcentaje >= min)[1]
+  return conn.sendMessage(m.chat, {
+    text: `_*${tag(a)}* y *${tag(b)}* son *${porcentaje}%* compatibles, ${frase}._ 💘`,
+    mentions: [a, b]
+  }, { quoted: m })
+}
+
+let handler = async (m, { conn, text, command, usedPrefix }) => {
+  if (command === 'ship') return ship(m, conn, usedPrefix)
+
   const who = getTarget(m, '') || m.sender
   const porcentaje = Math.floor(Math.random() * 1000) + 1
   const [nombre, emoji] = tipos[command]
@@ -20,6 +47,6 @@ let handler = async (m, { conn, text, command }) => {
   await conn.sendMessage(m.chat, { text: reply, mentions: [m.pn(who)] }, { quoted: m })
 }
 
-handler.command = Object.keys(tipos)
+handler.command = [...Object.keys(tipos), 'ship']
 
 export default handler
