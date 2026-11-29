@@ -24,7 +24,7 @@
 ---
 
 <details>
-  <summary><b>✨ Qué trae</b></summary>
+  <summary><b>¿Qué trae?</b></summary>
 <br>
 
 | | |
@@ -42,7 +42,7 @@
 
 ---
 
-## 💻 Instalación en Windows
+## Instalación en Windows 💻
 
 <details>
   <summary><b>Requisitos</b></summary>
@@ -138,7 +138,7 @@ npm start
 
 ---
 
-## 📱 Instalación en Android
+## Instalación en Android 📱
 
 > [!WARNING]
 > **Todavía no está probado en Android.** Debería funcionar, pero `sharp` (stickers) a veces da problemas en Termux. Si algo falla, abre un [issue](https://github.com/edwiinjvg/chimbot/issues/new?labels=bug) con el error.
@@ -235,6 +235,6 @@ cd ~/chimbot && rm -rf auth && npm run pairing
 
 ---
 
-## *Autor del bot* 👑
+## *Autor del bot* 
 
 [![Edwin](https://github.com/edwiinjvg.png?size=100)](https://www.instagram.com/edwinnjvg)
