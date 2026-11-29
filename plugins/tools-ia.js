@@ -9,7 +9,7 @@ import { promisify } from 'util'
 
 const run = promisify(execFile)
 const api = 'https://generativelanguage.googleapis.com/v1beta/models'
-const modelosVoz = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts']
+const modelosVoz = ['gemini-2.5-flash-preview-tts', 'gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts']
 const voz = 'Puck'
 const maxImagen = 8 * 1024 * 1024
 const memoria = new Map() // usuario -> { turnos, hasta }
@@ -120,6 +120,12 @@ async function responder(contents, tono) {
   }
 }
 
+// El acento solo se le pide al 2.5, que entiende "estilo: texto" sin leerlo (y sin esa frase falla con textos cortos).
+// Los 3.x a veces leen la instrucción en voz alta, así que a ellos se les manda solo el texto.
+const conEstilo = (modelo, texto) => /gemini-2\.5/.test(modelo)
+  ? `Dilo en español con acento colombiano costeño, relajado: ${texto}`
+  : texto
+
 // Texto -> audio con los modelos de voz de Gemini (devuelve wav o PCM crudo según el modelo)
 async function hablar(texto) {
   let ultimo
@@ -129,7 +135,7 @@ async function hablar(texto) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': global.ia.key },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `Dilo en español con acento colombiano costeño, relajado, como un amigo hablando en un audio de WhatsApp: ${texto}` }] }],
+          contents: [{ parts: [{ text: conEstilo(modelo, texto) }] }],
           generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voz } } } }
         }),
         signal: AbortSignal.timeout(40_000)
