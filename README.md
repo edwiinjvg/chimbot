@@ -9,8 +9,7 @@ npm run pairing    # directo con código
 npm run qr         # directo con QR
 ```
 
-Copia `config.privado.example.js` como `config.privado.js` y pon ahí el número del bot y el del owner (ese archivo no se sube a GitHub).
-En `config.js` está lo demás: nombre, prefijos, stickers y mensajes. La sesión queda en `auth/` y la base de datos en `lib/database/database.json`.
+Edita `config.js`: pon el número del bot y el tuyo (owner), y si quieres cambia el nombre, los prefijos, los stickers y los mensajes. La sesión queda en `auth/` y la base de datos en `lib/database/database.json`.
 
 ## Comandos
 

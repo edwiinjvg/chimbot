@@ -1,23 +1,17 @@
-// --- DATOS PRIVADOS ---
-// Los números (del bot y del owner) están en config.privado.js, que NO se sube a GitHub.
-// Para crearlo: copia config.privado.example.js como config.privado.js y pon tus números.
-let privado = {}
-try {
-  privado = (await import('./config.privado.js')).default ?? {}
-} catch {
-  console.warn('⚠️ Falta config.privado.js (copia config.privado.example.js y pon tus números). Sin él nadie es owner.')
-}
-
 // --- BOT ---
+// Pon aquí tus números, con indicativo y sin + (ej. 573001234567).
 global.config = {
   bot: {
     name: 'Chimbot',
     version: '3.0.0',
-    number: privado.botNumber ?? ''
+    number: '' // número del bot (se sugiere al vincular con código)
   },
-  // Un solo owner: { name, number }  |  Varios: [{ name, number }, ...]  (se configura en config.privado.js)
-  // Opcional: lid: '...' si el bot no te reconoce como owner (el número de .lid; el bot intenta averiguarlo solo al conectarse)
-  owner: privado.owner ?? { name: 'Owner', number: '' },
+  // Un solo owner: { name, number }  |  Varios: [{ name, number }, ...]
+  // Opcional: lid: '...' si el bot no te reconoce como owner (sale con el comando .lid; el bot intenta averiguarlo solo al conectarse)
+  owner: {
+    name: 'Owner',
+    number: '' // tu número
+  },
   prefixes: ['.', '!', '#', '/', '?', '*']
 }
 
