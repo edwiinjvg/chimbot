@@ -42,6 +42,6 @@ let handler = async (m, { usedPrefix, command }) => {
   }
 }
 
-handler.command = /^(tourl|url|upload)$/i
+handler.command = /^(tourl|tolink)$/i
 
 export default handler
