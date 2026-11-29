@@ -4,12 +4,11 @@ import path from 'path'
 import crypto from 'crypto'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
-import { getBuffer } from '../lib/helpers/http.js'
 import { caja } from '../lib/helpers/caja.js'
+import { vozGoogle } from '../lib/helpers/vozGoogle.js'
 
 const run = promisify(execFile)
 const maxCaracteres = 500
-const tamTrozo = 200 // Google lee como mucho ~200 caracteres por petición
 const hz = 24000  // frecuencia del mp3 que da Google (para subir/bajar el tono)
 
 // Cambio de tono sin cambiar la velocidad (factor > 1 = más agudo)
@@ -37,32 +36,6 @@ const vozPorDefecto = 'latino'
 
 // Sin tildes ni mayúsculas, para reconocer "España", "francés", etc.
 const limpiar = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-
-// Parte el texto en trozos de máx. tamTrozo caracteres sin cortar palabras
-function trozos(texto) {
-  const partes = []
-  let actual = ''
-  for (const palabra of texto.split(/\s+/).filter(Boolean)) {
-    if ((actual + ' ' + palabra).trim().length > tamTrozo) {
-      if (actual) partes.push(actual)
-      actual = palabra.slice(0, tamTrozo)
-    } else {
-      actual = (actual + ' ' + palabra).trim()
-    }
-  }
-  if (actual) partes.push(actual)
-  return partes
-}
-
-// Voz de Google Translate (gratis, sin key). Devuelve el mp3.
-async function vozGoogle(texto, idioma) {
-  const mp3 = []
-  for (const parte of trozos(texto)) {
-    const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${idioma}&q=${encodeURIComponent(parte)}`
-    mp3.push(await getBuffer(url))
-  }
-  return Buffer.concat(mp3)
-}
 
 // mp3 -> nota de voz de WhatsApp (ogg/opus), aplicando el efecto si hay (lo hace ffmpeg)
 async function aNotaDeVoz(mp3, efecto) {

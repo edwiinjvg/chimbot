@@ -6,6 +6,7 @@ import path from 'path'
 import crypto from 'crypto'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
+import { vozGoogle } from '../lib/helpers/vozGoogle.js'
 
 const run = promisify(execFile)
 const api = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -266,14 +267,24 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     memoria.set(m.sender, { turnos: turnos.slice(-maxTurnos * 2), hasta: Date.now() + duracionMemoria })
 
     if (conVoz) {
-      try {
-        const audio = await aNotaDeVoz(await hablar(paraVoz(respuesta)))
+      const dicho = paraVoz(respuesta)
+      // Primero la voz de Gemini (más natural, ~30 al día); si falla o se acabó la cuota, la de Google Translate (sin límite)
+      let audio = null
+      let fallo
+      for (const voz of [() => hablar(dicho), async () => ({ datos: await vozGoogle(dicho, 'es'), mime: 'audio/mpeg' })]) {
+        try {
+          audio = await aNotaDeVoz(await voz())
+          break
+        } catch (e) {
+          fallo = e
+        }
+      }
+      if (audio) {
         await conn.sendMessage(m.chat, { audio, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
         return
-      } catch (e) {
-        // Si la voz falla, al menos llega la respuesta escrita
-        console.error('❌ iavoz:', e.code === 'ENOENT' ? 'ffmpeg no está instalado' : e.message.slice(0, 150))
       }
+      // Si ninguna voz funcionó, al menos llega la respuesta escrita
+      console.error('❌ iavoz:', fallo?.code === 'ENOENT' ? 'ffmpeg no está instalado' : fallo?.message.slice(0, 150))
     }
     await m.reply(respuesta.replace(/\*\*(.+?)\*\*/g, '*$1*'))
   } catch (e) {
