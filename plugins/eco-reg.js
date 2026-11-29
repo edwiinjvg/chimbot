@@ -16,14 +16,9 @@ let handler = async (m, { conn, args, user, command, usedPrefix }) => {
   const reply = txt => m.reply(txt)
 
   switch (command) {
-
-    // ======================
-    // REGISTRO
-    // ======================
     case 'reg':
     case 'register':
     case 'registrar': {
-
       if (user.registered)
         return reply('_Ya estás registrado, gei_')
 
@@ -76,25 +71,17 @@ let handler = async (m, { conn, args, user, command, usedPrefix }) => {
       )
     }
 
-    // ======================
-    // VER ID
-    // ======================
     case 'id':
     case 'myid': {
-
       if (!user.registered || !user.id)
         return reply(global.messages.registered)
 
       return reply(user.id)
     }
 
-    // ======================
-    // ANULAR REGISTRO
-    // ======================
     case 'unreg':
     case 'unregister':
     case 'anular': {
-
       if (!user.registered)
         return reply(global.messages.registered)
 

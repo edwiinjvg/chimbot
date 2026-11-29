@@ -15,9 +15,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   const session = sessions.get(m.sender)
 
-  // ======================
-  // ELEGIR: .yts 2  (audio)  |  .yts 2 video
-  // ======================
   const eleccion = text.match(/^(\d{1,2})(?:\s+(audio|a|mp3|video|v|mp4))?$/i)
   if (eleccion && session) {
     if (session.descargando) return m.reply('_Ya estás descargando un archivo, espera..._')
@@ -28,7 +25,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const isAudio = !/^(video|v|mp4)$/i.test(eleccion[2] || '')
 
     session.descargando = true
-    await m.espera() // ⏳ y al terminar ✅ / ❌ (lo pone el handler)
+    await m.espera()
     try {
       return await enviarYoutube(conn, m, video, isAudio) // false si el video es muy largo
     } catch (e) {
@@ -40,10 +37,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     }
   }
 
-  // ======================
-  // BUSCAR
-  // ======================
-  await m.espera('🔍') // la lupa mientras busca; al terminar ✅ / ❌
+  await m.espera('🔍')
 
   try {
     const videos = (await yts(text)).videos.slice(0, maxResultados)

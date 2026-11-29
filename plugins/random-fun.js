@@ -5,11 +5,8 @@ const pickRandom = list => list[Math.floor(Math.random() * list.length)]
 const jsonBase = 'https://raw.githubusercontent.com/davidprospero123/api-anime/main/BOT-JSON'
 
 let handler = async (m, { conn, command }) => {
-  await m.espera() // ⏳ mientras baja la imagen; al terminar ✅ / ❌ (lo pone el handler)
+  await m.espera()
   try {
-    // ======================
-    // MEME
-    // ======================
     if (['meme', 'momo'].includes(command)) {
       const res = await getJson('https://g-mini-ia.vercel.app/api/meme')
       if (!res.url) {
@@ -19,17 +16,11 @@ let handler = async (m, { conn, command }) => {
       return conn.sendMessage(m.chat, { image: { url: res.url } }, { quoted: m })
     }
 
-    // ======================
-    // CRISTIANO RONALDO
-    // ======================
     if (['cristiano', 'ronaldo', 'cr7'].includes(command)) {
       const lista = await getJson(`${jsonBase}/CristianoRonaldo.json`)
       return conn.sendMessage(m.chat, { image: { url: pickRandom(lista) } }, { quoted: m })
     }
 
-    // ======================
-    // MESSI
-    // ======================
     const lista = await getJson(`${jsonBase}/Messi.json`)
     return conn.sendMessage(m.chat, { image: { url: pickRandom(lista) }, caption: '🐐' }, { quoted: m })
   } catch (e) {

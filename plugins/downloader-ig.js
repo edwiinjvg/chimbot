@@ -1,13 +1,12 @@
 import { descargar, avisoPrivado } from '../lib/helpers/ytdlp.js'
 
-// Descarga los videos de una publicación o reel de Instagram con yt-dlp (ver lib/helpers/ytdlp.js).
-// Solo videos de cuentas públicas (yt-dlp no descarga las fotos de Instagram).
+// Instagram con yt-dlp (solo videos y reels públicos)
 let handler = async (m, { conn, args }) => {
   if (!/^https?:\/\/\S*instagram\.com\//i.test(args[0] || '')) {
     return m.reply('_Ingresa el link del video o reel de Instagram que quieres descargar._')
   }
 
-  await m.espera() // ⏳ y al terminar ✅ / ❌ (lo pone el handler)
+  await m.espera()
   try {
     const archivos = await descargar(args[0], 'video', { varios: true }) // carruseles: hasta 10 videos
 

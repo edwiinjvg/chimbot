@@ -3,12 +3,11 @@ import { createSticker } from '../lib/sticker.js'
 const isMedia = x => x && /^(image|video)\//.test(x.mimetype || '')
 
 let handler = async (m, { conn }) => {
-  // Imagen o video directo, o respondido
   const src = isMedia(m) ? m : isMedia(m.quoted) ? m.quoted : null
 
   if (!src) {
     await m.reply('_Manda o responde a una imagen o video para hacer un sticker._')
-    return false // no cuenta como uso (sin exp ni cobro)
+    return false
   }
 
   const isVideo = src.mimetype.startsWith('video/')
@@ -18,12 +17,11 @@ let handler = async (m, { conn }) => {
     return false
   }
 
-  // Solo el de video tarda (ffmpeg): ⏳ y al terminar ✅ / ❌. El de imagen sale al instante, sin reacciones.
+  // Solo el de video tarda (ffmpeg)
   if (isVideo) await m.espera()
 
   try {
     const sticker = await createSticker(await src.download(), { isVideo })
-    // Ojo: no ponerle contextInfo.externalAdReply (tarjeta de preview): WhatsApp descarta el sticker sin avisar
     await conn.sendMessage(m.chat, { sticker }, { quoted: m })
   } catch (e) {
     console.error('❌ Error creando sticker:', e.code === 'ENOENT' ? 'ffmpeg no está instalado' : e)

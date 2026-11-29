@@ -23,7 +23,6 @@ let handler = async (m, { user }) => {
     return false
   }
 
-  // Solo se roban monedas en mano: lo que está en el banco no se puede robar
   if (targetUser.coins < cfg.minimoVictima) {
     await m.reply(`_*${tag(target)}* no tiene suficientes monedas en mano para robarle, es un pobretón._ 😹`, { mentions: [target] })
     return false

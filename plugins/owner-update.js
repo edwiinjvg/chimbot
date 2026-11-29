@@ -1,6 +1,6 @@
 import { execSync } from 'child_process'
 
-// Trae lo último de GitHub (git pull). ⏳ mientras tanto y al terminar ✅ / ❌ (lo pone el handler).
+// git pull: trae lo último de GitHub
 let handler = async (m) => {
   await m.espera()
   try {

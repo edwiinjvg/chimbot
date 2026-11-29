@@ -6,7 +6,6 @@ import { caja } from '../lib/helpers/caja.js'
 const cfg = economia.transferMonedas
 
 let handler = async (m, { user, args, usedPrefix, command }) => {
-  // Sin cantidad: cómo se usa
   if (args[0] === undefined) {
     return m.reply(`_Usa *${usedPrefix}${command} <cantidad> @usuario* para transferir monedas._ 🪙\n_Comisión: *${cfg.comision * 100}%*. Mínimo: *${cfg.minimo}* monedas._`)
   }

@@ -14,7 +14,6 @@ const aliasComandos = {
   setdescription: 'setdesc'
 }
 
-// Mensajes cuando algo falla
 const errores = {
   promote: '_Ocurrió un error al intentar promover al usuario. ¿El bot es administrador?_',
   demote: '_Ocurrió un error al intentar degradar al usuario. ¿El bot es administrador?_',
@@ -91,7 +90,6 @@ let handler = async (m, { conn, text, usedPrefix, command, participants, groupMe
 
         const who = m.pn(target)
 
-        // Protecciones
         if (who === m.sender) return m.reply('_¡No puedes eliminarte a ti mismo!_')
         if (isGroupOwnerJid(groupMetadata, target)) return m.reply('_¡No puedes eliminar al dueño del grupo!_')
         if (isOwnerJid(who)) return m.reply('_¡No puedes eliminar al dueño del bot!_')

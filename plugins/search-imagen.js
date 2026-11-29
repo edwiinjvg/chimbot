@@ -27,7 +27,7 @@ let handler = async (m, { conn, text }) => {
     return m.react('🧐')
   }
 
-  await m.espera('🔍') // la lupa mientras busca; al terminar ✅ / ❌ (lo pone el handler)
+  await m.espera('🔍')
   try {
     const results = (await searchImages(text)).slice(0, 15).sort(() => Math.random() - 0.5)
     if (!results.length) {

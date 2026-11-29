@@ -105,7 +105,6 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
   ])
 
   const secciones = chat.nsfw ? [...seccionesMenu, seccionNsfw, ...seccionesFotos()] : seccionesMenu
-  // " | .alias" también usa el prefijo con el que se pidió el menú
   const cajas = secciones.map(([titulo, cmds]) => caja(titulo, cmds.map(c => ` _${p}${c.replaceAll(' | .', ` | ${p}`)}_`)))
 
   const caption = [inicio, balance, ...cajas].join('\n\n')

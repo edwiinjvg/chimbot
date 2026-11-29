@@ -16,7 +16,6 @@ const accionesNsfw = [
   [['yuri', 'lesbianas', 'tijeras'], 'yuri2', (a, b) => `_*${a}* hizo tijeras con *${b}*_ 🥵`]
 ]
 
-// (registro y edad los revisa el handler con handler.registered / handler.adult, con los mensajes de config.js)
 let handler = async (m, { conn, usedPrefix, command, user }) => {
   const who = m.pn(getTarget(m, ''))
 
@@ -36,9 +35,8 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
   const caption = texto(tag(m.sender), tag(who))
 
   // Los videos están en storage/data/acciones-nsfw.json (se pueden editar sin reiniciar).
-  // La opción "gifs" (.on/.off gifs) no afecta a estas acciones: solo a las apuestas.
   const videos = leerDatos('acciones-nsfw', {})[key] ?? []
-  if (!videos.length) return m.reply(caption, { mentions: [m.sender, who] }) // sin videos en el JSON: solo el texto
+  if (!videos.length) return m.reply(caption, { mentions: [m.sender, who] })
   const videoUrl = videos[Math.floor(Math.random() * videos.length)]
 
   await conn.sendMessage(m.chat, {

@@ -3,9 +3,6 @@ import { economia } from '../lib/economia.js'
 const cfg = economia.banco
 
 let handler = async (m, { user, args, usedPrefix, command }) => {
-  // ======================
-  // SALDO
-  // ======================
   if (command === 'bank' || command === 'banco') {
     const total = user.coins + user.bank
 
@@ -16,9 +13,6 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
 
   const cantidad = Number(args[0])
 
-  // ======================
-  // GUARDAR
-  // ======================
   if (command === 'bankg' || command === 'guardar') {
     if (!Number.isInteger(cantidad) || cantidad <= 0) return m.reply('_Ingresa una cantidad válida para guardar._')
 
@@ -40,9 +34,6 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
     return m.reply(`- _Guardaste *${cantidad}* monedas en el banco._ 🏦\n- _*Comisión cobrada:* ${comision} monedas._ 🤖\n- _*Dinero en el banco:* ${user.bank} monedas._ 🪙\n- _*Tu saldo actual:* ${user.coins} monedas_ 💰`)
   }
 
-  // ======================
-  // RETIRAR
-  // ======================
   if (!Number.isInteger(cantidad) || cantidad <= 0) return m.reply('_Ingresa una cantidad válida para retirar._')
 
   if (user.bank < cantidad) {

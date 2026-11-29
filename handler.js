@@ -21,9 +21,6 @@ const pluginsDir = path.join(__dirname, 'plugins')
 
 global.plugins = {}
 
-// ======================
-// CARGA DE PLUGINS (una vez; se recargan solos al guardar el archivo)
-// ======================
 const listPlugins = (dir = pluginsDir) =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const full = path.join(dir, entry.name)
@@ -82,9 +79,7 @@ function matchCommand(plugin, command) {
   return Array.isArray(c) ? c.some(test) : test(c)
 }
 
-// ======================
-// REACCIONES (chat.reaction): reacciona con un emoji al azar, máx. 1 cada 5s por chat
-// ======================
+// Reacciones (.on reaction): un emoji al azar, máx. 1 cada 5 s por chat
 const reacciones = ['😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😌', '😍', '🥰', '😘', '😋', '😜', '🤪', '🌟', '🤓', '😎', '🤩', '🥳', '😏', '💫', '🥺', '😭', '😤', '🤯', '😳', '😱', '🤗', '🤔', '🫣', '🤭', '🤖', '🍭', '🤫', '😐', '😬', '🙄', '😴', '🥴', '🤑', '🤠', '😈', '👻', '😺', '😹', '😻', '🫶', '👍', '✌️', '🙏', '🫂', '🗿', '✨', '⚡', '🔥', '🌈', '❤️', '💜', '🖤', '💔', '💕', '💋', '👑', '🍟', '🍓', '🌸']
 const regexReaccion = /(ción|dad|aje|oso|izar|mente|pero|tion|age|ous|ate|and|but|ify|ai|yuki|a|s)/i
 const lastReaction = new Map()
@@ -97,9 +92,7 @@ function maybeReact(m, chat) {
   m.react(reacciones[Math.floor(Math.random() * reacciones.length)])
 }
 
-// ======================
-// ANTISPAM (más de 5 comandos en 10s = 15s ignorado)
-// ======================
+// Antispam: más de 5 comandos en 10 s = 15 s ignorado
 const spam = new Map()
 
 function checkSpam(m, user) {
@@ -119,9 +112,6 @@ function checkSpam(m, user) {
   return 'warn'
 }
 
-// ======================
-// HANDLER
-// ======================
 export async function handler(sock, raw) {
   try {
     if (!raw?.message || raw.key?.remoteJid === 'status@broadcast') return
@@ -134,7 +124,6 @@ export async function handler(sock, raw) {
     const user = initUser(m.sender)
     const chat = initChat(m.chat)
 
-    // Antidelete (guardar mensajes) y lectura automática
     storeMessage(raw)
     if (settings.autoread && !m.fromMe) {
       await sock.readMessages([m.key]).catch(() => {})
@@ -145,24 +134,17 @@ export async function handler(sock, raw) {
     if (user.banned && !m.isOwner) return
     if (settings.self && !m.isOwner) return
 
-    // Mute: borra los mensajes de los usuarios silenciados del grupo
     if (m.isGroup && chat.muted?.[m.sender] && m.isBotAdmin && !m.isAdmin && !m.isOwner) {
       await sock.sendMessage(m.chat, { delete: m.key }).catch(() => {})
       return
     }
 
-    // Eventos por mensaje
     if (await antilinkEvent(sock, m)) return
-    if (m.isGroup) antiviewonceEvent(sock, m) // revisa chat.antiviewonce; no se espera para no frenar el handler
+    if (m.isGroup) antiviewonceEvent(sock, m)
 
-    // Modo admin: el bot solo atiende a los admins del grupo
     if (m.isGroup && chat.modoadmin && !m.isAdmin && !m.isOwner) return
 
-    
-    // ======================
-    // BEFORE: plugins que revisan todos los mensajes (por ejemplo, las respuestas de los acertijos).
-    // Si un plugin tiene handler.before y devuelve true, el mensaje ya se atendió.
-    // ======================
+    // handler.before: revisa todos los mensajes; si devuelve true, el mensaje ya se atendió
     for (const plugin of Object.values(global.plugins)) {
       if (typeof plugin.before !== 'function') continue
       try {
@@ -171,16 +153,13 @@ export async function handler(sock, raw) {
         console.error(chalk.red('❌ Error en before:'), e)
       }
     }
-    
-    // ======================
-    // COMANDO
-    // ======================
+
     const body = (m.text || '').trim()
     if (!body) return
 
     const usedPrefix = global.config.prefixes.find(p => body.startsWith(p))
     if (!usedPrefix) {
-      maybeReact(m, chat) // .on reaction: un emoji de vez en cuando en los mensajes normales
+      maybeReact(m, chat)
       if (chat.autosticker) await autoStickerEvent(sock, m)
       return
     }
@@ -204,7 +183,7 @@ export async function handler(sock, raw) {
     const error = validatePlugin({ plugin, m, user, chat, settings, usedPrefix })
     if (error) return m.reply(error)
 
-    // Cooldown primero (así no se cobra si todavía toca esperar)
+    // Cooldown antes de cobrar, para no cobrar si todavía toca esperar
     const cd = plugin.cooldown
     const prevStamp = cd ? user[cd.key] || 0 : 0
     if (cd) {
@@ -219,7 +198,7 @@ export async function handler(sock, raw) {
 
     if (cd) user[cd.key] = Date.now()
 
-    // Si el plugin falla (o devuelve false) se devuelve lo cobrado y el cooldown
+    // Si el plugin falla o devuelve false, se devuelve lo cobrado y el cooldown
     const undo = () => {
       refund(user, plugin)
       if (cd) user[cd.key] = prevStamp
@@ -249,7 +228,6 @@ export async function handler(sock, raw) {
       return m.reply(global.messages.error).catch(() => {})
     }
 
-    // Si el comando usó m.espera(), se cambia la reacción por la del resultado
     if (m.reaccionando) {
       await m.react(result === false ? (global.reacciones?.error ?? '❌') : (global.reacciones?.listo ?? '✅'))
     }

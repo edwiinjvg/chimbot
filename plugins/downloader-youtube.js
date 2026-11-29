@@ -10,11 +10,8 @@ let handler = async (m, { conn, args, text, command }) => {
 
   const isAudio = comandosAudio.includes(command)
 
-  await m.espera() // ⏳ y al terminar ✅ / ❌ (lo pone el handler)
+  await m.espera()
   try {
-    // ======================
-    // BUSCAR (o datos del link)
-    // ======================
     let video
 
     if (!/youtube\.com|youtu\.be/.test(args[0])) {
@@ -30,9 +27,6 @@ let handler = async (m, { conn, args, text, command }) => {
       video = { ...(await yts({ videoId: id }).catch(() => null)), url }
     }
 
-    // ======================
-    // DESCARGAR Y ENVIAR (false si el video es muy largo)
-    // ======================
     return await enviarYoutube(conn, m, video, isAudio)
   } catch (e) {
     console.error('❌ youtube:', e.message)

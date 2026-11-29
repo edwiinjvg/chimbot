@@ -17,7 +17,6 @@ import { cachedGroupMetadata, updateGroupParticipants, updateGroupInfo, cargarLi
 import { normalizeJid } from './lib/helpers/jid.js'
 import { loadPlugins, handler } from './handler.js'
 
-// EVENTOS
 import welcomeEvent from './lib/events/welcome.js'
 import { detectParticipants, detectGroup, detectStub } from './lib/events/detect.js'
 import { antideleteEvent } from './lib/events/antidelete.js'
@@ -43,7 +42,6 @@ const ask = question => new Promise(resolve => {
 process.on('unhandledRejection', e => console.error(chalk.red('❌ unhandledRejection:'), e))
 process.on('uncaughtException', e => console.error(chalk.red('❌ uncaughtException:'), e))
 
-// La base de datos y los plugins se cargan UNA sola vez
 loadDatabase()
 await loadPlugins()
 
@@ -51,10 +49,7 @@ async function startBot() {
   const { state, saveCreds } = await useMultiFileAuthState(authDir)
   const { version } = await fetchLatestBaileysVersion()
 
-  // ======================
-  // VINCULACIÓN (solo si todavía no hay sesión)
-  // ======================
-  // (creds.me existe si ya hay sesión; registered queda en false cuando se vinculó con QR)
+  // creds.me existe si ya hay sesión (registered queda en false cuando se vinculó con QR)
   if (!state.creds.registered && !state.creds.me) {
     if (!mode) {
       const opt = await ask(
@@ -72,7 +67,7 @@ async function startBot() {
     }
   }
 
-  // Que Baileys use nuestra caché en vez de pedir la info del grupo en cada mensaje (evita rate-overlimit)
+  // Caché de grupos: así no se pide la info del grupo en cada mensaje (evita rate-overlimit)
   let sock
   sock = makeWASocket({
     version,
@@ -91,9 +86,6 @@ async function startBot() {
 
   sock.ev.on('creds.update', saveCreds)
 
-  // ======================
-  // CONEXIÓN
-  // ======================
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
     if (qr) {
       if (mode === 'pairing') {
@@ -141,9 +133,6 @@ async function startBot() {
     }
   })
 
-  // ======================
-  // MENSAJES
-  // ======================
   sock.ev.on('messages.upsert', ({ messages, type }) => {
     if (type !== 'notify') return
 
@@ -153,23 +142,14 @@ async function startBot() {
     }
   })
 
-  // ======================
-  // ANTIDELETE
-  // ======================
   sock.ev.on('messages.update', updates => antideleteEvent(sock, updates))
 
-  // ======================
-  // WELCOME / ADMINS / EXPULSIONES
-  // ======================
   sock.ev.on('group-participants.update', async update => {
     updateGroupParticipants(update)
     await welcomeEvent(sock, update)
     await detectParticipants(sock, update)
   })
 
-  // ======================
-  // DETECT (nombre, descripción, abierto/cerrado)
-  // ======================
   sock.ev.on('groups.update', async updates => {
     for (const update of updates) {
       if (update.id) updateGroupInfo(update)
@@ -177,9 +157,6 @@ async function startBot() {
     }
   })
 
-  // ======================
-  // ANTICALL
-  // ======================
   sock.ev.on('call', async calls => {
     const settings = global.db.data.settings[normalizeJid(sock.user?.id)]
     if (!settings?.anticall) return

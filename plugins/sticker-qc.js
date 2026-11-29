@@ -25,7 +25,7 @@ let handler = async (m, { conn, args }) => {
   const nombre = m.quoted ? nameOf(quien) : nameOf(quien, m.name)
   const fotoPerfil = await conn.profilePictureUrl(quien, 'image').catch(() => fotoPorDefecto)
 
-  await m.espera() // ⏳ y al terminar ✅ / ❌ (lo pone el handler)
+  await m.espera()
 
   try {
     const res = await fetch('https://qc.botcahx.eu.org/generate', {

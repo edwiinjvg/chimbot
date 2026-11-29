@@ -18,9 +18,6 @@ const activos = new Map() // chat -> acertijo en curso
 let handler = async (m, { usedPrefix, command }) => {
   const actual = activos.get(m.chat)
 
-  // ======================
-  // .pista
-  // ======================
   if (command === 'pista') {
     if (!actual) return m.reply(`_No hay ningún acertijo en curso. Escribe *${usedPrefix}acertijo* para empezar uno._ 🧩`)
     if (actual.pista) return m.reply(`_Ya se dio la pista: *${actual.pista}*_ 💡`)
@@ -30,9 +27,6 @@ let handler = async (m, { usedPrefix, command }) => {
     return m.reply(`- _Pista: *${actual.pista}*_ 💡\n- _Ahora el premio es de *${Math.floor(premioBase / 2)}* monedas._ 🪙`)
   }
 
-  // ======================
-  // .acertijo
-  // ======================
   if (actual) {
     return m.reply(`${caja(' 🧩 *「 ACERTIJO 」* 🧩', [` _${actual.pregunta}_`])}\n- _Todavía nadie lo ha adivinado, ¡respondan!_ ⏳`)
   }
@@ -54,9 +48,7 @@ let handler = async (m, { usedPrefix, command }) => {
   )
 }
 
-// ======================
-// RESPUESTAS: se revisa cada mensaje del chat mientras hay un acertijo en curso
-// ======================
+// Respuestas: se revisa cada mensaje del chat mientras hay un acertijo en curso
 handler.before = async (m, { conn, user }) => {
   const juego = activos.get(m.chat)
   if (!juego || m.fromMe || !m.text) return false
@@ -66,7 +58,6 @@ handler.before = async (m, { conn, user }) => {
   if (intento.length > 60) return false
   if (!juego.respuestas.some(r => intento.includes(` ${r} `))) return false
 
-  // ¡Acertó!
   clearTimeout(juego.timer)
   activos.delete(m.chat)
 

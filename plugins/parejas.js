@@ -1,7 +1,6 @@
 import { tag } from '../lib/simple.js'
 import { caja } from '../lib/helpers/caja.js'
 
-// .parejas: lista de todas las parejas del bot
 let handler = async (m) => {
   const users = global.db.data.users
   const vistos = new Set()

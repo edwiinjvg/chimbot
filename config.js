@@ -17,10 +17,8 @@ global.config = {
 
 // --- MENSAJES ---
 global.messages = {
-  // Cuando un comando falla (lo usan el handler y los plugins)
   error: '_Ocurrió un error, inténtalo de nuevo._',
 
-  // Respuestas de las reglas de los plugins (handler.group, handler.admin, ...)
   owner: '_¡Solo mi creador puede utilizar este comando!_',
   group: '_¡Este comando solo puede ser utilizado en grupos!_',
   private: '_¡Este comando solo puede ser utilizado en chats privados!_',
@@ -33,8 +31,7 @@ global.messages = {
 }
 
 // --- REACCIONES ---
-// Las usan los comandos que tardan (descargas, stickers de video, tts...): "espera" al empezar,
-// y al terminar el bot la cambia por "listo" o "error".
+// Comandos que tardan: "espera" al empezar, y "listo" o "error" al terminar
 global.reacciones = {
   espera: '⏳',
   listo: '✅',
@@ -47,7 +44,7 @@ global.sticker = {
   author: 'By Edwin'
 }
 
-// --- ALIAS GLOBALES (estilo GataBot, para escribir plugins más corto) ---
+// --- ALIAS GLOBALES (para escribir plugins más corto) ---
 global.owner = [].concat(global.config.owner).map(o => o.number)
 global.botName = global.config.bot.name
 global.packname = global.sticker.packname

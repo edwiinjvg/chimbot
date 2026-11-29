@@ -6,10 +6,6 @@ const maxWarns = 3
 // Las advertencias se guardan por grupo: chat.warns[jid]
 let handler = async (m, { conn, text, command, chat, participants }) => {
   switch (command) {
-
-    // ======================
-    // WARN
-    // ======================
     case 'warn':
     case 'advertir': {
       const target = getTarget(m, text)
@@ -22,7 +18,6 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
       if (m.quoted && m.quoted.sender === target) reason = text
       if (!reason) reason = 'sin especificar'
 
-      // Protecciones
       if (who === m.sender) return m.reply('_¡No puedes advertirte a ti mismo!_')
       if (isOwnerJid(who)) return m.reply('_¡No puedes advertir a mi dueño!_')
       if (isBotJid(conn, target) || isParticipantAdmin(participants, target))
@@ -37,7 +32,6 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
       )
 
       if (count >= maxWarns) {
-        // Sin admin el bot no puede expulsar: se avisa con el mensaje de config.js
         if (!m.isBotAdmin) return m.reply(global.messages.botAdmin)
         try {
           await conn.groupParticipantsUpdate(m.chat, [target], 'remove')
@@ -54,9 +48,6 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
       return
     }
 
-    // ======================
-    // UNWARN
-    // ======================
     case 'unwarn':
     case 'quitaradvertencia': {
       const target = getTarget(m, text)
@@ -77,9 +68,6 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
       )
     }
 
-    // ======================
-    // WARNLIST
-    // ======================
     case 'warnlist': {
       const list = Object.entries(chat.warns).filter(([, n]) => n > 0)
       if (!list.length) return m.reply('_No hay usuarios con advertencias en este grupo._')

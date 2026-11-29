@@ -8,7 +8,7 @@ import { getBuffer } from '../lib/helpers/http.js'
 import { caja } from '../lib/helpers/caja.js'
 
 const run = promisify(execFile)
-const maxCaracteres = 500   // caracteres
+const maxCaracteres = 500
 const tamTrozo = 200 // Google lee como mucho ~200 caracteres por petición
 const hz = 24000  // frecuencia del mp3 que da Google (para subir/bajar el tono)
 
@@ -110,7 +110,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     return false
   }
 
-  await m.espera('🎙️') // el micrófono mientras graba; al terminar ✅ / ❌ (lo pone el handler)
+  await m.espera('🎙️')
   try {
     const { idioma, efecto } = vocesDisponibles[voz]
     const audio = await aNotaDeVoz(await vozGoogle(texto, idioma), efecto)

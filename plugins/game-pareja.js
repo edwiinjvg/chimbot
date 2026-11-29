@@ -7,10 +7,6 @@ const pendingProposals = new Map()
 const tiempoPropuesta = 60 * 1000
 
 let handler = async (m, { conn, text, usedPrefix, command, user }) => {
-
-  // ======================
-  // PROPONER
-  // ======================
   if (['pareja', 'proponer'].includes(command)) {
     if (!m.isGroup) return m.reply(global.messages.group)
 
@@ -58,9 +54,6 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
     )
   }
 
-  // ======================
-  // ACEPTAR / RECHAZAR
-  // ======================
   if (['aceptar', 'rechazar'].includes(command)) {
     const proposal = [...pendingProposals.values()].find(p => p.target === m.sender)
     if (!proposal) {
@@ -94,9 +87,6 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
     )
   }
 
-  // ======================
-  // TERMINAR
-  // ======================
   if (['terminar', 'romper'].includes(command)) {
     if (!user.marry) return m.reply('_No tienes pareja como para terminar una relación, perdedor._ 😹')
 
@@ -108,9 +98,6 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
     return m.reply(`_*${tag(m.sender)}* terminó con *${tag(partner)}*._ 💔`, { mentions: [m.sender, partner] })
   }
 
-  // ======================
-  // MI PAREJA
-  // ======================
   if (user.marry) {
     return m.reply(`_Tu pareja es ${tag(user.marry)}._ 💕`, { mentions: [user.marry] })
   }

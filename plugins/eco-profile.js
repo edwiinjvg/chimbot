@@ -4,7 +4,6 @@ import { profileImage } from '../lib/helpers/ui.js'
 import { caja } from '../lib/helpers/caja.js'
 
 let handler = async (m, { conn, text }) => {
-  // mención > mensaje citado > yo
   const targetJid = m.pn(getTarget(m, text)) || m.sender
   const u = global.db.data.users[targetJid]
 
@@ -12,7 +11,6 @@ let handler = async (m, { conn, text }) => {
     return m.reply('Ese man no existe en la base de datos 💀')
   }
 
-  // Pareja (juego .pareja)
   const mentions = [targetJid]
   let pareja = '_Pareja: *Sin pareja*_'
   if (u.marry && global.db.data.users[u.marry]) {

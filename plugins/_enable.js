@@ -15,12 +15,9 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
   const enable = ['on', 'enable'].includes(command)
   const type = (args[0] || '').toLowerCase()
 
-  // ======================
-  // .on / .off sin opción: estado de todas las funciones
-  // ======================
   if (!type) {
     const todas = [...new Set([...orden,...chatFeatures, ...botFeatures])]
-      .filter(f => botFeatures.includes(f) || (m.isGroup && chatFeatures.includes(f))) // las del grupo solo en grupos
+      .filter(f => botFeatures.includes(f) || (m.isGroup && chatFeatures.includes(f)))
 
     const lineas = todas.map(f => {
       const activo = botFeatures.includes(f) ? settings[f] : chat[f]

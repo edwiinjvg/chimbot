@@ -19,7 +19,6 @@ let handler = async (m, { conn, text, command, chat, participants, groupMetadata
   const who = m.pn(target)
 
   if (isMute) {
-    // Protecciones
     if (who === m.sender) return m.reply('_¡No puedes mutearte a ti mismo!_')
     if (isGroupOwnerJid(groupMetadata, target)) return m.reply('_¡No puedes mutear al dueño del grupo!_')
     if (isOwnerJid(who)) return m.reply('_¡No puedes mutear al dueño del bot!_')

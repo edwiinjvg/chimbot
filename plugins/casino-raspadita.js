@@ -26,10 +26,6 @@ const sinPremio = [
 ]
 
 let handler = async (m, { conn, user, usedPrefix, command }) => {
-
-  // ======================
-  // .raspadita: tabla de premios, precio y cómo comprar
-  // ======================
   if (command !== 'raspar') {
     const premios = [...tablaPremios].reverse().map(([mult, e]) => ` ${e}${e}${e} → _x${mult}_`)
     return m.reply(
@@ -37,9 +33,6 @@ let handler = async (m, { conn, user, usedPrefix, command }) => {
     )
   }
 
-  // ======================
-  // .raspar: compra y juega
-  // ======================
   if (user.coins < precioRaspadita) {
     return m.reply(`_No tienes suficientes monedas para comprar una raspadita de *${precioRaspadita}*._ 🪙\n\n_Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
   }
@@ -47,7 +40,6 @@ let handler = async (m, { conn, user, usedPrefix, command }) => {
   user.coins -= precioRaspadita
   user.exp += economia.expApuesta
 
-  // Sorteo del premio
   const tirada = Math.random() * 100
   let acumulado = 0
   let ganado = null
@@ -56,7 +48,6 @@ let handler = async (m, { conn, user, usedPrefix, command }) => {
     if (tirada < acumulado) { ganado = premio; break }
   }
 
-  // Si ganas salen 3 iguales; si no, una de las combinaciones sin premio
   let casillas, gif, premio = 0
   if (ganado) {
     premio = Math.floor(precioRaspadita * ganado[0])
@@ -70,7 +61,6 @@ let handler = async (m, { conn, user, usedPrefix, command }) => {
 
   user.coins += premio
 
-  // Con GIF: el gif solo y debajo solo el resultado. Sin GIF (gifs desactivados o sin archivo): la caja completa.
   const corto = `${lineaResultado(precioRaspadita, premio)}\n${lineaSaldo(user.coins)}`
   const completo = `${caja(' 🎟️ *「 RASPADITA 」* 🎟️', [`        ${casillas.join(' ┃ ')}`], 16)}\n${corto}`
 

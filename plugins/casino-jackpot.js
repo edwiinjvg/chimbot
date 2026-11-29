@@ -38,7 +38,6 @@ function leerPozo() {
 }
 
 let handler = async (m, { conn, user, args, usedPrefix }) => {
-  // Sin cantidad: tabla de premios, cómo jugar y el pozo
   if (args[0] === undefined) {
     const premios = triples.map(([, s, mult]) => ` ${s}${s}${s} → _x${mult}_`)
     const menu = caja(' 🎰 *「 JACKPOT 」* 🎰', [' 7️⃣7️⃣7️⃣ → _todo el pozo._', ...premios])
@@ -57,7 +56,6 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
   user.coins -= apuesta
   user.exp += economia.expApuesta
 
-  // Sorteo: jackpot, tres iguales, dos iguales o nada
   const tirada = Math.random() * 100
   let acumulado = probJackpot
   let triple = null
@@ -67,7 +65,7 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
   }
 
   let casillas, gif, premio = 0
-  let primeraLinea = null // solo cambia con el jackpot
+  let primeraLinea = null
 
   if (tirada < probJackpot) {
     // El pozo, o x10 de la apuesta si el pozo es más chico
@@ -87,7 +85,6 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
     casillas = pares[n]
     gif = `jackpot-par-${n}`
   } else {
-    // Lo que se pierde alimenta el pozo
     const n = rand(0, sinPremio.length - 1)
     global.db.data.jackpot = leerPozo() + Math.floor(apuesta * aporte)
     casillas = sinPremio[n]
@@ -96,7 +93,6 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
 
   user.coins += premio
 
-  // Con GIF: el gif solo y debajo solo el resultado. Sin GIF (gifs desactivados o sin archivo): la caja completa.
   const corto = `${primeraLinea ?? lineaResultado(apuesta, premio)}\n${lineaSaldo(user.coins)}`
   const completo = `${caja(' 🎰 *「 JACKPOT 」* 🎰', [`        ${casillas.join(' ┃ ')}`], 15)}\n${corto}`
 

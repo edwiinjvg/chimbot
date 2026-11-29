@@ -17,7 +17,7 @@ let handler = async (m, { usedPrefix, command }) => {
     return false
   }
 
-  await m.espera() // ⏳ y al terminar ✅ / ❌ (lo pone el handler)
+  await m.espera()
   try {
     const buffer = await src.download()
     if (buffer.length > maxMb * 1024 * 1024) {

@@ -3,13 +3,7 @@ import { initUser } from '../lib/database.js'
 import { addExp, getNeedExp } from '../lib/level.js'
 
 // Solo el owner: dar y quitar monedas, diamantes y XP para hacer pruebas.
-//   .addmonedas 5000              -> te suma a ti
-//   .adddiamantes 50 @usuario     -> le suma a otro (mención o respondiendo a su mensaje)
-//   .addxp 500                    -> suma XP y sube de nivel si alcanza (con sus premios, como al jugar)
-//   .quitarmonedas 1000           -> te quita (el saldo nunca baja de 0)
-//   .quitarxp 100                 -> quita XP del nivel actual (no baja de nivel)
 // Cortos: 1 = monedas, 2 = diamantes, 3 = XP  (.add1 .add2 .add3 / .remove1 .remove2 .remove3).
-// .add y .remove solos explican cuál es cuál.
 
 const tipos = {
   monedas: { campo: 'coins', nombre: 'monedas', emoji: '🪙' },
@@ -25,7 +19,6 @@ const operaciones = {
   quitarmonedas: ['monedas', false], removecoins: ['monedas', false], delmonedas: ['monedas', false],
   quitardiamantes: ['diamantes', false], removediamonds: ['diamantes', false], deldiamantes: ['diamantes', false],
   quitarxp: ['xp', false], removexp: ['xp', false], delxp: ['xp', false],
-  // cortos: 1 = monedas, 2 = diamantes, 3 = XP
   add1: ['monedas', true], add2: ['diamantes', true], add3: ['xp', true],
   remove1: ['monedas', false], remove2: ['diamantes', false], remove3: ['xp', false]
 }
@@ -33,7 +26,6 @@ const operaciones = {
 let handler = async (m, { args, usedPrefix, command }) => {
   const p = usedPrefix
 
-  // .add y .remove solos: explican cuál es cuál
   if (command === 'add' || command === 'remove') {
     const [cmd, verbo] = command === 'add' ? ['add', 'agregar'] : ['remove', 'quitar']
     return m.reply([
@@ -47,7 +39,6 @@ let handler = async (m, { args, usedPrefix, command }) => {
   const tipo = tipos[nombreTipo]
   const cantidad = Number(args.find(a => !a.startsWith('@')))
 
-  // Solo números enteros positivos: para quitar están los comandos .remove / .quitar...
   if (!Number.isInteger(cantidad) || cantidad <= 0) {
     await m.reply(`- _Usa *${usedPrefix + command} <cantidad> [@usuario]*._\n- _Sin mención es para ti._`)
     return false
@@ -91,7 +82,7 @@ let handler = async (m, { args, usedPrefix, command }) => {
 
 handler.command = [...Object.keys(operaciones), 'add', 'remove']
 handler.owner = true
-handler.allowPrivate = true // también por privado aunque esté antiprivate
+handler.allowPrivate = true
 handler.exp = 0
 
 export default handler

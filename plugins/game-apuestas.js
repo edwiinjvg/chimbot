@@ -25,7 +25,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   // Con una mención (o respondiendo a alguien) se juega contra esa persona; si no, contra el bot.
   // La ruleta siempre es contra el bot.
   const rival = cmd === 'ruleta' ? null : buscarRival(conn, m)
-  const limpios = args.filter(a => !a.startsWith('@')) // los argumentos sin la mención
+  const limpios = args.filter(a => !a.startsWith('@'))
   if (rival) {
     return retar(conn, m, { juego: cmd, rival, args: limpios, usedPrefix })
   }
@@ -38,17 +38,13 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     ppt: `_Usa *${usedPrefix}ppt <piedra|papel|tijera> <cantidad>* para apostar monedas._ 🪙\n_Contra otro usuario: *${usedPrefix}ppt @usuario <cantidad>*._`
   }
 
-  // Elección + cantidad (el dado solo lleva cantidad)
   const eleccion = cmd === 'dado' ? null : (args[0] || '').toLowerCase()
   const cantidad = Number(cmd === 'dado' ? args[0] : args[1])
 
-  // Valida la elección según el juego
   const opciones = { cf: ['cara', 'sello'], ruleta: ['rojo', 'negro', 'verde'], ppt: ['piedra', 'papel', 'tijera'] }[cmd]
   if (opciones && !opciones.includes(eleccion)) return m.reply(uso[cmd])
 
-  // Sin cantidad: se muestra cómo se usa el comando (incluye cómo retar a otro usuario)
   if ((cmd === 'dado' ? args[0] : args[1]) === undefined) return m.reply(uso[cmd])
-  // Solo números enteros: con decimales (ej. 300.5) el saldo quedaría con monedas partidas
   if (!Number.isInteger(cantidad) || cantidad <= 0) return m.reply('_Ingresa una cantidad válida para apostar._')
   if (cantidad < apuestaMinima) return m.reply(`_La apuesta mínima es de *${apuestaMinima}* monedas._`)
 
@@ -59,11 +55,9 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   user.coins -= cantidad
   let premio = 0
   let titulo, ancho, detalle
-  let gif // nombre del archivo en storage/gifs
+  let gif
 
-  // ======================
-  // CARA O SELLO (45% de ganar)
-  // ======================
+  // Cara o sello (45% de ganar)
   if (cmd === 'cf') {
     const gana = Math.random() < 0.45
     const salio = gana ? eleccion : (eleccion === 'cara' ? 'sello' : 'cara')
@@ -75,9 +69,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     gif = `cf-${salio}`
   }
 
-  // ======================
-  // RULETA (0 verde, 1-7 rojo, 8-14 negro)
-  // ======================
+  // Ruleta (0 verde, 1-7 rojo, 8-14 negro)
   if (cmd === 'ruleta') {
     const numero = rand(0, 14)
     const color = numero === 0 ? 'verde' : numero <= 7 ? 'rojo' : 'negro'
@@ -90,9 +82,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     gif = `ruleta-${numero}`
   }
 
-  // ======================
-  // DADOS (un dado cada uno; si empatan gana la casa)
-  // ======================
+  // Dados (si empatan gana la casa)
   if (cmd === 'dado') {
     const tu = rand(1, 6)
     const bot = rand(1, 6)
@@ -104,9 +94,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     gif = `dado-${tu}-${bot}`
   }
 
-  // ======================
-  // PIEDRA, PAPEL O TIJERA (solo emojis)
-  // ======================
+  // Piedra, papel o tijera
   if (cmd === 'ppt') {
     const emojis = { piedra: '🪨', papel: '📄', tijera: '✂️' }
     const botElige = ['piedra', 'papel', 'tijera'][rand(0, 2)]
@@ -126,7 +114,6 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   user.coins += premio
   user.exp += economia.expApuesta
 
-  // Con GIF: el gif solo y debajo solo el resultado. Sin GIF (gifs desactivados o sin archivo): la caja completa.
   const corto = `${lineaResultado(cantidad, premio)}\n${lineaSaldo(user.coins)}`
   const completo = `${caja(titulo, detalle, ancho)}\n${corto}`
 

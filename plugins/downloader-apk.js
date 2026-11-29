@@ -43,7 +43,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     const choice = session.data[text - 1]
     if (!choice) return m.reply('_Elige un número de la lista._')
 
-    await m.espera() // ⏳ mientras descarga; al terminar ✅ / ❌ (lo pone el handler)
+    await m.espera()
     try {
       session.download = true
       const data = await aptoide.download(choice.id)
@@ -68,8 +68,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     return
   }
 
-  // Buscar
-  await m.espera('🔍') // la lupa mientras busca; al terminar ✅ / ❌
+  await m.espera('🔍')
   const data = await aptoide.search(text)
   if (!data.length) {
     await m.reply('_No se encontraron resultados para tu búsqueda._')

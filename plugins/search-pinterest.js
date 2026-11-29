@@ -43,7 +43,6 @@ async function searchPins(query) {
 let handler = async (m, { conn, text, args }) => {
   if (!text) return m.reply('_Escribe lo que quieres buscar en Pinterest._')
 
-  // Con link se descarga ese pin (⏳); con texto se busca (🔍). Al terminar ✅ / ❌ (lo pone el handler)
   await m.espera(text.includes('https://') ? undefined : '🔍')
   try {
     if (text.includes('https://')) {
