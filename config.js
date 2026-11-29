@@ -59,6 +59,12 @@ global.ia = {
   }
 }
 
+// --- LOLHUMAN (.igstory) ---
+// Key gratis en https://api.lolhuman.xyz (plan gratis: 10 pedidos al día en total)
+global.lolhuman = {
+  key: ''
+}
+
 // --- STICKERS ---
 global.sticker = {
   packname: 'Chimbot',
