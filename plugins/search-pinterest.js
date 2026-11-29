@@ -41,7 +41,7 @@ async function searchPins(query) {
 }
 
 const maxResultados = 5
-const porDefecto = 4
+const porDefecto = 1
 
 let handler = async (m, { conn, text, args, usedPrefix, command }) => {
   if (!text) return m.reply(`- _Usa *${usedPrefix + command} <búsqueda> <1-5>*_\n- _El número es la cantidad de imágenes que quieres._`)
