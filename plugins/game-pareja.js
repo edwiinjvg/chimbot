@@ -1,6 +1,7 @@
 import { getTarget, tag } from '../lib/simple.js'
 import { initUser } from '../lib/database.js'
 import { pendienteDe } from '../lib/pendientes.js'
+import { caja } from '../lib/helpers/caja.js'
 
 // Propuestas pendientes (se pierden al reiniciar; duran 1 minuto)
 const pendingProposals = new Map()
@@ -98,12 +99,31 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
     return m.reply(`_*${tag(m.sender)}* terminó con *${tag(partner)}*._ 💔`, { mentions: [m.sender, partner] })
   }
 
+  if (['parejas', 'listaparejas'].includes(command)) {
+    const users = global.db.data.users
+    const vistos = new Set()
+    const parejas = []
+
+    for (const [jid, u] of Object.entries(users)) {
+      const otro = u.marry
+      if (!otro || vistos.has(jid) || users[otro]?.marry !== jid) continue
+      vistos.add(jid)
+      vistos.add(otro)
+      parejas.push([jid, otro])
+    }
+
+    if (!parejas.length) return m.reply('_Todavía no hay ninguna pareja, puro soltero aquí._ 😹')
+
+    const lineas = parejas.map(([a, b], i) => ` _${i + 1}. *${tag(a)}* 💕 *${tag(b)}*_`)
+    return m.reply(caja(' 💕 *「 PAREJAS 」* 💕', lineas), { mentions: parejas.flat() })
+  }
+
   if (user.marry) {
     return m.reply(`_Tu pareja es ${tag(user.marry)}._ 💕`, { mentions: [user.marry] })
   }
   return m.reply('_No tienes pareja, perdedor._ 😹')
 }
 
-handler.command = ['pareja', 'proponer', 'aceptar', 'rechazar', 'terminar', 'romper', 'mipareja']
+handler.command = ['pareja', 'proponer', 'aceptar', 'rechazar', 'terminar', 'romper', 'mipareja', 'parejas', 'listaparejas']
 
 export default handler

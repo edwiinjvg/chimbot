@@ -7,7 +7,7 @@ let handler = async (m, { text }) => {
   const u = global.db.data.users[targetJid]
 
   if (!u || !u.registered) {
-    return m.reply('_Ese man no está registrado, no se puede ver su balance._')
+    return m.reply('_Ese usuario no está registrado, no se puede ver su balance._')
   }
 
   return m.reply(caja(' 💰 *「 BALANCE 」* 💰', [
