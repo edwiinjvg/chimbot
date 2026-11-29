@@ -1,5 +1,16 @@
 // .ia <pregunta>: responde con Gemini (Google). La key y los modelos van en global.ia de config.js
+// .iavoz <pregunta>: lo mismo, pero la respuesta llega como nota de voz
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
+import crypto from 'crypto'
+import { execFile } from 'child_process'
+import { promisify } from 'util'
+
+const run = promisify(execFile)
 const api = 'https://generativelanguage.googleapis.com/v1beta/models'
+const modelosVoz = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts']
+const voz = 'Puck'
 const maxImagen = 8 * 1024 * 1024
 const memoria = new Map() // usuario -> { turnos, hasta }
 const duracionMemoria = 30 * 60 * 1000
@@ -109,7 +120,63 @@ async function responder(contents, tono) {
   }
 }
 
-let handler = async (m, { text, usedPrefix, command }) => {
+// Texto -> audio con los modelos de voz de Gemini (devuelve wav o PCM crudo según el modelo)
+async function hablar(texto) {
+  let ultimo
+  for (const modelo of modelosVoz) {
+    try {
+      const res = await fetch(`${api}/${modelo}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': global.ia.key },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Dilo en español con acento colombiano costeño, relajado, como un amigo hablando en un audio de WhatsApp: ${texto}` }] }],
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voz } } } }
+        }),
+        signal: AbortSignal.timeout(40_000)
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) throw Object.assign(new Error(json.error?.message || `HTTP ${res.status}`), { status: res.status })
+      const audio = json.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData
+      if (!audio) throw new Error('sin audio')
+      return { datos: Buffer.from(audio.data, 'base64'), mime: audio.mimeType || '' }
+    } catch (e) {
+      ultimo = e
+    }
+  }
+  throw ultimo
+}
+
+// wav o PCM -> nota de voz de WhatsApp (ogg/opus)
+async function aNotaDeVoz({ datos, mime }) {
+  const id = crypto.randomUUID()
+  const entrada = path.join(os.tmpdir(), `${id}.audio`)
+  const salida = path.join(os.tmpdir(), `${id}.ogg`)
+  await fs.promises.writeFile(entrada, datos)
+  const pcm = /L16|pcm/i.test(mime) && !/wav/i.test(mime)
+  const rate = mime.match(/rate=(\d+)/)?.[1] || '24000'
+  try {
+    await run('ffmpeg', [
+      '-y', ...(pcm ? ['-f', 's16le', '-ar', rate, '-ac', '1'] : []), '-i', entrada,
+      '-c:a', 'libopus', '-b:a', '48k', '-ac', '1', '-ar', '48000', salida
+    ], { timeout: 60_000, windowsHide: true })
+    return await fs.promises.readFile(salida)
+  } finally {
+    fs.promises.rm(entrada, { force: true })
+    fs.promises.rm(salida, { force: true })
+  }
+}
+
+// Lo que se va a decir en voz alta: sin formato, sin XD ni :v, y las risas como "jajaja"
+const paraVoz = t => t
+  .replace(risaRegex, 'jajaja')
+  .replace(/:v\b/gi, '')
+  .replace(/[*_~`#]/g, '')
+  .replace(/\p{Extended_Pictographic}/gu, '')
+  .replace(/[ \t]{2,}/g, ' ')
+  .trim()
+
+let handler = async (m, { conn, text, usedPrefix, command }) => {
+  const conVoz = /voz/i.test(command)
   if (!global.ia?.key) {
     await m.reply(m.isOwner
       ? '_Falta la key de la IA: ponla en *global.ia.key* de config.js (es gratis en aistudio.google.com/apikey) y reinicia el bot._'
@@ -123,7 +190,7 @@ let handler = async (m, { text, usedPrefix, command }) => {
   if (m.quoted?.text && !src) pregunta = `${pregunta}\n\n(Mensaje citado: "${m.quoted.text.slice(0, 1500)}")`.trim()
 
   if (!pregunta && !src) {
-    await m.reply(`- _Escribe una pregunta, por ejemplo: *${usedPrefix + command} cuál es la capital de Japón*_\n- _También puedes responder a una imagen para preguntar sobre ella._\n- _Con *${usedPrefix + command} olvidar* borro lo que hemos hablado._`)
+    await m.reply(`- _Escribe una pregunta, por ejemplo: *${usedPrefix + command} cuál es la capital de Japón*_\n- _También puedes responder a una imagen para preguntar sobre ella._\n- _Con *${usedPrefix + command} olvidar* borro lo que hemos hablado._${conVoz ? '' : `\n- _Con *${usedPrefix}iavoz* te respondo con una nota de voz._`}`)
     return false
   }
   if (/^(olvidar|olvida|reset|borrar)$/i.test(pregunta)) {
@@ -137,7 +204,7 @@ let handler = async (m, { text, usedPrefix, command }) => {
   }
 
   ocupados.add(m.sender)
-  await m.espera('🤖')
+  await m.espera(conVoz ? '🎙️' : '🤖')
   try {
     const partes = []
     if (src) {
@@ -153,12 +220,25 @@ let handler = async (m, { text, usedPrefix, command }) => {
     const previo = memoria.get(m.sender)
     const turnos = previo && previo.hasta > Date.now() ? previo.turnos : []
     const tono = tonoDelMensaje()
-    const respuesta = ajustarRisa(await responder([...turnos, { role: 'user', parts: partes }], tono.texto), tono.risa)
+    const extraVoz = conVoz
+      ? ' Esta respuesta se va a escuchar como nota de voz: máximo 3 o 4 frases, sin emojis ni formato, con las palabras completas (que, porque, para), como si hablaras.'
+      : ''
+    const respuesta = ajustarRisa(await responder([...turnos, { role: 'user', parts: partes }], tono.texto + extraVoz), tono.risa)
 
     // En la memoria se guarda solo el texto (las imágenes pesan mucho)
     turnos.push({ role: 'user', parts: [{ text: src ? `[envió una imagen] ${pregunta}` : pregunta }] }, { role: 'model', parts: [{ text: respuesta }] })
     memoria.set(m.sender, { turnos: turnos.slice(-maxTurnos * 2), hasta: Date.now() + duracionMemoria })
 
+    if (conVoz) {
+      try {
+        const audio = await aNotaDeVoz(await hablar(paraVoz(respuesta)))
+        await conn.sendMessage(m.chat, { audio, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
+        return
+      } catch (e) {
+        // Si la voz falla, al menos llega la respuesta escrita
+        console.error('❌ iavoz:', e.code === 'ENOENT' ? 'ffmpeg no está instalado' : e.message.slice(0, 150))
+      }
+    }
     await m.reply(respuesta.replace(/\*\*(.+?)\*\*/g, '*$1*'))
   } catch (e) {
     await m.reply(e.status === 429
@@ -170,6 +250,6 @@ let handler = async (m, { text, usedPrefix, command }) => {
   }
 }
 
-handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt']
+handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt', 'iavoz', 'aivoz', 'iav']
 
 export default handler
