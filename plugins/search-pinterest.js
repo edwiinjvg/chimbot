@@ -40,8 +40,11 @@ async function searchPins(query) {
     .filter(Boolean)
 }
 
-let handler = async (m, { conn, text, args }) => {
-  if (!text) return m.reply('_Escribe lo que quieres buscar en Pinterest._')
+const maxResultados = 5
+const porDefecto = 4
+
+let handler = async (m, { conn, text, args, usedPrefix, command }) => {
+  if (!text) return m.reply(`- _Usa *${usedPrefix + command} <búsqueda> <1-5>*_\n- _El número es la cantidad de imágenes que quieres._`)
 
   await m.espera(text.includes('https://') ? undefined : '🔍')
   try {
@@ -52,21 +55,19 @@ let handler = async (m, { conn, text, args }) => {
       return
     }
 
-    const results = await searchPins(text)
+    // El número del 1 al 5 al final es la cantidad ("gatos 3"); otros números son parte de la búsqueda ("iphone 15")
+    const [, busqueda, numero] = text.trim().match(/^(.*?)(?:\s+([1-5]))?$/)
+    const cantidad = numero ? Number(numero) : porDefecto
+
+    const results = await searchPins(busqueda)
     if (!results.length) {
-      await m.reply(`_No encontré resultados para *${text}*._`)
+      await m.reply(`_No encontré resultados para *${busqueda}*._`)
       return false
     }
 
-    const medias = results.slice(0, 4).map((url, i) => ({
-      type: 'image',
-      url,
-      caption: i === 0
-        ? `◜ Pinterest Search ◞\n\n≡ 🔎 \`Búsqueda :\` "${text}"\n≡ 📄 \`Resultados :\` ${Math.min(4, results.length)}`
-        : undefined
-    }))
-
-    await sendMedias(conn, m.chat, medias, m)
+    // Sin texto y sin citar el mensaje, para que WhatsApp las junte en un álbum (lo hace desde 4 seguidas)
+    const medias = results.slice(0, Math.min(cantidad, maxResultados)).map(url => ({ type: 'image', url }))
+    await sendMedias(conn, m.chat, medias)
   } catch (e) {
     console.error('❌ pinterest:', e)
     await m.reply(global.messages.error)
