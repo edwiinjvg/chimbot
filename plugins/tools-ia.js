@@ -41,11 +41,26 @@ const tonoDelMensaje = () => {
   return { texto, risa }
 }
 
-// La IA no siempre hace caso con el XD, así que el bot lo arregla al final:
-// si le tocaba reír, cualquier "jajaja" pasa a XD; si no, se quitan XD, jaja y :v
-const risaRegex = /(?<!\p{L})(?:a?(?:j[aeiáéí]){2,}j?|js(?:js)+|xd+)(?!\p{L})/giu
+// Risa de teclado en mayúsculas, tipo JAJAJSJKJAJASJAJ (a veces se cuela una S o una K)
+const risaJaja = () => {
+  let s = 'JA'
+  const largo = 8 + Math.floor(Math.random() * 9)
+  while (s.length < largo) {
+    const normal = s.length % 2 === 0 ? 'J' : 'A'
+    const r = Math.random()
+    // Una S o K suelta de vez en cuando, nunca dos seguidas
+    s += /[SK]$/.test(s) || r > 0.22 ? normal : r < 0.14 ? 'S' : 'K'
+  }
+  return s
+}
+const risaXD = () => 'XD' + 'D'.repeat(Math.floor(Math.random() * 4))
+const nuevaRisa = () => Math.random() < 0.45 ? risaJaja() : risaXD()
+
+// La IA no siempre hace caso con la risa, así que el bot la arregla al final:
+// si le tocaba reír, cada risa se cambia por un XD o un JAJAJSJK al azar; si no, se quitan las risas y los :v
+const risaRegex = /(?<!\p{L})(?:a?j[ajskáéíei]{3,}|js(?:js)+|xd+)(?!\p{L})/giu
 const ajustarRisa = (t, risa) => risa
-  ? t.replace(risaRegex, m => /^xd/i.test(m) ? m.toUpperCase() : 'XD')
+  ? t.replace(risaRegex, nuevaRisa)
   : t.replace(risaRegex, '').replace(/\s*:v\b/gi, '')
     .replace(/[ \t]+([.,!?])/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+$/gm, '').trim()
 
