@@ -25,7 +25,7 @@ Edita `config.js`: pon el número del bot y el tuyo (owner), y si quieres cambia
 | Porcentajes | `gay lesbiana imbecil gilipollas` |
 | Descargas | `play play2 ytmp3 ytmp4 tiktok fb ig apk` |
 | Buscadores | `imagen pinterest ytsearch` |
-| Stickers | `s ttp attp qc toimg tovideo wm` |
+| Stickers | `s stickeraudio (sa) ttp attp qc toimg tovideo wm` (`sa`: sticker que suena al tocarlo; con un video usa su sonido, con una foto o sticker espera un audio) |
 | Herramientas | `tourl` (imagen/video/sticker/audio a link, en catbox.moe), `tts` (texto a nota de voz, con la voz de Google; `.tts` solo muestra las voces: acentos y efectos como robot o ardilla) |
 | +18 | `fuck anal blowjob ...`, fotos por categoría con su propio comando (cuestan diamantes, `ECONOMIA.fotoNsfw` en `lib/economia.js`) (un comando por cada archivo de `storage/data/nsfw/`: `nsfw-X.json` → `.X`, fotos reales (`tetas pene booty bdsm cum foot furro`), y `hentai-X.json` → `.Xh`, hentai (`assh bdsmh cumh ecchih footh furroh`); los aliases están en `ALIAS` de `lib/helpers/nsfw.js`; `cum` y `leche` sin @usuario mandan la foto y con @usuario la acción): solo con `.on nsfw` en el grupo y usuarios registrados con 18 años o más |
 | Owner | `restart update checkplugins addmonedas adddiamantes quitarmonedas quitardiamantes` (`.addmonedas 5000 [@user]`, `.quitarmonedas 1000 [@user]`; cortos: `add1`/`remove1` monedas, `add2`/`remove2` diamantes, `add3`/`remove3` XP) |

@@ -40,7 +40,7 @@ const seccionesMenu = [
     'abrazar *@user*', 'besar *@user*', 'bofetada *@user*', 'golpear *@user*', 'luchar *@user*', 'matar *@user*'
   ]],
   [' 🧩 *「 STICKERS 」* 🧩', [
-    'sticker | .s', 'ttp *<texto>*', 'attp *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*'
+    'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*'
   ]],
   [' 🛠️ *「 HERRAMIENTAS 」* 🛠️', [
     'tourl (responde a una imagen)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
