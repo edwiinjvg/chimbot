@@ -136,32 +136,100 @@ npm start
 
 </details>
 
-<details>
-  <summary><b>📱 Termux (Android)</b></summary>
-<br>
+---
+
+## 📱 Instalación en Android
 
 > [!WARNING]
-> **No está probado en Termux.** Debería funcionar, pero `sharp` (stickers) a veces da problemas en Android. Si algo falla, abre un [issue](https://github.com/edwiinjvg/chimbot/issues/new?labels=bug) con el error.
+> **Todavía no está probado en Android.** Debería funcionar, pero `sharp` (stickers) a veces da problemas en Termux. Si algo falla, abre un [issue](https://github.com/edwiinjvg/chimbot/issues/new?labels=bug) con el error.
+
+<details>
+  <summary><b>Requisitos</b></summary>
+<br>
+
+| Programa | Para qué | Descarga |
+|---|---|---|
+| **Termux** | La terminal donde corre el bot | [F-Droid](https://f-droid.org/packages/com.termux/) o [GitHub](https://github.com/termux/termux-app/releases) |
+
+> Instala Termux desde F-Droid o GitHub, **no desde Play Store**: esa versión está desactualizada y falla al instalar paquetes.
+
+</details>
+
+<details open>
+  <summary><b>Pasos</b></summary>
+<br>
+
+Dale permiso a Termux para usar el almacenamiento:
 
 ```bash
 termux-setup-storage
 ```
 
+Instala lo que necesita el bot (Git, Node.js, FFmpeg y Python):
+
 ```bash
-pkg update && pkg upgrade && pkg install -y git nodejs-lts ffmpeg python
+pkg update -y && pkg upgrade -y && pkg install -y git nodejs-lts ffmpeg python
 ```
+
+Instala yt-dlp para las descargas:
 
 ```bash
 pip install yt-dlp
 ```
 
+Descarga el bot e instala sus dependencias:
+
 ```bash
 git clone https://github.com/edwiinjvg/chimbot && cd chimbot && npm install
 ```
 
+Abre `config.js` y pon el número del bot y el tuyo:
+
 ```bash
-npm start
+nano config.js
 ```
+
+> En `nano` se guarda con <kbd>Ctrl</kbd> + <kbd>O</kbd> y <kbd>Enter</kbd>, y se sale con <kbd>Ctrl</kbd> + <kbd>X</kbd>. En Termux la tecla Ctrl está en la barra de arriba del teclado.
+
+Arráncalo:
+
+```bash
+npm run pairing
+```
+
+> En el celular es más fácil vincular con **código de 8 dígitos**, porque el QR no se puede escanear desde el mismo teléfono.
+
+</details>
+
+<details>
+  <summary><b>Mantenerlo encendido</b></summary>
+<br>
+
+Evita que Android cierre Termux cuando apagas la pantalla:
+
+```bash
+termux-wake-lock
+```
+
+Si cerraste Termux o se reinició el celular, vuelve a arrancarlo así:
+
+```bash
+cd ~/chimbot && npm start
+```
+
+> También puedes usar PM2 igual que en Windows (`npm i -g pm2` y `pm2 start index.js --name chimbot`).
+
+</details>
+
+<details>
+  <summary><b>Vincular otra vez (nuevo código)</b></summary>
+<br>
+
+```bash
+cd ~/chimbot && rm -rf auth && npm run pairing
+```
+
+> La base de datos no se borra: los usuarios conservan sus monedas y niveles.
 
 </details>
 
