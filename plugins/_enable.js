@@ -49,8 +49,8 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
   if (isBot && !m.isOwner) return m.reply(global.messages.owner)
 
   if (isChat) {
-    if (!m.isGroup) return m.reply('_¡Este comando solo puede ser utilizado en grupos!_')
-    if (!(m.isAdmin || m.isOwner)) return m.reply('_¡Solo administradores pueden utilizar este comando!_')
+    if (!m.isGroup) return m.reply(global.messages.group)
+    if (!(m.isAdmin || m.isOwner)) return m.reply(global.messages.admin)
   }
 
   const store = isBot ? settings : chat
@@ -61,7 +61,7 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
   store[feature] = enable
 
   let reply = `_Se ${enable ? 'activó' : 'desactivó'} la opción *"${mostrar(feature)}"* ${isBot ? 'para el bot' : 'para este grupo'}._`
-  if (enable && feature === 'antilink' && !m.isBotAdmin) reply += '\n\n⚠️ Ojo: necesito ser admin pa que esto funcione'
+  if (enable && feature === 'antilink' && !m.isBotAdmin) reply += `\n\n⚠️ ${global.messages.botAdmin}`
   if (feature === 'gifs') reply += enable
   ? '\n_Las apuestas volverán a mandarse con animación._'
   : '\n_Las apuestas se mandarán solo con texto._'

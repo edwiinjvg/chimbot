@@ -37,8 +37,9 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
       )
 
       if (count >= maxWarns) {
+        // Sin admin el bot no puede expulsar: se avisa con el mensaje de config.js
+        if (!m.isBotAdmin) return m.reply(global.messages.botAdmin)
         try {
-          if (!m.isBotAdmin) throw new Error('el bot no es admin')
           await conn.groupParticipantsUpdate(m.chat, [target], 'remove')
           await m.reply(
             `_¡${tag(who)} alcanzó el máximo de *${maxWarns}* advertencias y ha sido expulsado!_`,

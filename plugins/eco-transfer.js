@@ -6,11 +6,6 @@ import { caja } from '../lib/helpers/caja.js'
 const cfg = economia.transferMonedas
 
 let handler = async (m, { user, args, usedPrefix, command }) => {
-  if (!user.registered) {
-    await m.reply('_¡Necesitas estar registrado para poder utilizar este comando!_')
-    return false
-  }
-
   // Sin cantidad: cómo se usa
   if (args[0] === undefined) {
     return m.reply(`_Usa *${usedPrefix}${command} <cantidad> @usuario* para transferir monedas._ 🪙\n_Comisión: *${cfg.comision * 100}%*. Mínimo: *${cfg.minimo}* monedas._`)
@@ -60,6 +55,7 @@ handler.help = ['transfer <cantidad> @user']
 handler.tags = ['economia']
 handler.command = ['trans', 'transferir', 'transfer', 'transfer1', 'trans1', 'transferir1']
 handler.group = true
+handler.registered = true
 handler.exp = 0
 
 export default handler

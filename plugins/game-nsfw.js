@@ -17,8 +17,9 @@ const accionesNsfw = [
 ]
 
 let handler = async (m, { conn, usedPrefix, command, user }) => {
-  if (!user.registered || user.age < 18) {
-    await m.reply('_Este contenido es solo para usuarios registrados con 18 años o más._')
+  // El registro lo revisa el handler (handler.registered); la edad no tiene mensaje en config.js
+  if (user.age < 18) {
+    await m.reply('_Este contenido es solo para mayores de 18 años._')
     return false
   }
 
@@ -58,5 +59,6 @@ handler.tags = ['nsfw']
 handler.command = accionesNsfw.flatMap(([cmds]) => cmds)
 handler.group = true
 handler.nsfw = true
+handler.registered = true
 
 export default handler

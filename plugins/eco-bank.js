@@ -3,11 +3,6 @@ import { economia } from '../lib/economia.js'
 const cfg = economia.banco
 
 let handler = async (m, { user, args, usedPrefix, command }) => {
-  if (!user.registered) {
-    await m.reply(`_No estás registrado. Usa el comando *${usedPrefix}reg* para registrarte._`)
-    return false
-  }
-
   // ======================
   // SALDO
   // ======================
@@ -63,6 +58,7 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
 handler.help = ['bank', 'guardar <cantidad>', 'retirar <cantidad>']
 handler.tags = ['economia']
 handler.command = ['bank', 'banco', 'bankg', 'guardar', 'bankr', 'retirar']
+handler.registered = true
 handler.exp = 0
 
 export default handler

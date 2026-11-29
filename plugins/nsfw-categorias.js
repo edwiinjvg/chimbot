@@ -6,8 +6,9 @@ import { categorias, enviarCategoria, compartidos } from '../lib/helpers/nsfw.js
 // .yuri, .lesbianas y .cum los atiende game-nsfw.js (con @usuario es la acción, sin mención la foto).
 
 let handler = async (m, { conn, command, user, usedPrefix }) => {
-  if (!user.registered || user.age < 18) {
-    await m.reply('_Este contenido es solo para usuarios registrados con 18 años o más._')
+  // El registro lo revisa el handler (handler.registered); la edad no tiene mensaje en config.js
+  if (user.age < 18) {
+    await m.reply('_Este contenido es solo para mayores de 18 años._')
     return false
   }
 

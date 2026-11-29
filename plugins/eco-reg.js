@@ -83,7 +83,7 @@ let handler = async (m, { conn, args, user, command, usedPrefix }) => {
     case 'myid': {
 
       if (!user.registered || !user.id)
-        return reply('_No estás registrado todavía, animal._')
+        return reply(global.messages.registered)
 
       return reply(user.id)
     }
@@ -96,7 +96,7 @@ let handler = async (m, { conn, args, user, command, usedPrefix }) => {
     case 'anular': {
 
       if (!user.registered)
-        return reply('_Tú ni estás registrado, qué vas a anular? XD_')
+        return reply(global.messages.registered)
 
       const inputID = args[0]
       if (!inputID)

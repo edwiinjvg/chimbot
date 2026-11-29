@@ -2,12 +2,7 @@ import { getTarget, tag } from '../lib/simple.js'
 import { getNeedExp } from '../lib/level.js'
 import { caja } from '../lib/helpers/caja.js'
 
-let handler = async (m, { user, text, usedPrefix }) => {
-  if (!user.registered) {
-    await m.reply(`_No estás registrado. Usa el comando *${usedPrefix}reg* para registrarte._`)
-    return false
-  }
-
+let handler = async (m, { text }) => {
   const targetJid = m.pn(getTarget(m, text)) || m.sender
   const data = global.db.data.users[targetJid]
 
@@ -42,6 +37,7 @@ handler.help = ['level [@user]']
 handler.tags = ['perfil']
 handler.command = ['level', 'lvl', 'nivel']
 handler.group = true
+handler.registered = true
 handler.exp = 0
 
 export default handler
