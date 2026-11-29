@@ -1,7 +1,7 @@
 import { buscarRival } from '../lib/pvp.js'
 import { contraBot, retar, jugar, partidaDe, reembolsarHuerfana } from '../lib/ttt.js'
-import { caja, SEPARADOR } from '../lib/helpers/caja.js'
-import { ECONOMIA } from '../lib/economia.js'
+import { caja, separador } from '../lib/helpers/caja.js'
+import { economia } from '../lib/economia.js'
 
 // Tres en raya (lógica y mensajes en lib/ttt.js; reglas e IA del bot en lib/helpers/ttt-tablero.js).
 //   .ttt                              -> muestra las opciones (para que se sepa que se puede jugar contra otro usuario)
@@ -9,7 +9,7 @@ import { ECONOMIA } from '../lib/economia.js'
 //   .ttt @usuario [apuesta]           -> reto contra otro usuario (se acepta con .aceptar, que atiende game-pareja.js)
 // Para jugar se escribe un número del 1 al 9 (sin prefijo): lo atiende handler.before.
 
-const NIVELES = {
+const niveles = {
   facil: 'facil', easy: 'facil',
   normal: 'normal', medio: 'normal',
   imposible: 'imposible', dificil: 'imposible', hard: 'imposible'
@@ -18,11 +18,11 @@ const NIVELES = {
 // Las opciones, para que quien escribe .ttt vea las dos formas de jugar
 const panel = p => `${caja(' ❌ *「 TRES EN RAYA 」* ⭕', [
   ` _${p}ttt *bot* → vs el bot._`,
-  SEPARADOR,
+  separador,
   ` _${p}ttt *@usuario* → vs usuario._`
 ], 18)}
 - _Apuesta contra otro usuario con:_
-- _${p}ttt *@usuario 500* (mínimo ${ECONOMIA.ttt.apuestaMinima})._ ⚔️
+- _${p}ttt *@usuario 500* (mínimo ${economia.ttt.apuestaMinima})._ ⚔️
 
 - _Cambia la dificultad del bot con:_
 - _${p}ttt *bot facil*, *normal* o *imposible*._ 🤖`
@@ -47,11 +47,11 @@ let handler = async (m, { conn, args, usedPrefix }) => {
 
   // Contra el bot: .ttt bot [nivel] (o directamente .ttt facil, .ttt normal, .ttt imposible)
   if (['bot', 'ia'].includes(opcion)) {
-    const dificultad = nivel === undefined ? 'normal' : NIVELES[nivel]
+    const dificultad = nivel === undefined ? 'normal' : niveles[nivel]
     if (!dificultad) return m.reply(`_Nivel no válido, usa *${p}ttt bot facil*, *normal* o *imposible*._ 🤖`)
     return contraBot(conn, m, { dificultad })
   }
-  if (NIVELES[opcion]) return contraBot(conn, m, { dificultad: NIVELES[opcion] })
+  if (niveles[opcion]) return contraBot(conn, m, { dificultad: niveles[opcion] })
 
   // .ttt solo (o cualquier otra cosa): se muestran las opciones
   return m.reply(panel(p))

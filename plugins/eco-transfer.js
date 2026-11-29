@@ -1,9 +1,9 @@
 import { getTarget, tag } from '../lib/simple.js'
-import { ECONOMIA } from '../lib/economia.js'
+import { economia } from '../lib/economia.js'
 import { caja } from '../lib/helpers/caja.js'
 
 // Solo se pueden transferir monedas (los diamantes no se transfieren)
-const T = ECONOMIA.transferMonedas
+const cfg = economia.transferMonedas
 
 let handler = async (m, { user, args, usedPrefix, command }) => {
   if (!user.registered) {
@@ -13,7 +13,7 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
 
   // Sin cantidad: cómo se usa
   if (args[0] === undefined) {
-    return m.reply(`_Usa *${usedPrefix}${command} <cantidad> @usuario* para transferir monedas._ 🪙\n_Comisión: *${T.comision * 100}%*. Mínimo: *${T.minimo}* monedas._`)
+    return m.reply(`_Usa *${usedPrefix}${command} <cantidad> @usuario* para transferir monedas._ 🪙\n_Comisión: *${cfg.comision * 100}%*. Mínimo: *${cfg.minimo}* monedas._`)
   }
 
   const cantidad = Number(args[0])
@@ -21,8 +21,8 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
     return m.reply(`_Ingresa una cantidad válida para transferir._\n_Uso correcto: *${usedPrefix}${command} <cantidad> @usuario*_`)
   }
 
-  if (cantidad < T.minimo) {
-    return m.reply(`_La cantidad mínima para transferir es de *${T.minimo}* monedas._`)
+  if (cantidad < cfg.minimo) {
+    return m.reply(`_La cantidad mínima para transferir es de *${cfg.minimo}* monedas._`)
   }
 
   const target = m.pn(getTarget(m, ''))
@@ -37,7 +37,7 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
     return m.reply(`_*${tag(target)}* no está registrado, no puedes transferirle._`, { mentions: [target] })
   }
 
-  const comision = Math.ceil(cantidad * T.comision)
+  const comision = Math.ceil(cantidad * cfg.comision)
   const totalDescontar = cantidad + comision
 
   if (user.coins < totalDescontar) {

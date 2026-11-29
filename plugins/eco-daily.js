@@ -1,12 +1,12 @@
 import { hms } from '../lib/simple.js'
-import { ECONOMIA, azar } from '../lib/economia.js'
+import { economia, azar } from '../lib/economia.js'
 
-const D = ECONOMIA.daily
+const cfg = economia.daily
 
 let handler = async (m, { user }) => {
-  const recompensa = azar(D.monedas)
-  const xpRecompensa = azar(D.exp)
-  const diamantesRecompensa = azar(D.diamantes)
+  const recompensa = azar(cfg.monedas)
+  const xpRecompensa = azar(cfg.exp)
+  const diamantesRecompensa = azar(cfg.diamantes)
 
   user.coins += recompensa
   user.diamonds += diamantesRecompensa
@@ -26,7 +26,7 @@ handler.registered = true
 handler.exp = 0
 handler.cooldown = {
   key: 'lastDaily',
-  time: D.espera,
+  time: cfg.espera,
   message: ms => {
     const { h, m, s } = hms(ms)
     return `_Ya reclamaste tu recompensa diaria._ ⏰\n_Puedes volver a reclamarla en ${h}h ${m}m ${s}s._`

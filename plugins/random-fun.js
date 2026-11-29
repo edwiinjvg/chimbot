@@ -2,7 +2,7 @@ import { getJson } from '../lib/helpers/http.js'
 
 const pickRandom = list => list[Math.floor(Math.random() * list.length)]
 
-const JSON_BASE = 'https://raw.githubusercontent.com/davidprospero123/api-anime/main/BOT-JSON'
+const jsonBase = 'https://raw.githubusercontent.com/davidprospero123/api-anime/main/BOT-JSON'
 
 let handler = async (m, { conn, command }) => {
   try {
@@ -21,14 +21,14 @@ let handler = async (m, { conn, command }) => {
     // CRISTIANO RONALDO
     // ======================
     if (['cristiano', 'ronaldo', 'cr7'].includes(command)) {
-      const lista = await getJson(`${JSON_BASE}/CristianoRonaldo.json`)
+      const lista = await getJson(`${jsonBase}/CristianoRonaldo.json`)
       return conn.sendMessage(m.chat, { image: { url: pickRandom(lista) } }, { quoted: m })
     }
 
     // ======================
     // MESSI
     // ======================
-    const lista = await getJson(`${JSON_BASE}/Messi.json`)
+    const lista = await getJson(`${jsonBase}/Messi.json`)
     return conn.sendMessage(m.chat, { image: { url: pickRandom(lista) }, caption: '🐐' }, { quoted: m })
   } catch (e) {
     console.error(e)

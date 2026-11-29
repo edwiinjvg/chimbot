@@ -3,13 +3,13 @@ import { fileURLToPath } from 'url'
 import { getNeedExp } from '../lib/level.js'
 import { caja } from '../lib/helpers/caja.js'
 import { comandosMenu } from '../lib/helpers/nsfw.js'
-import { ECONOMIA } from '../lib/economia.js'
+import { economia } from '../lib/economia.js'
 
 const banner = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url))
 
 // Secciones del menú: [título, [comandos]]. Para agregar un comando nuevo, se pone aquí.
 // Se escriben sin prefijo; el bot les pone el prefijo con el que se pidió el menú.
-const SECCIONES = [
+const seccionesMenu = [
   [' 👤 *「 PERFILES 」* 👤', [
     'profile | .perfil', 'level | .nivel', 'reg', 'unreg', 'id', 'lid'
   ]],
@@ -55,13 +55,13 @@ const SECCIONES = [
 ]
 
 // Solo se muestran en los grupos con .on nsfw
-const SECCION_NSFW = [' 🔞 *「 ACCIONES +18 」* 🔞', [
+const seccionNsfw = [' 🔞 *「 ACCIONES +18 」* 🔞', [
   'fuck *@user*', 'anal *@user*', 'blowjob *@user*', 'sixnine *@user*', 'cum *@user*',
   'grabboobs *@user*', 'spank *@user*', 'suckboobs *@user*', 'yuri *@user*'
 ]]
 // Fotos por categoría: salen solas de los archivos de storage/data/nsfw/ (lib/helpers/nsfw.js)
 const seccionesFotos = () => {
-  const precio = `💎 ${ECONOMIA.fotoNsfw.diamantes} c/u`
+  const precio = `💎 ${economia.fotoNsfw.diamantes} c/u`
   return [
     [` 🔞 *「 HENTAI 」* (${precio})`, comandosMenu('hentai')],
     [` 🔞 *「 NSFW 」* (${precio})`, comandosMenu('nsfw')]
@@ -104,7 +104,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     `  _Rol: *${user.role}*_ 🏷️`
   ])
 
-  const secciones = chat.nsfw ? [...SECCIONES, SECCION_NSFW, ...seccionesFotos()] : SECCIONES
+  const secciones = chat.nsfw ? [...seccionesMenu, seccionNsfw, ...seccionesFotos()] : seccionesMenu
   // " | .alias" también usa el prefijo con el que se pidió el menú
   const cajas = secciones.map(([titulo, cmds]) => caja(titulo, cmds.map(c => ` _${p}${c.replaceAll(' | .', ` | ${p}`)}_`)))
 

@@ -1,9 +1,9 @@
 import { subirArchivo } from '../lib/helpers/upload.js'
 
-const MAX_MB = 100
+const maxMb = 100
 
 // Extensión del archivo según su tipo
-const EXT = {
+const extensiones = {
   'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
   'video/mp4': 'mp4', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a'
 }
@@ -20,13 +20,13 @@ let handler = async (m, { usedPrefix, command }) => {
   try {
     await m.react('⌛')
     const buffer = await src.download()
-    if (buffer.length > MAX_MB * 1024 * 1024) {
+    if (buffer.length > maxMb * 1024 * 1024) {
       await m.react('❌')
-      return m.reply(`_El archivo pesa más de *${MAX_MB} MB*._`)
+      return m.reply(`_El archivo pesa más de *${maxMb} MB*._`)
     }
 
     const mime = src.mimetype.split(';')[0]
-    const { url, temporal } = await subirArchivo(buffer, `archivo.${EXT[mime] ?? mime.split('/')[1] ?? 'bin'}`, mime)
+    const { url, temporal } = await subirArchivo(buffer, `archivo.${extensiones[mime] ?? mime.split('/')[1] ?? 'bin'}`, mime)
 
     const kb = buffer.length / 1024
     const tamaño = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.ceil(kb)} KB`

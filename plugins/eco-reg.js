@@ -1,9 +1,9 @@
 import crypto from 'crypto'
 import { profileImage } from '../lib/helpers/ui.js'
-import { ECONOMIA } from '../lib/economia.js'
+import { economia } from '../lib/economia.js'
 import { caja } from '../lib/helpers/caja.js'
 
-const BONO = ECONOMIA.registro
+const bono = economia.registro
 
 const generateID = users => {
   let id
@@ -52,8 +52,8 @@ let handler = async (m, { conn, args, user, command, usedPrefix }) => {
       user.id = generateID(global.db.data.users)
 
       if (firstTime) {
-        user.coins += BONO.monedas
-        user.diamonds += BONO.diamantes
+        user.coins += bono.monedas
+        user.diamonds += bono.diamantes
         user.hasRegisteredBefore = true
       }
 
@@ -63,7 +63,7 @@ let handler = async (m, { conn, args, user, command, usedPrefix }) => {
         ` _ID: *${user.id}*_ 🆔`
       ])
       const pie = firstTime
-        ? `- _Recompensa: *+${BONO.monedas}* monedas_ 🪙\n- _Recompensa: *+${BONO.diamantes}* diamantes_ 💎`
+        ? `- _Recompensa: *+${bono.monedas}* monedas_ 🪙\n- _Recompensa: *+${bono.diamantes}* diamantes_ 💎`
         : '- _Ya reclamaste tu recompensa antes._'
       const caption = `${datos}\n${pie}`
 

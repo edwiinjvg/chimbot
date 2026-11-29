@@ -1,6 +1,6 @@
-import { ECONOMIA, azar } from '../lib/economia.js'
+import { economia, azar } from '../lib/economia.js'
 
-const W = ECONOMIA.work
+const cfg = economia.work
 
 const trabajo = [
   'Trabajaste como diseñador de memes y te dieron',
@@ -33,10 +33,10 @@ const trabajo = [
 const pickRandom = list => list[Math.floor(list.length * Math.random())]
 
 let handler = async (m, { user }) => {
-  const earnedMoney = azar(W.monedas)
+  const earnedMoney = azar(cfg.monedas)
 
   user.coins += earnedMoney
-  user.exp += azar(W.exp)
+  user.exp += azar(cfg.exp)
 
   return m.reply(`_¡${pickRandom(trabajo)} *${earnedMoney}* monedas!_ 🪙`)
 }
@@ -48,7 +48,7 @@ handler.registered = true
 handler.exp = 0
 handler.cooldown = {
   key: 'lastWork',
-  time: W.espera,
+  time: cfg.espera,
   message: ms => {
     const minutos = Math.floor(ms / 60000)
     const segundos = Math.floor((ms % 60000) / 1000)

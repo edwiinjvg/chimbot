@@ -9,7 +9,7 @@ import { logMessage } from './lib/logMessage.js'
 import { addExp } from './lib/level.js'
 import { normalizeJid } from './lib/helpers/jid.js'
 import { validatePlugin } from './lib/pluginValidator.js'
-import { ECONOMIA, processEconomy, refund } from './lib/economia.js'
+import { economia, processEconomy, refund } from './lib/economia.js'
 
 import { storeMessage } from './lib/events/antidelete.js'
 import antiviewonceEvent from './lib/events/antiviewonce.js'
@@ -17,21 +17,21 @@ import antilinkEvent from './lib/events/antilink.js'
 import autoStickerEvent from './lib/events/autosticker.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const PLUGINS_DIR = path.join(__dirname, 'plugins')
+const pluginsDir = path.join(__dirname, 'plugins')
 
 global.plugins = {}
 
 // ======================
 // CARGA DE PLUGINS (una vez; se recargan solos al guardar el archivo)
 // ======================
-const listPlugins = (dir = PLUGINS_DIR) =>
+const listPlugins = (dir = pluginsDir) =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) return listPlugins(full)
     return entry.name.endsWith('.js') ? [full] : []
   })
 
-const pluginName = file => path.relative(PLUGINS_DIR, file).replace(/\\/g, '/')
+const pluginName = file => path.relative(pluginsDir, file).replace(/\\/g, '/')
 
 async function loadPlugin(file) {
   const name = pluginName(file)
@@ -53,11 +53,11 @@ export async function loadPlugins() {
 
   try {
     const timers = new Map()
-    fs.watch(PLUGINS_DIR, { recursive: true }, (_, filename) => {
+    fs.watch(pluginsDir, { recursive: true }, (_, filename) => {
       if (!filename || !filename.endsWith('.js')) return
       clearTimeout(timers.get(filename))
       timers.set(filename, setTimeout(async () => {
-        const file = path.join(PLUGINS_DIR, filename)
+        const file = path.join(pluginsDir, filename)
         if (fs.existsSync(file)) {
           await loadPlugin(file)
           console.log(chalk.yellow(`♻️  Plugin recargado: ${filename}`))
@@ -85,16 +85,16 @@ function matchCommand(plugin, command) {
 // ======================
 // REACCIONES (chat.reaction): reacciona con un emoji al azar, máx. 1 cada 5s por chat
 // ======================
-const REACTIONS = ['😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😌', '😍', '🥰', '😘', '😋', '😜', '🤪', '🌟', '🤓', '😎', '🤩', '🥳', '😏', '💫', '🥺', '😭', '😤', '🤯', '😳', '😱', '🤗', '🤔', '🫣', '🤭', '🤖', '🍭', '🤫', '😐', '😬', '🙄', '😴', '🥴', '🤑', '🤠', '😈', '👻', '😺', '😹', '😻', '🫶', '👍', '✌️', '🙏', '🫂', '🗿', '✨', '⚡', '🔥', '🌈', '❤️', '💜', '🖤', '💔', '💕', '💋', '👑', '🍟', '🍓', '🌸']
-const REACT_REGEX = /(ción|dad|aje|oso|izar|mente|pero|tion|age|ous|ate|and|but|ify|ai|yuki|a|s)/i
+const reacciones = ['😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😌', '😍', '🥰', '😘', '😋', '😜', '🤪', '🌟', '🤓', '😎', '🤩', '🥳', '😏', '💫', '🥺', '😭', '😤', '🤯', '😳', '😱', '🤗', '🤔', '🫣', '🤭', '🤖', '🍭', '🤫', '😐', '😬', '🙄', '😴', '🥴', '🤑', '🤠', '😈', '👻', '😺', '😹', '😻', '🫶', '👍', '✌️', '🙏', '🫂', '🗿', '✨', '⚡', '🔥', '🌈', '❤️', '💜', '🖤', '💔', '💕', '💋', '👑', '🍟', '🍓', '🌸']
+const regexReaccion = /(ción|dad|aje|oso|izar|mente|pero|tion|age|ous|ate|and|but|ify|ai|yuki|a|s)/i
 const lastReaction = new Map()
 
 function maybeReact(m, chat) {
-  if (!chat.reaction || m.fromMe || !REACT_REGEX.test(m.text || '')) return
+  if (!chat.reaction || m.fromMe || !regexReaccion.test(m.text || '')) return
   const now = Date.now()
   if (now - (lastReaction.get(m.chat) ?? 0) < 5000) return
   lastReaction.set(m.chat, now)
-  m.react(REACTIONS[Math.floor(Math.random() * REACTIONS.length)])
+  m.react(reacciones[Math.floor(Math.random() * reacciones.length)])
 }
 
 // ======================
@@ -251,7 +251,7 @@ export async function handler(sock, raw) {
     if (result === false) return undo()
 
     if (settings.autolevelup) {
-      const lvl = addExp(user, plugin.exp ?? ECONOMIA.expComando)
+      const lvl = addExp(user, plugin.exp ?? economia.expComando)
       if (lvl?.levelUp) {
         let up = `🔥 Subiste a nivel ${user.level}`
         if (lvl.role) up += `\n🎉 Nuevo rol: ${lvl.role}`

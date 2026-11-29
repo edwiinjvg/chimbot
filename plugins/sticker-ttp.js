@@ -1,6 +1,6 @@
 import { textToSticker } from '../lib/sticker.js'
 
-const MAX = 100 // caracteres
+const maxCaracteres = 100 // caracteres
 
 // Texto a sticker: .ttp (texto blanco) y .attp (texto que cambia de color).
 // Se hacen en el bot (lib/sticker.js), sin APIs externas. También sirve respondiendo a un mensaje.
@@ -11,8 +11,8 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     await m.reply(`_Escribe el texto para el sticker o responde a un mensaje._\n_Ejemplo: *${usedPrefix + command} Hola grupo*_`)
     return false
   }
-  if (texto.length > MAX) {
-    await m.reply(`_El texto no puede pasar de *${MAX}* caracteres._`)
+  if (texto.length > maxCaracteres) {
+    await m.reply(`_El texto no puede pasar de *${maxCaracteres}* caracteres._`)
     return false
   }
 

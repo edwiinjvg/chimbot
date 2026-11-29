@@ -1,7 +1,7 @@
 import { getTarget, tag, hms } from '../lib/simple.js'
-import { ECONOMIA, azar } from '../lib/economia.js'
+import { economia, azar } from '../lib/economia.js'
 
-const R = ECONOMIA.rob
+const cfg = economia.rob
 
 let handler = async (m, { user }) => {
   const target = m.pn(getTarget(m, ''))
@@ -24,25 +24,25 @@ let handler = async (m, { user }) => {
   }
 
   // Solo se roban monedas en mano: lo que está en el banco no se puede robar
-  if (targetUser.coins < R.minimoVictima) {
+  if (targetUser.coins < cfg.minimoVictima) {
     await m.reply(`_*${tag(target)}* no tiene suficientes monedas en mano para robarle, es un pobretón._ 😹`, { mentions: [target] })
     return false
   }
 
-  if (Math.random() < R.probabilidad) {
+  if (Math.random() < cfg.probabilidad) {
     // --- ÉXITO: un porcentaje de lo que la víctima tenga en mano ---
-    const porcentaje = R.porcentaje[0] + Math.random() * (R.porcentaje[1] - R.porcentaje[0])
-    const monedas = Math.min(R.maximo, Math.floor(targetUser.coins * porcentaje))
+    const porcentaje = cfg.porcentaje[0] + Math.random() * (cfg.porcentaje[1] - cfg.porcentaje[0])
+    const monedas = Math.min(cfg.maximo, Math.floor(targetUser.coins * porcentaje))
 
     user.coins += monedas
     targetUser.coins -= monedas
-    user.exp += R.exp
+    user.exp += cfg.exp
 
     return m.reply(`_¡Robo exitoso!_ 😈\n_Le robaste a *${tag(target)}* *${monedas}* monedas 🪙._`, { mentions: [m.sender, target] })
   }
 
   // --- FRACASO: le pagas una multa a la víctima ---
-  const multa = Math.min(user.coins, azar(R.multa))
+  const multa = Math.min(user.coins, azar(cfg.multa))
   user.coins -= multa
   targetUser.coins += multa
 
@@ -57,7 +57,7 @@ handler.group = true
 handler.exp = 0
 handler.cooldown = {
   key: 'lastRob',
-  time: R.espera,
+  time: cfg.espera,
   message: ms => {
     const { h, m, s } = hms(ms)
     return `_¡Acabaste de robar!_ ⏰\n_Puedes volver a robar en ${h}h ${m}m ${s}s._`

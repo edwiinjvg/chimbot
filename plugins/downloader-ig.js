@@ -1,4 +1,4 @@
-import { descargar, AVISO_PRIVADO } from '../lib/helpers/ytdlp.js'
+import { descargar, avisoPrivado } from '../lib/helpers/ytdlp.js'
 
 // Descarga los videos de una publicación o reel de Instagram con yt-dlp (ver lib/helpers/ytdlp.js).
 // Solo videos de cuentas públicas (yt-dlp no descarga las fotos de Instagram).
@@ -18,7 +18,7 @@ let handler = async (m, { conn, args }) => {
   } catch (e) {
     console.error('❌ instagram:', e.message)
     await m.react('❌')
-    if (e.privado) return m.reply(AVISO_PRIVADO('Instagram'))
+    if (e.privado) return m.reply(avisoPrivado('Instagram'))
     if (/no video/i.test(e.message)) return m.reply('_Esa publicación no tiene videos. Solo puedo descargar videos y reels._')
     await m.reply(global.messages.error)
   }

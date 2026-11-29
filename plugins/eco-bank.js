@@ -1,6 +1,6 @@
-import { ECONOMIA } from '../lib/economia.js'
+import { economia } from '../lib/economia.js'
 
-const B = ECONOMIA.banco
+const cfg = economia.banco
 
 let handler = async (m, { user, args, usedPrefix, command }) => {
   if (!user.registered) {
@@ -27,12 +27,12 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
   if (command === 'bankg' || command === 'guardar') {
     if (!Number.isInteger(cantidad) || cantidad <= 0) return m.reply('_Ingresa una cantidad válida para guardar._')
 
-    const MIN_GUARDAR = B.minimo
-    if (cantidad < MIN_GUARDAR) {
-      return m.reply(`_El monto mínimo para guardar dinero en el banco es de *${MIN_GUARDAR}* monedas._`)
+    const minGuardar = cfg.minimo
+    if (cantidad < minGuardar) {
+      return m.reply(`_El monto mínimo para guardar dinero en el banco es de *${minGuardar}* monedas._`)
     }
 
-    const comision = Math.ceil(cantidad * B.comision)
+    const comision = Math.ceil(cantidad * cfg.comision)
     const totalDescontar = cantidad + comision
 
     if (user.coins < totalDescontar) {

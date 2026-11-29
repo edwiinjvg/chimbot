@@ -1,14 +1,14 @@
 import yts from 'yt-search'
 import { enviarYoutube } from '../lib/helpers/youtube.js'
 
-const AUDIO = ['play', 'ytmp3', 'yt']
-const VIDEO = ['play2', 'ytmp4', 'yt2']
+const comandosAudio = ['play', 'ytmp3', 'yt']
+const comandosVideo = ['play2', 'ytmp4', 'yt2']
 
 // Busca el video (o lo lee del link) y lo descarga con yt-dlp (ver lib/helpers/youtube.js)
 let handler = async (m, { conn, args, text, command }) => {
   if (!text) return m.reply('_Escribe lo que quieres buscar._')
 
-  const isAudio = AUDIO.includes(command)
+  const isAudio = comandosAudio.includes(command)
 
   try {
     await m.react('⌛')
@@ -45,6 +45,6 @@ let handler = async (m, { conn, args, text, command }) => {
 
 handler.help = ['play <texto>', 'play2 <texto>', 'ytmp3 <link>', 'ytmp4 <link>']
 handler.tags = ['descargas']
-handler.command = [...AUDIO, ...VIDEO]
+handler.command = [...comandosAudio, ...comandosVideo]
 
 export default handler

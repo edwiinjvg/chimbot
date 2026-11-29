@@ -22,7 +22,7 @@ import welcomeEvent from './lib/events/welcome.js'
 import { detectParticipants, detectGroup, detectStub } from './lib/events/detect.js'
 import { antideleteEvent } from './lib/events/antidelete.js'
 
-const AUTH_DIR = './auth'
+const authDir = './auth'
 const logger = pino({ level: 'silent' })
 
 // Modo de vinculación: --pairing | --qr | (pregunta al iniciar)
@@ -48,7 +48,7 @@ loadDatabase()
 await loadPlugins()
 
 async function startBot() {
-  const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR)
+  const { state, saveCreds } = await useMultiFileAuthState(authDir)
   const { version } = await fetchLatestBaileysVersion()
 
   // ======================
@@ -130,7 +130,7 @@ async function startBot() {
 
       if (code === DisconnectReason.loggedOut) {
         console.log(chalk.red('🔒 Sesión cerrada desde el celular. Se borra ./auth y hay que vincular otra vez.'))
-        fs.rmSync(AUTH_DIR, { recursive: true, force: true })
+        fs.rmSync(authDir, { recursive: true, force: true })
         mode = argMode
         phone = null
       } else {

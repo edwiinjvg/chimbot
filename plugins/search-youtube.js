@@ -4,8 +4,8 @@ import { fileURLToPath } from 'url'
 import { enviarYoutube } from '../lib/helpers/youtube.js'
 
 const banner = fileURLToPath(new URL('../storage/img/ytsearch.jpg', import.meta.url))
-const RESULTADOS = 10
-const DURACION_SESION = 60 * 60 * 1000 // la lista sirve durante 1 hora
+const maxResultados = 10
+const duracionSesion = 60 * 60 * 1000 // la lista sirve durante 1 hora
 
 // Última búsqueda de cada usuario (como en .apk): .yts <texto> busca, .yts <número> descarga
 const sessions = new Map()
@@ -48,7 +48,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   await m.react('🔍')
 
   try {
-    const videos = (await yts(text)).videos.slice(0, RESULTADOS)
+    const videos = (await yts(text)).videos.slice(0, maxResultados)
 
     if (!videos.length) {
       await m.react('❌')
@@ -78,7 +78,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     sessions.set(m.sender, {
       descargando: false,
       videos: videos.map(v => ({ url: v.url, title: v.title, timestamp: v.timestamp, seconds: v.seconds, thumbnail: v.thumbnail || v.image })),
-      timer: setTimeout(() => sessions.delete(m.sender), DURACION_SESION).unref()
+      timer: setTimeout(() => sessions.delete(m.sender), duracionSesion).unref()
     })
 
     await m.react('✅')

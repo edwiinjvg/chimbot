@@ -1,4 +1,4 @@
-import { descargar, AVISO_PRIVADO } from '../lib/helpers/ytdlp.js'
+import { descargar, avisoPrivado } from '../lib/helpers/ytdlp.js'
 
 // Descarga un video de Facebook con yt-dlp (ver lib/helpers/ytdlp.js).
 // Solo videos públicos: si para verlo hay que iniciar sesión, no se puede.
@@ -16,7 +16,7 @@ let handler = async (m, { conn, args }) => {
   } catch (e) {
     console.error('❌ facebook:', e.message)
     await m.react('❌')
-    await m.reply(e.privado ? AVISO_PRIVADO('Facebook') : global.messages.error)
+    await m.reply(e.privado ? avisoPrivado('Facebook') : global.messages.error)
   }
 }
 

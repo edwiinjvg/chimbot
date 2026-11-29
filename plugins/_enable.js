@@ -1,15 +1,15 @@
 import { chatFeatures, botFeatures, featureAliases } from '../lib/features.js'
-import { caja, SEPARADOR } from '../lib/helpers/caja.js'
+import { caja, separador } from '../lib/helpers/caja.js'
 
 // Orden en el que salen en el menú (las que no estén aquí salen al final)
-const ORDEN = [
+const orden = [
   'antilink', 'antiviewonce', 'antidelete', 'autolevelup', 'autosticker', 'modoadmin',
   'detect', 'reaction', 'gifs', 'welcome', 'nsfw',
   'antiprivate', 'anticall', 'antispam', 'autoread', 'self'
 ]
 // Nombre que se muestra en el menú (si es distinto del interno)
-const NOMBRE = { modoadmin: 'onlyadmin' }
-const mostrar = f => NOMBRE[f] ?? f
+const nombreVisible = { modoadmin: 'onlyadmin' }
+const mostrar = f => nombreVisible[f] ?? f
 
 let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
   const enable = ['on', 'enable'].includes(command)
@@ -19,7 +19,7 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
   // .on / .off sin opción: estado de todas las funciones
   // ======================
   if (!type) {
-    const todas = [...new Set([...ORDEN, ...chatFeatures, ...botFeatures])]
+    const todas = [...new Set([...orden,...chatFeatures, ...botFeatures])]
       .filter(f => botFeatures.includes(f) || (m.isGroup && chatFeatures.includes(f))) // las del grupo solo en grupos
 
     const lineas = todas.map(f => {
@@ -30,7 +30,7 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
     const menu = caja(' ✅ *「 ON / OFF 」* ❌', [
       ' _*Activado:*_ ✅',
       ' _*Desactivado:*_ ❌',
-      SEPARADOR,
+      separador,
       ...lineas
     ])
     return m.reply(`${menu}\n- _Usa *${usedPrefix}on <opción>* o *${usedPrefix}off <opción>* para cambiar el estado._\n- _Algunos solo los puede modificar mi creador._`)

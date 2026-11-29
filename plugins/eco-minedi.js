@@ -1,10 +1,10 @@
 import { hms } from '../lib/simple.js'
-import { ECONOMIA, azar } from '../lib/economia.js'
+import { economia, azar } from '../lib/economia.js'
 
-const M = ECONOMIA.mine3
+const cfg = economia.mine3
 
 let handler = async (m, { user }) => {
-  const minedDiamonds = azar(M.diamantes)
+  const minedDiamonds = azar(cfg.diamantes)
 
   user.diamonds += minedDiamonds
 
@@ -18,7 +18,7 @@ handler.registered = true
 handler.exp = 0
 handler.cooldown = {
   key: 'lastMine3',
-  time: M.espera,
+  time: cfg.espera,
   message: ms => {
     const { h, m, s } = hms(ms)
     return `_¡Acabaste de minar!_ ⛏️\n_Puedes volver a minar diamantes en ${h}h ${m}m y ${s}s._ ⏰`

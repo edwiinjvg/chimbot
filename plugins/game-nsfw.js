@@ -1,10 +1,10 @@
 import { getTarget, tag } from '../lib/simple.js'
 import { leerDatos } from '../lib/helpers/data.js'
-import { categorias, enviarCategoria, COMPARTIDOS } from '../lib/helpers/nsfw.js'
+import { categorias, enviarCategoria, compartidos } from '../lib/helpers/nsfw.js'
 
 // +18: solo se usa en grupos con "nsfw" activado (.on nsfw) y por usuarios registrados con 18 años o más.
 // comando(s) -> [clave en storage/data/acciones-nsfw.json, texto]
-const ACCIONES = [
+const accionesNsfw = [
   [['fuck', 'follar', 'coger'], 'fuck', (a, b) => `_*${a}* se cogió bien duro a *${b}*_ 🥵`],
   [['anal', 'culiar'], 'anal', (a, b) => `_*${a}* le partió el culo a *${b}*_ 🍑`],
   [['blowjob', 'bj', 'mamada'], 'blowjob', (a, b) => `_*${a}* le chupó la verga a *${b}*_ 🍆`],
@@ -25,7 +25,7 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
   const who = m.pn(getTarget(m, ''))
 
   // .yuri, .lesbianas y .cum sin mencionar a nadie: se manda una foto de esa categoría (lib/helpers/nsfw.js)
-  const categoria = COMPARTIDOS.includes(command) && categorias()[command]
+  const categoria = compartidos.includes(command) && categorias()[command]
   if (!who && categoria) {
     if (!(await enviarCategoria(conn, m, categoria, user, usedPrefix))) return false
     return
@@ -36,7 +36,7 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
     return false
   }
 
-  const [, key, texto] = ACCIONES.find(([cmds]) => cmds.includes(command))
+  const [, key, texto] = accionesNsfw.find(([cmds]) => cmds.includes(command))
   const caption = texto(tag(m.sender), tag(who))
 
   // Los videos están en storage/data/acciones-nsfw.json (se pueden editar sin reiniciar).
@@ -53,9 +53,9 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
   }, { quoted: m })
 }
 
-handler.help = ACCIONES.map(([cmds]) => `${cmds[0]} @user`)
+handler.help = accionesNsfw.map(([cmds]) => `${cmds[0]} @user`)
 handler.tags = ['nsfw']
-handler.command = ACCIONES.flatMap(([cmds]) => cmds)
+handler.command = accionesNsfw.flatMap(([cmds]) => cmds)
 handler.group = true
 handler.nsfw = true
 

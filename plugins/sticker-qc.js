@@ -1,7 +1,7 @@
 import { jidNumber } from '../lib/helpers/jid.js'
 import { createSticker } from '../lib/sticker.js'
 
-const DEFAULT_PIC = 'https://telegra.ph/file/320b066dc81928b782c7b.png'
+const fotoPorDefecto = 'https://telegra.ph/file/320b066dc81928b782c7b.png'
 
 // Nombre registrado, o el del perfil de WhatsApp, o el número
 const nameOf = (jid, fallback = '') =>
@@ -23,7 +23,7 @@ let handler = async (m, { conn, args }) => {
 
   const quien = m.quoted ? m.pn(m.quoted.sender) : m.sender
   const nombre = m.quoted ? nameOf(quien) : nameOf(quien, m.name)
-  const fotoPerfil = await conn.profilePictureUrl(quien, 'image').catch(() => DEFAULT_PIC)
+  const fotoPerfil = await conn.profilePictureUrl(quien, 'image').catch(() => fotoPorDefecto)
 
   await m.react('⌛')
 

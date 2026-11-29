@@ -4,7 +4,7 @@ import { pendienteDe } from '../lib/pendientes.js'
 
 // Propuestas pendientes (se pierden al reiniciar; duran 1 minuto)
 const pendingProposals = new Map()
-const PROPOSAL_TIME = 60 * 1000
+const tiempoPropuesta = 60 * 1000
 
 let handler = async (m, { conn, text, usedPrefix, command, user }) => {
 
@@ -50,7 +50,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
         pendingProposals.delete(m.sender)
         m.reply(`_La propuesta de ${proposer} a ${targetTag} ha caducado porque no respondió a tiempo._ ⏰`, { mentions: [m.sender, target] })
       }
-    }, PROPOSAL_TIME)
+    }, tiempoPropuesta)
 
     return m.reply(
       `_*${proposer}* le propuso a ${targetTag} ser su pareja._ 💕\n\n_*${targetTag}*, tienes 1 minuto para aceptar con *${usedPrefix}aceptar* o rechazar con *${usedPrefix}rechazar*._`,
@@ -72,7 +72,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
       return m.reply('_No tienes ninguna propuesta de pareja pendiente._ 🥺')
     }
 
-    if (Date.now() - proposal.timestamp > PROPOSAL_TIME) {
+    if (Date.now() - proposal.timestamp > tiempoPropuesta) {
       pendingProposals.delete(proposal.proposer)
       return m.reply('_La propuesta de pareja ha caducado._ ⏰')
     }

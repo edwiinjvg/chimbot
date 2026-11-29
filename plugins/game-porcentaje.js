@@ -1,7 +1,7 @@
 import { getTarget, tag } from '../lib/simple.js'
 
 // comando -> [texto, emoji]
-const TIPOS = {
+const tipos = {
   gay: ['homosexual', '🏳️‍🌈'],
   lesbiana: ['lesbiana', '🏳️‍🌈'],
   imbecil: ['imbécil', '😹'],
@@ -11,7 +11,7 @@ const TIPOS = {
 let handler = async (m, { conn, text, command }) => {
   const who = getTarget(m, '') || m.sender
   const porcentaje = Math.floor(Math.random() * 1000) + 1
-  const [nombre, emoji] = TIPOS[command]
+  const [nombre, emoji] = tipos[command]
 
   const reply = who === m.sender || m.pn(who) === m.sender
     ? `*_¡Eres ${porcentaje}% ${nombre}!_* ${emoji}`
@@ -22,6 +22,6 @@ let handler = async (m, { conn, text, command }) => {
 
 handler.help = ['gay', 'lesbiana', 'imbecil', 'gilipollas']
 handler.tags = ['diversion']
-handler.command = Object.keys(TIPOS)
+handler.command = Object.keys(tipos)
 
 export default handler

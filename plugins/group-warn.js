@@ -1,7 +1,7 @@
 import { getTarget, isBotJid, tag } from '../lib/simple.js'
 import { isOwnerJid, isParticipantAdmin } from '../lib/permissions.js'
 
-const MAX_WARNS = 3
+const maxWarns = 3
 
 // Las advertencias se guardan por grupo: chat.warns[jid]
 let handler = async (m, { conn, text, command, chat, participants }) => {
@@ -32,16 +32,16 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
       const count = chat.warns[who]
 
       await m.reply(
-        `- _¡${tag(who)} ha sido advertido!_\n- _*Razón:* ${reason}_\n- _*Advertencias:* ${count}/${MAX_WARNS}_\n\n_Si alcanzas 3 advertencias, serás expulsado del grupo._ ⚠️`,
+        `- _¡${tag(who)} ha sido advertido!_\n- _*Razón:* ${reason}_\n- _*Advertencias:* ${count}/${maxWarns}_\n\n_Si alcanzas 3 advertencias, serás expulsado del grupo._ ⚠️`,
         { mentions: [who] }
       )
 
-      if (count >= MAX_WARNS) {
+      if (count >= maxWarns) {
         try {
           if (!m.isBotAdmin) throw new Error('el bot no es admin')
           await conn.groupParticipantsUpdate(m.chat, [target], 'remove')
           await m.reply(
-            `_¡${tag(who)} alcanzó el máximo de *${MAX_WARNS}* advertencias y ha sido expulsado!_`,
+            `_¡${tag(who)} alcanzó el máximo de *${maxWarns}* advertencias y ha sido expulsado!_`,
             { mentions: [who] }
           )
           delete chat.warns[who]
@@ -71,7 +71,7 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
       if (count <= 0) delete chat.warns[who]
 
       return m.reply(
-        `- _Se retiró una advertencia a ${tag(who)}._\n- _*Advertencias actuales:* ${count}/${MAX_WARNS}_`,
+        `- _Se retiró una advertencia a ${tag(who)}._\n- _*Advertencias actuales:* ${count}/${maxWarns}_`,
         { mentions: [who] }
       )
     }
@@ -85,7 +85,7 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
 
       let message = '*[ ADVERTENCIAS DEL GRUPO ]*\n\n'
       list.forEach(([jid, n], i) => {
-        message += `- _${i + 1}. ${tag(jid)} - *${n}/${MAX_WARNS}*_\n`
+        message += `- _${i + 1}. ${tag(jid)} - *${n}/${maxWarns}*_\n`
       })
       return m.reply(message, { mentions: list.map(([jid]) => jid) })
     }

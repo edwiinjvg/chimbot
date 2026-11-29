@@ -5,7 +5,7 @@ import { getTarget, tag } from '../lib/simple.js'
 const mediaPath = fileURLToPath(new URL('../storage/actions/', import.meta.url))
 
 // comando -> video + texto (a = quien lo hace, b = a quien se lo hace)
-const ACTIONS = [
+const acciones = [
   {
     cmds: ['abrazar', 'abrazo', 'abrazos', 'hug'],
     file: 'hug-darker-than-black.mp4',
@@ -46,7 +46,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     return false
   }
 
-  const action = ACTIONS.find(a => a.cmds.includes(command))
+  const action = acciones.find(a => a.cmds.includes(command))
   const caption = action.text(tag(m.sender), tag(who))
 
   await conn.sendMessage(m.chat, {
@@ -59,7 +59,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
 handler.help = ['abrazar @user', 'besar @user', 'bofetada @user', 'golpear @user', 'luchar @user', 'matar @user']
 handler.tags = ['juegos']
-handler.command = ACTIONS.flatMap(a => a.cmds)
+handler.command = acciones.flatMap(a => a.cmds)
 handler.group = true
 
 export default handler

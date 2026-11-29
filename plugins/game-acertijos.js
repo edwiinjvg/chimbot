@@ -1,10 +1,10 @@
 import { tag } from '../lib/simple.js'
 import { caja } from '../lib/helpers/caja.js'
 import { leerDatos, elegirSinRepetir } from '../lib/helpers/data.js'
-import { ECONOMIA } from '../lib/economia.js'
+import { economia } from '../lib/economia.js'
 
-const TIEMPO = 60 * 1000 // para responder
-const PREMIO = ECONOMIA.acertijo.monedas // con pista, la mitad
+const tiempoLimite = 60 * 1000 // para responder
+const premioBase = economia.acertijo.monedas // con pista, la mitad
 
 // Los acertijos están en storage/data/acertijos.json:
 // { "pregunta": "...", "respuestas": ["la que se muestra", "otras válidas"] }
@@ -27,7 +27,7 @@ let handler = async (m, { usedPrefix, command }) => {
 
     const r = actual.respuesta
     actual.pista = `${r[0].toUpperCase()}${' _'.repeat(r.length - 1)} (${r.length} letras)`
-    return m.reply(`- _Pista: *${actual.pista}*_ 💡\n- _Ahora el premio es de *${Math.floor(PREMIO / 2)}* monedas._ 🪙`)
+    return m.reply(`- _Pista: *${actual.pista}*_ 💡\n- _Ahora el premio es de *${Math.floor(premioBase / 2)}* monedas._ 🪙`)
   }
 
   // ======================
@@ -46,11 +46,11 @@ let handler = async (m, { usedPrefix, command }) => {
     if (activos.get(m.chat) !== juego) return
     activos.delete(m.chat)
     m.reply(`- _¡Se acabó el tiempo! Nadie lo adivinó._ ⏰\n- _La respuesta era *${juego.respuesta}*._`)
-  }, TIEMPO)
+  }, tiempoLimite)
   activos.set(m.chat, juego)
 
   return m.reply(
-    `${caja(' 🧩 *「 ACERTIJO 」* 🧩', [` _${pregunta}_`])}\n- _Tienen *${TIEMPO / 1000}* segundos para responder._ ⏳\n- _Premio: *${PREMIO}* monedas._ 🪙\n- _Escribe *${usedPrefix}pista* si se atascan._ 💡`
+    `${caja(' 🧩 *「 ACERTIJO 」* 🧩', [` _${pregunta}_`])}\n- _Tienen *${tiempoLimite / 1000}* segundos para responder._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Escribe *${usedPrefix}pista* si se atascan._ 💡`
   )
 }
 
@@ -70,7 +70,7 @@ handler.before = async (m, { conn, user }) => {
   clearTimeout(juego.timer)
   activos.delete(m.chat)
 
-  const monedas = juego.pista ? Math.floor(PREMIO / 2) : PREMIO
+  const monedas = juego.pista ? Math.floor(premioBase / 2) : premioBase
   let premio
   if (user.registered) {
     user.coins += monedas

@@ -11,14 +11,14 @@ import { addExp, getNeedExp } from '../lib/level.js'
 // Cortos: 1 = monedas, 2 = diamantes, 3 = XP  (.add1 .add2 .add3 / .remove1 .remove2 .remove3).
 // .add y .remove solos explican cuál es cuál.
 
-const TIPOS = {
+const tipos = {
   monedas: { campo: 'coins', nombre: 'monedas', emoji: '🪙' },
   diamantes: { campo: 'diamonds', nombre: 'diamantes', emoji: '💎' },
   xp: { campo: 'exp', nombre: 'XP', emoji: '✨' }
 }
 
 // comando -> [tipo, sumar (true) o quitar (false)]
-const COMANDOS = {
+const operaciones = {
   addmonedas: ['monedas', true], addcoins: ['monedas', true], darmonedas: ['monedas', true],
   adddiamantes: ['diamantes', true], adddiamonds: ['diamantes', true], dardiamantes: ['diamantes', true],
   addxp: ['xp', true], addexp: ['xp', true], darxp: ['xp', true],
@@ -43,8 +43,8 @@ let handler = async (m, { args, usedPrefix, command }) => {
     ].join('\n'))
   }
 
-  const [nombreTipo, sumar] = COMANDOS[command]
-  const tipo = TIPOS[nombreTipo]
+  const [nombreTipo, sumar] = operaciones[command]
+  const tipo = tipos[nombreTipo]
   const cantidad = Number(args.find(a => !a.startsWith('@')))
 
   // Solo números enteros positivos: para quitar están los comandos .remove / .quitar...
@@ -91,7 +91,7 @@ let handler = async (m, { args, usedPrefix, command }) => {
 
 handler.help = ['add1/add2/add3 <cantidad> [@user]', 'remove1/remove2/remove3 <cantidad> [@user]']
 handler.tags = ['owner']
-handler.command = [...Object.keys(COMANDOS), 'add', 'remove']
+handler.command = [...Object.keys(operaciones), 'add', 'remove']
 handler.owner = true
 handler.allowPrivate = true // también por privado aunque esté antiprivate
 handler.exp = 0

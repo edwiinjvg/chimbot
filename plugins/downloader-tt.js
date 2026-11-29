@@ -1,4 +1,4 @@
-import { descargar, AVISO_PRIVADO } from '../lib/helpers/ytdlp.js'
+import { descargar, avisoPrivado } from '../lib/helpers/ytdlp.js'
 
 // Descarga un video de TikTok con yt-dlp (ver lib/helpers/ytdlp.js)
 let handler = async (m, { conn, args }) => {
@@ -14,7 +14,7 @@ let handler = async (m, { conn, args }) => {
   } catch (e) {
     console.error('❌ tiktok:', e.message)
     await m.react('❌')
-    await m.reply(e.privado ? AVISO_PRIVADO('TikTok') : global.messages.error)
+    await m.reply(e.privado ? avisoPrivado('TikTok') : global.messages.error)
   }
 }
 

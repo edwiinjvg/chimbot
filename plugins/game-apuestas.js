@@ -2,14 +2,14 @@ import { rand } from '../lib/simple.js'
 import { sendResult } from '../lib/helpers/media.js'
 import { caja, lineaResultado, lineaSaldo } from '../lib/helpers/caja.js'
 import { buscarRival, retar } from '../lib/pvp.js'
-import { ECONOMIA } from '../lib/economia.js'
+import { economia } from '../lib/economia.js'
 
-const MIN_BET = 250
+const apuestaMinima = 250
 
 // Segundos que se espera después de la animación antes de mandar el texto (en ms)
-const ESPERA = { cf: 2000, ruleta: 3500, dado: 3000, ppt: 3500 }
+const esperaGif = { cf: 2000, ruleta: 3500, dado: 3000, ppt: 3500 }
 
-const ALIASES = {
+const aliasJuegos = {
   cf: 'cf', coinflip: 'cf', caraosello: 'cf',
   ruleta: 'ruleta', roulette: 'ruleta',
   dado: 'dado', dados: 'dado',
@@ -17,7 +17,7 @@ const ALIASES = {
 }
 
 let handler = async (m, { conn, user, args, usedPrefix, command }) => {
-  const cmd = ALIASES[command]
+  const cmd = aliasJuegos[command]
 
   // Con una mención (o respondiendo a alguien) se juega contra esa persona; si no, contra el bot.
   // La ruleta siempre es contra el bot.
@@ -28,7 +28,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   }
   args = limpios // si etiquetas al bot, se ignora la mención y se juega contra él
 
-  const USO = {
+  const uso = {
     cf: `_Usa *${usedPrefix}cf <cara|sello> <cantidad>* para apostar monedas._ 🪙\n_Contra otro usuario: *${usedPrefix}cf @usuario <cara|sello> <cantidad>*._`,
     ruleta: `_Usa *${usedPrefix}ruleta <rojo|negro|verde> <cantidad>* para apostar monedas._ 🪙\n_*Rojo* y *negro* pagan x2, *verde* paga x14._`,
     dado: `_Usa *${usedPrefix}dado <cantidad>* para apostar monedas._ 🪙\n_Tiras un dado contra el bot, si hay empate gana la casa._\n_Contra otro usuario: *${usedPrefix}dado @usuario <cantidad>*._`,
@@ -41,13 +41,13 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
 
   // Valida la elección según el juego
   const opciones = { cf: ['cara', 'sello'], ruleta: ['rojo', 'negro', 'verde'], ppt: ['piedra', 'papel', 'tijera'] }[cmd]
-  if (opciones && !opciones.includes(eleccion)) return m.reply(USO[cmd])
+  if (opciones && !opciones.includes(eleccion)) return m.reply(uso[cmd])
 
   // Sin cantidad: se muestra cómo se usa el comando (incluye cómo retar a otro usuario)
-  if ((cmd === 'dado' ? args[0] : args[1]) === undefined) return m.reply(USO[cmd])
+  if ((cmd === 'dado' ? args[0] : args[1]) === undefined) return m.reply(uso[cmd])
   // Solo números enteros: con decimales (ej. 300.5) el saldo quedaría con monedas partidas
   if (!Number.isInteger(cantidad) || cantidad <= 0) return m.reply('_Ingresa una cantidad válida para apostar._')
-  if (cantidad < MIN_BET) return m.reply(`_La apuesta mínima es de *${MIN_BET}* monedas._`)
+  if (cantidad < apuestaMinima) return m.reply(`_La apuesta mínima es de *${apuestaMinima}* monedas._`)
 
   if (user.coins < cantidad) {
     return m.reply(`_No tienes suficientes monedas para apostar *${cantidad}*._ 🪙\n\n_Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
@@ -121,19 +121,19 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   }
 
   user.coins += premio
-  user.exp += ECONOMIA.expApuesta
+  user.exp += economia.expApuesta
 
   // Con GIF: el gif solo y debajo solo el resultado. Sin GIF (gifs desactivados o sin archivo): la caja completa.
   const corto = `${lineaResultado(cantidad, premio)}\n${lineaSaldo(user.coins)}`
   const completo = `${caja(titulo, detalle, ancho)}\n${corto}`
 
   await m.react('🎰')
-  return sendResult(conn, m, gif, corto, { wait: ESPERA[cmd], fallback: completo })
+  return sendResult(conn, m, gif, corto, { wait: esperaGif[cmd], fallback: completo })
 }
 
 handler.help = ['cf <cara|sello> <cantidad>', 'ruleta <color> <cantidad>', 'dado <cantidad>', 'ppt <opción> <cantidad>']
 handler.tags = ['economia']
-handler.command = Object.keys(ALIASES)
+handler.command = Object.keys(aliasJuegos)
 handler.registered = true
 handler.exp = 0
 
