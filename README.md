@@ -35,7 +35,7 @@
 | 💰 **Economía** | Monedas, diamantes, banco, trabajos, minería, robos, transferencias y niveles con XP. |
 | 🎰 **Casino** | Jackpot con pozo acumulado, raspadita, ruleta, dados, cara o cruz y piedra, papel o tijera; los tres últimos también como reto contra otro usuario. |
 | 🎮 **Juegos** | Acertijos, tres en raya (contra el bot o contra otra persona), verdad o reto, sorteos, tops, parejas y porcentajes. |
-| 🤖 **IA** | Preguntas y análisis de imágenes con Gemini (con tu propia key gratis de Google), en texto o como nota de voz. |
+| 🤖 **IA** | Preguntas y análisis de imágenes con Gemini (con tu propia key gratis de Google), en texto o como nota de voz, y creación de imágenes con FLUX (gratis con Cloudflare). |
 | 🧩 **Stickers** | Stickers de imagen y video, stickers con sonido, texto a sticker, citas (`qc`) y cambio de pack y autor. |
 | 🎨 **Efectos** | Más de 20 efectos sobre fotos de perfil o imágenes: wasted, cárcel, simp, tweet falso y más. |
 | ⬇️ **Descargas** | YouTube, TikTok, Facebook e Instagram con yt-dlp, y APKs. |

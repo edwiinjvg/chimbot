@@ -50,6 +50,12 @@ global.ia = {
   groq: {
     key: '',
     modelos: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b']
+  },
+
+  // Imágenes con IA (.crear). Gratis en https://dash.cloudflare.com -> AI -> Workers AI -> Use REST API
+  cloudflare: {
+    cuenta: '', // Account ID
+    token: ''
   }
 }
 
