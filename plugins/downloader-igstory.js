@@ -109,7 +109,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 
   const { usuario, numero } = leerPedido((args[0] || '').trim())
   if (!usuario) {
-    await m.reply(`- _Escribe el usuario de Instagram, por ejemplo: *${usedPrefix + command} @usuario*_\n- _O el link de una historia para bajar solo esa._`)
+    await m.reply('_Escribe el usuario de Instagram o el link de una historia._')
     return false
   }
 
