@@ -58,7 +58,7 @@ handler.registered = true
 export default handler
 ```
 
-Reglas (todas opcionales): `registered`, `group`, `private`, `owner`, `nsfw`, `admin`, `botAdmin`, `allowPrivate` (funciona por privado aunque esté `antiprivate`).
+Reglas (todas opcionales): `registered`, `group`, `private`, `owner`, `nsfw`, `adult` (18 años o más), `admin`, `botAdmin`, `allowPrivate` (funciona por privado aunque esté `antiprivate`).
 `handler.before = async (m, { conn, user, chat, settings }) => {...}` revisa todos los mensajes; si devuelve `true`, el mensaje ya se atendió.
 Extras: `handler.coins = 50` / `handler.diamonds = 1` (costo), `handler.exp = 10` (exp que da; por defecto `expComando` de `lib/economia.js`, solo con `autolevelup` activo),
 `handler.cooldown = { key: 'lastWork', time: 600000, message: ms => 'texto propio' }`.

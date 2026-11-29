@@ -5,13 +5,8 @@ import { categorias, enviarCategoria, compartidos } from '../lib/helpers/nsfw.js
 // Cada foto cuesta diamantes (economia.fotoNsfw en lib/economia.js).
 // .yuri, .lesbianas y .cum los atiende game-nsfw.js (con @usuario es la acción, sin mención la foto).
 
+// (registro y edad los revisa el handler con handler.registered / handler.adult, con los mensajes de config.js)
 let handler = async (m, { conn, command, user, usedPrefix }) => {
-  // El registro lo revisa el handler (handler.registered); la edad no tiene mensaje en config.js
-  if (user.age < 18) {
-    await m.reply('_Este contenido es solo para mayores de 18 años._')
-    return false
-  }
-
   const archivo = categorias()[command.toLowerCase()]
   if (!archivo) return false
   if (!(await enviarCategoria(conn, m, archivo, user, usedPrefix))) return false
@@ -23,5 +18,6 @@ handler.command = Object.keys(categorias()).filter(c => !compartidos.includes(c)
 handler.group = true
 handler.nsfw = true
 handler.registered = true
+handler.adult = true
 
 export default handler

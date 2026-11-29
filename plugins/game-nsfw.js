@@ -16,13 +16,8 @@ const accionesNsfw = [
   [['yuri', 'lesbianas', 'tijeras'], 'yuri2', (a, b) => `_*${a}* hizo tijeras con *${b}*_ 🥵`]
 ]
 
+// (registro y edad los revisa el handler con handler.registered / handler.adult, con los mensajes de config.js)
 let handler = async (m, { conn, usedPrefix, command, user }) => {
-  // El registro lo revisa el handler (handler.registered); la edad no tiene mensaje en config.js
-  if (user.age < 18) {
-    await m.reply('_Este contenido es solo para mayores de 18 años._')
-    return false
-  }
-
   const who = m.pn(getTarget(m, ''))
 
   // .yuri, .lesbianas y .cum sin mencionar a nadie: se manda una foto de esa categoría (lib/helpers/nsfw.js)
@@ -60,5 +55,6 @@ handler.command = accionesNsfw.flatMap(([cmds]) => cmds)
 handler.group = true
 handler.nsfw = true
 handler.registered = true
+handler.adult = true
 
 export default handler
