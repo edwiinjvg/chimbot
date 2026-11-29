@@ -65,9 +65,9 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
       return false
     }
 
-    // Sin texto y sin citar el mensaje, para que WhatsApp las junte en un álbum (lo hace desde 4 seguidas)
+    // Sin texto, para que WhatsApp las junte en un álbum (lo hace desde 4 seguidas)
     const medias = results.slice(0, Math.min(cantidad, maxResultados)).map(url => ({ type: 'image', url }))
-    await sendMedias(conn, m.chat, medias)
+    await sendMedias(conn, m.chat, medias, m)
   } catch (e) {
     console.error('❌ pinterest:', e)
     await m.reply(global.messages.error)
