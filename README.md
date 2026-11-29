@@ -167,10 +167,6 @@ npm start
 
 ---
 
-<p align="center">
-  Hecho con <a href="https://github.com/WhiskeySockets/Baileys">Baileys</a>, <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, <a href="https://ffmpeg.org">FFmpeg</a> y <a href="https://sharp.pixelplumbing.com">sharp</a>
-  <br><br>
-  <a href="https://github.com/edwiinjvg"><img src="https://github.com/edwiinjvg.png?size=80" width="80" style="border-radius:50%" alt="edwiinjvg"></a>
-  <br>
-  <b><a href="https://github.com/edwiinjvg">edwiinjvg</a></b>
-</p>
+## *Autor del bot* 👑
+
+[![Edwin](https://github.com/edwiinjvg.png?size=100)](https://www.instagram.com/edwinnjvg)
