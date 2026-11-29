@@ -1,0 +1,65 @@
+import { getTarget, tag } from '../lib/simple.js'
+import { ECONOMIA } from '../lib/economia.js'
+import { caja } from '../lib/helpers/caja.js'
+
+// Solo se pueden transferir monedas (los diamantes no se transfieren)
+const T = ECONOMIA.transferMonedas
+
+let handler = async (m, { user, args, usedPrefix, command }) => {
+  if (!user.registered) {
+    await m.reply('_¡Necesitas estar registrado para poder utilizar este comando!_')
+    return false
+  }
+
+  // Sin cantidad: cómo se usa
+  if (args[0] === undefined) {
+    return m.reply(`_Usa *${usedPrefix}${command} <cantidad> @usuario* para transferir monedas._ 🪙\n_Comisión: *${T.comision * 100}%*. Mínimo: *${T.minimo}* monedas._`)
+  }
+
+  const cantidad = Number(args[0])
+  if (!Number.isInteger(cantidad) || cantidad <= 0) {
+    return m.reply(`_Ingresa una cantidad válida para transferir._\n_Uso correcto: *${usedPrefix}${command} <cantidad> @usuario*_`)
+  }
+
+  if (cantidad < T.minimo) {
+    return m.reply(`_La cantidad mínima para transferir es de *${T.minimo}* monedas._`)
+  }
+
+  const target = m.pn(getTarget(m, ''))
+  if (!target) return m.reply('_Menciona a un usuario o responde a su mensaje para transferirle._')
+
+  if (target === m.sender) {
+    return m.reply('_No puedes transferirte monedas a ti mismo, idiota._')
+  }
+
+  const targetUser = global.db.data.users[target]
+  if (!targetUser || !targetUser.registered) {
+    return m.reply(`_*${tag(target)}* no está registrado, no puedes transferirle._`, { mentions: [target] })
+  }
+
+  const comision = Math.ceil(cantidad * T.comision)
+  const totalDescontar = cantidad + comision
+
+  if (user.coins < totalDescontar) {
+    return m.reply(`_No tienes suficientes monedas. Necesitas *${totalDescontar}* (incluyendo la comisión de *${comision}*)._\n_Tu saldo actual es de: *${user.coins}* monedas._`)
+  }
+
+  user.coins -= totalDescontar
+  targetUser.coins += cantidad
+
+  const texto = caja(' ✅ *「 TRANSFER  」* ✅ ', [
+    ` _Enviaste: *${cantidad}* monedas._ 🪙`,
+    ` _Saldo de *${tag(m.sender)}*: *${user.coins}* monedas._ 💰`,
+    ` _Saldo de *${tag(target)}*: *${targetUser.coins}* monedas._ 💰`
+  ])
+
+  return m.reply(`${texto}\n- _Comisión del bot: *${comision}* monedas._ 🤖`, { mentions: [m.sender, target] })
+}
+
+handler.help = ['transfer <cantidad> @user']
+handler.tags = ['economia']
+handler.command = ['trans', 'transferir', 'transfer', 'transfer1', 'trans1', 'transferir1']
+handler.group = true
+handler.exp = 0
+
+export default handler

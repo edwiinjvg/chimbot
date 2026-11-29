@@ -1,0 +1,121 @@
+import fs from 'fs'
+import { fileURLToPath } from 'url'
+import { getNeedExp } from '../lib/level.js'
+import { caja } from '../lib/helpers/caja.js'
+import { comandosMenu } from '../lib/helpers/nsfw.js'
+import { ECONOMIA } from '../lib/economia.js'
+
+const banner = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url))
+
+// Secciones del menú: [título, [comandos]]. Para agregar un comando nuevo, se pone aquí.
+// Se escriben sin prefijo; el bot les pone el prefijo con el que se pidió el menú.
+const SECCIONES = [
+  [' 👤 *「 PERFILES 」* 👤', [
+    'profile | .perfil', 'level | .nivel', 'reg', 'unreg', 'id', 'lid'
+  ]],
+  [' 👥 *「 GRUPOS 」* 👥', [
+    'open | .abrir', 'close | .cerrar', 'admin | .promote', 'unadmin | .demote', 'ban | .kick',
+    'hidetag | .tag', 'delete | .del', 'mute', 'unmute', 'warn', 'unwarn', 'warnlist',
+    'setname', 'setdesc', 'setpp', 'setwelcome', 'setbye', 'resetlink', 'link', 'on', 'off'
+  ]],
+  [' 💰 *「 ECONOMÍA 」* 💰', [
+    'balance | .bal', 'bank | .banco', 'transfer | .transferir', 'daily | .claim', 'mine | .minar',
+    'mine2 | .minar2', 'mine3 | .minar3', 'rob | .robar', 'work | .trabajar'
+  ]],
+  [' 🎰 *「 CASINO 」* 🎰', [
+    'jackpot | .slot', 'raspadita', 'raspar', 'ruleta', 'dados', 'cf', 'ppt',
+    'cf *@user*', 'dados *@user*', 'ppt *@user*', 'elegir (ppt por privado)'
+  ]],
+  [' 🎮 *「 JUEGOS 」* 🎮', [
+    'acertijo', 'pista', 'ttt (opciones)', 'ttt bot *[nivel]*', 'ttt *@user [apuesta]*', 'chiste', 'verdad *[@user]*', 'reto *[@user]*', 'vor *[@user]*',
+    'sorteo *<objeto>*', 'top *<texto>*', 'meme', 'cr7', 'messi'
+  ]],
+  [' 📊 *「 PORCENTAJES 」* 📊', [
+    'gay', 'lesbiana', 'imbecil', 'gilipollas'
+  ]],
+  [' 💕 *「 PAREJAS 」* 💕', [
+    'pareja', 'aceptar', 'rechazar', 'terminar', 'mipareja', 'parejas (lista)'
+  ]],
+  [' 🫂 *「 ACCIONES 」* 🫂', [
+    'abrazar *@user*', 'besar *@user*', 'bofetada *@user*', 'golpear *@user*', 'luchar *@user*', 'matar *@user*'
+  ]],
+  [' 🧩 *「 STICKERS 」* 🧩', [
+    'sticker | .s', 'ttp *<texto>*', 'attp *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*'
+  ]],
+  [' 🛠️ *「 HERRAMIENTAS 」* 🛠️', [
+    'tourl (responde a una imagen)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
+  ]],
+  [' ⬇️ *「 DESCARGAS 」* ⬇️', [
+    'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'tiktok *<link>*', 'play *<texto>*',
+    'play2 *<texto>*'
+  ]],
+  [' 🔎 *「 BUSCADORES 」* 🔎', [
+    'imagen *<texto>*', 'pinterest *<texto>*', 'ytsearch *<texto>*'
+  ]]
+]
+
+// Solo se muestran en los grupos con .on nsfw
+const SECCION_NSFW = [' 🔞 *「 ACCIONES +18 」* 🔞', [
+  'fuck *@user*', 'anal *@user*', 'blowjob *@user*', 'sixnine *@user*', 'cum *@user*',
+  'grabboobs *@user*', 'spank *@user*', 'suckboobs *@user*', 'yuri *@user*'
+]]
+// Fotos por categoría: salen solas de los archivos de storage/data/nsfw/ (lib/helpers/nsfw.js)
+const seccionesFotos = () => {
+  const precio = `💎 ${ECONOMIA.fotoNsfw.diamantes} c/u`
+  return [
+    [` 🔞 *「 HENTAI 」* (${precio})`, comandosMenu('hentai')],
+    [` 🔞 *「 NSFW 」* (${precio})`, comandosMenu('nsfw')]
+  ].filter(([, cmds]) => cmds.length)
+}
+
+const saludo = () => {
+  const h = new Date().getHours()
+  if (h < 6) return '_Ten una linda noche_ 🌙'
+  if (h < 12) return '_Ten una linda mañana_ 🌅'
+  if (h < 19) return '_Ten una linda tarde_ 🌇'
+  return '_Ten una linda noche_ 🌃'
+}
+
+const uptime = () => {
+  const s = Math.floor(process.uptime())
+  return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(v => String(v).padStart(2, '0')).join(':')
+}
+
+const ownerName = () => [].concat(global.config.owner)[0]?.name ?? 'Owner'
+
+let handler = async (m, { conn, usedPrefix, user, chat }) => {
+  const p = usedPrefix
+
+  const inicio = caja(null, [
+    ` _¡Hola, @${m.sender.split('@')[0]}! soy *${global.config.bot.name}*._ 🤖`,
+    ` ${saludo()}`,
+    ` _Owner: ${ownerName()}_ 👑`,
+    ` _Version: ${global.config.bot.version}_ ⚙️`,
+    ` _Prefijo: ${p}_ 📎`,
+    ` _Uptime: ${uptime()}_ ⏳`
+  ])
+
+  const balance = caja('  📊 *「 BALANCE 」* 📊', [
+    `  _Usuario: *${user.name || m.pushName || 'Sin registrar'}*_ 👤`,
+    `  _Monedas: *${user.coins}*_ 🪙`,
+    `  _Diamantes: *${user.diamonds}*_ 💎`,
+    `  _Exp: *${user.exp}/${getNeedExp(user.level)}*_ ✨`,
+    `  _Nivel: *${user.level}*_ 📈`,
+    `  _Rol: *${user.role}*_ 🏷️`
+  ])
+
+  const secciones = chat.nsfw ? [...SECCIONES, SECCION_NSFW, ...seccionesFotos()] : SECCIONES
+  // " | .alias" también usa el prefijo con el que se pidió el menú
+  const cajas = secciones.map(([titulo, cmds]) => caja(titulo, cmds.map(c => ` _${p}${c.replaceAll(' | .', ` | ${p}`)}_`)))
+
+  const caption = [inicio, balance, ...cajas].join('\n\n')
+
+  if (fs.existsSync(banner)) {
+    return conn.sendMessage(m.chat, { image: fs.readFileSync(banner), caption, mentions: [m.sender] }, { quoted: m })
+  }
+  return m.reply(caption, { mentions: [m.sender] })
+}
+
+handler.command = /^(menu|help|ayuda|comandos)$/i
+
+export default handler

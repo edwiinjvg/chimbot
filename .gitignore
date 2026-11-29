@@ -1,0 +1,7 @@
+node_modules/
+auth/
+lib/database/
+tmp/
+
+# Datos privados (números del bot y del owner)
+config.privado.js
