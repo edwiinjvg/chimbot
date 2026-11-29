@@ -43,7 +43,14 @@ global.reacciones = {
 // Si un modelo falla o se le acaba la cuota del día, se prueba el siguiente
 global.ia = {
   key: '',
-  modelos: ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.6-flash', 'gemini-4-hydrogen']
+  modelos: ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.6-flash', 'gemini-4-hydrogen'],
+
+  // Respaldo cuando Gemini no responde (opcional). Key gratis en https://console.groq.com/keys
+  // No entiende imágenes: las preguntas con foto solo las responde Gemini
+  groq: {
+    key: '',
+    modelos: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b']
+  }
 }
 
 // --- STICKERS ---

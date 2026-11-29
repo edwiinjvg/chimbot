@@ -93,31 +93,61 @@ async function preguntar(modelo, contents, espera, sistema) {
   return texto
 }
 
-// Prueba los modelos en orden hasta que uno responda. El primero se reintenta una vez
-// (casi siempre responde); los de respaldo tienen menos tiempo porque cuando están saturados se quedan pegados.
+// Respaldo con Groq (API compatible con OpenAI). Solo texto: no entiende imágenes
+async function preguntarGroq(modelo, contents, espera, sistema) {
+  const messages = [
+    { role: 'system', content: sistema },
+    ...contents.map(c => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map(p => p.text || '').join('') }))
+  ]
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${global.ia.groq.key}` },
+    body: JSON.stringify({ model: modelo, messages }),
+    signal: AbortSignal.timeout(espera)
+  })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw Object.assign(new Error(json.error?.message || `HTTP ${res.status}`), { status: res.status })
+  // Algunos modelos piensan en voz alta entre <think></think>: eso no se manda
+  const texto = (json.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim()
+  if (!texto) throw Object.assign(new Error('sin respuesta'), { status: 0 })
+  return texto
+}
+
+const keyMala = e => (e.status === 400 && /api key/i.test(e.message)) || e.status === 401 || e.status === 403
+
+// Orden: Gemini principal (2 intentos, casi siempre responde) -> Groq (rápido y con mucha cuota) -> los demás de Gemini.
+// Los de respaldo de Gemini van de últimos y con poco tiempo porque cuando están saturados se quedan pegados.
 async function responder(contents, tono) {
-  const lista = [...new Set(global.ia?.modelos || [])]
-  const intentos = [[lista[0], 25_000], [lista[0], 25_000], ...lista.slice(1).map(m => [m, 12_000])]
-  const fallos = []
   const sistema = `${instrucciones()}\n\n${tono}`
-  for (const [i, [modelo, espera]] of intentos.entries()) {
+  const conImagen = contents.some(c => c.parts.some(p => p.inline_data))
+  const gemini = global.ia?.key ? [...new Set(global.ia.modelos || [])] : []
+  const groq = global.ia?.groq?.key && !conImagen ? global.ia.groq.modelos || [] : []
+  const intentos = [
+    ...(gemini[0] ? [['gemini', gemini[0], 25_000], ['gemini', gemini[0], 25_000]] : []),
+    ...groq.map(m => ['groq', m, 20_000]),
+    ...gemini.slice(1).map(m => ['gemini', m, 12_000])
+  ]
+  const fallos = []
+  const descartados = new Set() // proveedores con la key mala
+  let ultimo = new Error('no hay modelos configurados')
+  for (const [i, [proveedor, modelo, espera]] of intentos.entries()) {
+    if (descartados.has(proveedor)) continue
     try {
-      const texto = await preguntar(modelo, contents, espera, sistema)
-      return texto
+      return proveedor === 'groq'
+        ? await preguntarGroq(modelo, contents, espera, sistema)
+        : await preguntar(modelo, contents, espera, sistema)
     } catch (e) {
+      ultimo = e
       fallos.push(`${modelo}: ${e.name === 'TimeoutError' ? 'no respondió a tiempo' : e.message.slice(0, 100)}`)
-      // Key mala o sin permiso: no sirve probar otro modelo
-      if ((e.status === 400 && /api key/i.test(e.message)) || e.status === 401 || e.status === 403) {
-        console.error(`❌ ia: la key no sirve (${e.message.slice(0, 100)})`)
-        throw e
+      if (keyMala(e)) {
+        console.error(`❌ ia: la key de ${proveedor} no sirve (${e.message.slice(0, 100)})`)
+        descartados.add(proveedor)
       }
       if (i === 0) await new Promise(r => setTimeout(r, 1000))
-      if (i === intentos.length - 1) {
-        console.error(`❌ ia: ningún modelo respondió\n  ${fallos.join('\n  ')}`)
-        throw e
-      }
     }
   }
+  console.error(`❌ ia: ningún modelo respondió\n  ${fallos.join('\n  ')}`)
+  throw ultimo
 }
 
 // El acento solo se le pide al 2.5, que entiende "estilo: texto" sin leerlo (y sin esa frase falla con textos cortos).
@@ -183,7 +213,7 @@ const paraVoz = t => t
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   const conVoz = /voz/i.test(command)
-  if (!global.ia?.key) {
+  if (!global.ia?.key && !global.ia?.groq?.key) {
     await m.reply(m.isOwner
       ? '_Falta la key de la IA: ponla en *global.ia.key* de config.js (es gratis en aistudio.google.com/apikey) y reinicia el bot._'
       : '_La IA todavía no está configurada._')
