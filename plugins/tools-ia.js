@@ -5,7 +5,6 @@ const memoria = new Map() // usuario -> { turnos, hasta }
 const duracionMemoria = 30 * 60 * 1000
 const maxTurnos = 10
 const ocupados = new Set()
-let modeloBueno = null // el último que respondió bien se prueba primero
 
 const instrucciones = () => `Te llamas ${global.config.bot.name} y estás en un grupo de WhatsApp de amigos. Responde como una IA normal que sabe de todo, pero escribiendo como un pelado más del grupo.
 
@@ -26,12 +25,12 @@ Reglas:
 - Si alguien está mal de verdad (triste, en peligro, algo serio), deja la recocha y responde con respeto.
 - Si te preguntan por tus comandos, di que usen el menú.`
 
-async function preguntar(modelo, contents) {
+async function preguntar(modelo, contents, espera) {
   const res = await fetch(`${api}/${modelo}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': global.ia.key },
     body: JSON.stringify({ systemInstruction: { parts: [{ text: instrucciones() }] }, contents }),
-    signal: AbortSignal.timeout(30_000)
+    signal: AbortSignal.timeout(espera)
   })
   const json = await res.json().catch(() => ({}))
   if (!res.ok) {
@@ -44,24 +43,30 @@ async function preguntar(modelo, contents) {
   return texto
 }
 
-// Prueba los modelos en orden hasta que uno responda
+// Prueba los modelos en orden hasta que uno responda. El primero se reintenta una vez
+// (casi siempre responde); los de respaldo tienen menos tiempo porque cuando están saturados se quedan pegados.
 async function responder(contents) {
-  const lista = [...new Set([modeloBueno, ...(global.ia?.modelos || [])].filter(Boolean))]
-  let ultimo
-  for (const modelo of lista) {
+  const lista = [...new Set(global.ia?.modelos || [])]
+  const intentos = [[lista[0], 25_000], [lista[0], 25_000], ...lista.slice(1).map(m => [m, 12_000])]
+  const fallos = []
+  for (const [i, [modelo, espera]] of intentos.entries()) {
     try {
-      const texto = await preguntar(modelo, contents)
-      modeloBueno = modelo
+      const texto = await preguntar(modelo, contents, espera)
       return texto
     } catch (e) {
-      ultimo = e
-      console.error(`❌ ia ${modelo}: ${e.message.slice(0, 150)}`)
+      fallos.push(`${modelo}: ${e.name === 'TimeoutError' ? 'no respondió a tiempo' : e.message.slice(0, 100)}`)
       // Key mala o sin permiso: no sirve probar otro modelo
-      if (e.status === 400 && /api key/i.test(e.message)) break
-      if (e.status === 401) break
+      if ((e.status === 400 && /api key/i.test(e.message)) || e.status === 401 || e.status === 403) {
+        console.error(`❌ ia: la key no sirve (${e.message.slice(0, 100)})`)
+        throw e
+      }
+      if (i === 0) await new Promise(r => setTimeout(r, 1000))
+      if (i === intentos.length - 1) {
+        console.error(`❌ ia: ningún modelo respondió\n  ${fallos.join('\n  ')}`)
+        throw e
+      }
     }
   }
-  throw ultimo
 }
 
 let handler = async (m, { text, usedPrefix, command }) => {
