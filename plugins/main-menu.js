@@ -39,6 +39,11 @@ const seccionesMenu = [
   [' 🫂 *「 ACCIONES 」* 🫂', [
     'abrazar *@user*', 'besar *@user*', 'bofetada *@user*', 'golpear *@user*', 'luchar *@user*', 'matar *@user*'
   ]],
+  [' 🎨 *「 EFECTOS 」* 🎨', [
+    'simp *[@user]*', 'horny *[@user]*', 'wasted *[@user]*', 'carcel *[@user]*', 'passed *[@user]*', 'comunista *[@user]*',
+    'triggered *[@user]*', 'corazon', 'arcoiris', 'vidrio', 'byn', 'invertir', 'sepia', 'pixelar', 'borroso',
+    'tweet *<texto>*', 'ytcomment *<texto>*', 'oogway *<texto>*', 'estupido *<texto>*', 'mentiroso *[@user]*'
+  ]],
   [' 🧩 *「 STICKERS 」* 🧩', [
     'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*'
   ]],

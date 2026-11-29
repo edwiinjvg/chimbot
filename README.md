@@ -25,6 +25,7 @@ Edita `config.js`: pon el número del bot y el tuyo (owner), y si quieres cambia
 | Porcentajes | `gay lesbiana imbecil gilipollas` |
 | Descargas | `play play2 ytmp3 ytmp4 tiktok fb ig apk` |
 | Buscadores | `imagen pinterest ytsearch` |
+| Efectos | `simp horny wasted carcel passed comunista triggered corazon arcoiris vidrio byn invertir sepia pixelar borroso` (sobre la foto de perfil de quien mencionas o respondes, o sobre una imagen) y `tweet ytcomment oogway estupido mentiroso` (con texto); usan some-random-api (`plugins/maker-efectos.js`) |
 | Stickers | `s stickeraudio (sa) ttp attp qc toimg tovideo wm` (`sa`: sticker que suena al tocarlo; con un video usa su sonido, con una foto o sticker espera un audio) |
 | Herramientas | `tourl` (imagen/video/sticker/audio a link, en catbox.moe), `tts` (texto a nota de voz, con la voz de Google; `.tts` solo muestra las voces: acentos y efectos como robot o ardilla) |
 | +18 | `fuck anal blowjob ...`, fotos por categoría con su propio comando (cuestan diamantes, `ECONOMIA.fotoNsfw` en `lib/economia.js`) (un comando por cada archivo de `storage/data/nsfw/`: `nsfw-X.json` → `.X`, fotos reales (`tetas pene booty bdsm cum foot furro`), y `hentai-X.json` → `.Xh`, hentai (`assh bdsmh cumh ecchih footh furroh`); los aliases están en `ALIAS` de `lib/helpers/nsfw.js`; `cum` y `leche` sin @usuario mandan la foto y con @usuario la acción): solo con `.on nsfw` en el grupo y usuarios registrados con 18 años o más |
