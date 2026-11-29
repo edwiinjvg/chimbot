@@ -4,6 +4,34 @@ import { http } from '../lib/helpers/http.js'
 // que entra con sus propias cuentas. La key va en global.lolhuman de config.js (plan gratis: 10 al día)
 const maxHistorias = 15
 
+// lolhuman a veces da la misma historia varias veces (recortada, en otros tamaños o la miniatura de un video).
+// Se agrupan por historia (ig_cache_key, o el nombre del archivo) y de cada una se deja la mejor versión.
+const claveHistoria = link => {
+  try {
+    const url = new URL(link)
+    return url.searchParams.get('ig_cache_key')?.split('.')[0] || url.pathname.split('/').pop()
+  } catch {
+    return link
+  }
+}
+const calidad = link => {
+  let stp = ''
+  try { stp = new URL(link).searchParams.get('stp') || '' } catch {}
+  const video = /\.mp4(\?|$)/i.test(link) ? 1e9 : 0
+  const recortada = /(^|_)c\d/.test(stp) ? -1e8 : 0
+  const [, ancho, alto] = stp.match(/(?:^|_)[sp](\d+)x(\d+)/) || []
+  const tamaño = ancho ? Number(ancho) * Number(alto) : 1e7 // sin tamaño en el link = la original
+  return video + recortada + tamaño
+}
+const mejorPorHistoria = links => {
+  const grupos = new Map()
+  for (const link of links) {
+    const clave = claveHistoria(link)
+    if (!grupos.has(clave) || calidad(link) > calidad(grupos.get(clave))) grupos.set(clave, link)
+  }
+  return [...grupos.values()]
+}
+
 // Usuario desde "@usuario", "usuario" o un link (instagram.com/usuario o instagram.com/stories/usuario)
 const sacarUsuario = texto => {
   const link = texto.match(/instagram\.com\/(?:stories\/)?([\w.]+)/i)?.[1]
@@ -45,7 +73,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
       return false
     }
 
-    const links = (Array.isArray(json.result) ? json.result : []).filter(Boolean).slice(0, maxHistorias)
+    const links = mejorPorHistoria((Array.isArray(json.result) ? json.result : []).filter(Boolean)).slice(0, maxHistorias)
     if (!links.length) {
       await m.reply(`_*@${usuario}* no tiene historias activas, es privada o no existe._`)
       return false
