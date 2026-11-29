@@ -117,8 +117,6 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
   return m.reply('_No tienes pareja, perdedor._ 😹')
 }
 
-handler.help = ['pareja @user', 'aceptar', 'rechazar', 'terminar', 'mipareja']
-handler.tags = ['juegos']
 handler.command = ['pareja', 'proponer', 'aceptar', 'rechazar', 'terminar', 'romper', 'mipareja']
 
 export default handler

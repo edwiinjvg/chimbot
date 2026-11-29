@@ -131,8 +131,6 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   return sendResult(conn, m, gif, corto, { wait: esperaGif[cmd], fallback: completo })
 }
 
-handler.help = ['cf <cara|sello> <cantidad>', 'ruleta <color> <cantidad>', 'dado <cantidad>', 'ppt <opción> <cantidad>']
-handler.tags = ['economia']
 handler.command = Object.keys(aliasJuegos)
 handler.registered = true
 handler.exp = 0

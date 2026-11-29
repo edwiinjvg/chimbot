@@ -42,8 +42,6 @@ let handler = async (m, { conn, text, command, chat, participants, groupMetadata
   return m.reply(`_¡${tag(who)} desmuteado con éxito!_`, { mentions: [who] })
 }
 
-handler.help = ['mute @user', 'unmute @user']
-handler.tags = ['grupo']
 handler.command = ['mute', 'mutar', 'silenciar', 'unmute', 'desmutear']
 handler.group = true
 handler.admin = true

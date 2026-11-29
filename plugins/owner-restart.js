@@ -12,8 +12,6 @@ let handler = async (m) => {
   }, 3000)
 }
 
-handler.help = ['restart']
-handler.tags = ['owner']
 handler.command = ['rei', 'restart']
 handler.owner = true
 

@@ -18,8 +18,6 @@ let handler = async (m, { conn, args }) => {
   }
 }
 
-handler.help = ['tiktok <link>']
-handler.tags = ['descargas']
 handler.command = ['tiktok', 'tt']
 
 export default handler

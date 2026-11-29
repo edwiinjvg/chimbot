@@ -12,8 +12,6 @@ let handler = async (m, { conn, command, user, usedPrefix }) => {
   if (!(await enviarCategoria(conn, m, archivo, user, usedPrefix))) return false
 }
 
-handler.help = Object.keys(categorias())
-handler.tags = ['nsfw']
 handler.command = Object.keys(categorias()).filter(c => !compartidos.includes(c))
 handler.group = true
 handler.nsfw = true

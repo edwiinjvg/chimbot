@@ -41,8 +41,6 @@ let handler = async (m, { user }) => {
   return m.reply(`_¡${pickRandom(trabajo)} *${earnedMoney}* monedas!_ 🪙`)
 }
 
-handler.help = ['work']
-handler.tags = ['economia']
 handler.command = ['work', 'trabajar']
 handler.registered = true
 handler.exp = 0

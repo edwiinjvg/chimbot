@@ -89,8 +89,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   }
 }
 
-handler.help = ['ytsearch <búsqueda>', 'ytsearch <número> [video]']
-handler.tags = ['buscadores']
 handler.command = ['ytsearch', 'yts', 'youtubesearch']
 handler.registered = true
 

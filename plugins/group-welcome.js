@@ -14,8 +14,6 @@ let handler = async (m, { text, command, chat }) => {
   return m.reply('_El mensaje de despedida se ha guardado correctamente._')
 }
 
-handler.help = ['setwelcome <texto>', 'setbye <texto>']
-handler.tags = ['grupo']
 handler.command = ['setwelcome', 'setbye']
 handler.registered = true
 handler.group = true

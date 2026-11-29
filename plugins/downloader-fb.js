@@ -20,8 +20,6 @@ let handler = async (m, { conn, args }) => {
   }
 }
 
-handler.help = ['fb <link>']
-handler.tags = ['descargas']
 handler.command = ['facebook', 'fb', 'fbvideo']
 
 export default handler

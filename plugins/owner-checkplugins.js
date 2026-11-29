@@ -20,8 +20,6 @@ let handler = async (m) => {
   m.reply(`📋 *Revisión de plugins:*\n\n${report.join('\n')}`)
 }
 
-handler.help = ['checkplugins']
-handler.tags = ['owner']
 handler.command = /^checkplugins$/i
 handler.owner = true
 

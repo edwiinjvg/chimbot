@@ -109,8 +109,6 @@ let handler = async (m, { conn, text, usedPrefix, command, participants, groupMe
   }
 }
 
-handler.help = ['open', 'close', 'promote @user', 'demote @user', 'kick @user', 'setname <texto>', 'setdesc <texto>', 'setpp']
-handler.tags = ['grupo']
 handler.command = [
   'open', 'abrir', 'close', 'cerrar',
   'promote', 'admin', 'promover',

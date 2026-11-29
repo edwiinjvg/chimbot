@@ -11,8 +11,6 @@ let handler = async (m, { conn }) => {
   await conn.sendMessage(m.chat, { image: png }, { quoted: m })
 }
 
-handler.help = ['toimg']
-handler.tags = ['stickers']
 handler.command = ['toimg', 'img', 'jpg']
 handler.registered = true
 

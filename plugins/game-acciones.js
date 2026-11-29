@@ -57,8 +57,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   }, { quoted: m })
 }
 
-handler.help = ['abrazar @user', 'besar @user', 'bofetada @user', 'golpear @user', 'luchar @user', 'matar @user']
-handler.tags = ['juegos']
 handler.command = acciones.flatMap(a => a.cmds)
 handler.group = true
 

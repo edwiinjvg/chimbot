@@ -41,8 +41,6 @@ let handler = async (m, { conn, text }) => {
   return m.reply(caption, { mentions })
 }
 
-handler.help = ['perfil [@user]', 'profile [@user]']
-handler.tags = ['perfil']
 handler.command = /^(profile|perfil|me)$/i
 handler.registered = true
 handler.group = true

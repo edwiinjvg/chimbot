@@ -115,8 +115,6 @@ let handler = async (m, { conn, args, user, command, usedPrefix }) => {
   }
 }
 
-handler.help = ['reg <nombre> <edad>', 'unreg <id>', 'id']
-handler.tags = ['perfil']
 handler.command = /^(reg|register|registrar|unreg|unregister|anular|id|myid)$/i
 handler.group = true
 

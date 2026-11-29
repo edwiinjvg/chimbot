@@ -33,8 +33,6 @@ let handler = async (m, { text }) => {
   return m.reply(texto, { mentions: [targetJid] })
 }
 
-handler.help = ['level [@user]']
-handler.tags = ['perfil']
 handler.command = ['level', 'lvl', 'nivel']
 handler.group = true
 handler.registered = true

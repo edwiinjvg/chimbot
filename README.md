@@ -51,8 +51,6 @@ let handler = async (m, { conn, text, args, usedPrefix, command, user, chat, set
   user.coins += 100
   m.reply(`Ganaste 100 monedas. Total: ${user.coins}`)
 }
-handler.help = ['ejemplo']        // sale en el menú
-handler.tags = ['economia']       // categoría del menú
 handler.command = /^(ejemplo)$/i  // RegExp, string o array
 handler.registered = true
 export default handler

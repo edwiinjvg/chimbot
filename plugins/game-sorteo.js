@@ -17,8 +17,6 @@ let handler = async (m, { conn, args, participants }) => {
   }, { quoted: m })
 }
 
-handler.help = ['sorteo <objeto>']
-handler.tags = ['diversion']
 handler.command = ['sorteo']
 handler.group = true
 

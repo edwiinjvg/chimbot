@@ -36,8 +36,6 @@ let handler = async (m, { conn, command }) => {
   }
 }
 
-handler.help = ['meme', 'cr7', 'messi']
-handler.tags = ['diversion']
 handler.command = ['meme', 'momo', 'cristiano', 'ronaldo', 'cr7', 'messi']
 
 export default handler

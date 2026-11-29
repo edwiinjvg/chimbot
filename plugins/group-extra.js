@@ -39,8 +39,6 @@ let handler = async (m, { conn, text, command, participants }) => {
   }
 }
 
-handler.help = ['delete', 'hidetag <texto>', 'resetlink']
-handler.tags = ['grupo']
 handler.command = ['del', 'delete', 'borrar', 'hidetag', 'ht', 'tagall', 'all', 'resetlink', 'revoke']
 handler.group = true
 handler.admin = true

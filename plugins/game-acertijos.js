@@ -86,8 +86,6 @@ handler.before = async (m, { conn, user }) => {
   return true
 }
 
-handler.help = ['acertijo', 'pista']
-handler.tags = ['juegos']
 handler.command = ['acertijo', 'acertijos', 'adivinanza', 'pista']
 handler.exp = 0 // los acertijos no dan XP, solo monedas
 

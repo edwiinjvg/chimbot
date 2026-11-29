@@ -55,8 +55,6 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
   return m.reply(`- _Retiraste *${cantidad}* monedas del banco._ 🏦\n- _*Dinero en el banco:* ${user.bank} monedas._ 🪙\n- _*Tu saldo actual:* ${user.coins} monedas._ 💰`)
 }
 
-handler.help = ['bank', 'guardar <cantidad>', 'retirar <cantidad>']
-handler.tags = ['economia']
 handler.command = ['bank', 'banco', 'bankg', 'guardar', 'bankr', 'retirar']
 handler.registered = true
 handler.exp = 0

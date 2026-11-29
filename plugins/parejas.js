@@ -21,8 +21,6 @@ let handler = async (m) => {
   return m.reply(caja(' 💕 *「 PAREJAS 」* 💕', lineas), { mentions: parejas.flat() })
 }
 
-handler.help = ['parejas']
-handler.tags = ['juegos']
 handler.command = ['parejas', 'listaparejas']
 
 export default handler

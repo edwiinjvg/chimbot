@@ -11,8 +11,6 @@ let handler = async (m, { user }) => {
   return m.reply(`_Minaste y encontraste *${minedXP} XP*._ ✨⛏️`)
 }
 
-handler.help = ['minexp']
-handler.tags = ['economia']
 handler.command = ['minexp', 'mine2', 'minar2']
 handler.registered = true
 handler.exp = 0

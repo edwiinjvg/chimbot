@@ -89,8 +89,6 @@ let handler = async (m, { args, usedPrefix, command }) => {
   )
 }
 
-handler.help = ['add1/add2/add3 <cantidad> [@user]', 'remove1/remove2/remove3 <cantidad> [@user]']
-handler.tags = ['owner']
 handler.command = [...Object.keys(operaciones), 'add', 'remove']
 handler.owner = true
 handler.allowPrivate = true // también por privado aunque esté antiprivate

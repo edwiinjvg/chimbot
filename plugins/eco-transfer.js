@@ -51,8 +51,6 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
   return m.reply(`${texto}\n- _Comisión del bot: *${comision}* monedas._ 🤖`, { mentions: [m.sender, target] })
 }
 
-handler.help = ['transfer <cantidad> @user']
-handler.tags = ['economia']
 handler.command = ['trans', 'transferir', 'transfer', 'transfer1', 'trans1', 'transferir1']
 handler.group = true
 handler.registered = true

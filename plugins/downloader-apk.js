@@ -91,8 +91,6 @@ _*${i + 1}. ${v.name}*_
   })
 }
 
-handler.help = ['apk <nombre>']
-handler.tags = ['descargas']
 handler.command = /^(apk|aptoide)$/i
 handler.registered = true
 

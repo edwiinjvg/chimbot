@@ -49,8 +49,6 @@ let handler = async (m, { user }) => {
   return m.reply(`- _El robo a *${tag(target)}* falló._ 👮\n- _Te atraparon y tuviste que pagarle *${multa}* monedas._ 🪙`, { mentions: [m.sender, target] })
 }
 
-handler.help = ['rob @user']
-handler.tags = ['economia']
 handler.command = ['rob', 'robar']
 handler.registered = true
 handler.group = true

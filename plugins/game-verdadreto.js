@@ -20,8 +20,6 @@ let handler = async (m, { conn, text, command }) => {
   return m.reply(`_${pregunta}_`)
 }
 
-handler.help = ['verdad [@user]', 'reto [@user]', 'vor [@user]']
-handler.tags = ['juegos']
 handler.command = ['verdad', 'reto', 'vor', 'verdadoreto']
 
 export default handler

@@ -49,8 +49,6 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
   }, { quoted: m })
 }
 
-handler.help = accionesNsfw.map(([cmds]) => `${cmds[0]} @user`)
-handler.tags = ['nsfw']
 handler.command = accionesNsfw.flatMap(([cmds]) => cmds)
 handler.group = true
 handler.nsfw = true

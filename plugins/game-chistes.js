@@ -8,8 +8,6 @@ let handler = async (m) => {
   return m.reply(chiste.map(l => `_${l}_`).join('\n'))
 }
 
-handler.help = ['chiste']
-handler.tags = ['juegos']
 handler.command = ['chiste', 'chistes', 'joke']
 
 export default handler

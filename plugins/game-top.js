@@ -29,8 +29,6 @@ let handler = async (m, { conn, args, participants }) => {
   await conn.sendMessage(m.chat, { text: texto, mentions }, { quoted: m })
 }
 
-handler.help = ['top <texto>']
-handler.tags = ['diversion']
 handler.command = ['top', 'top10']
 handler.group = true
 

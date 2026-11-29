@@ -123,8 +123,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   }
 }
 
-handler.help = ['tts <texto>', 'tts <voz> <texto>']
-handler.tags = ['herramientas']
 handler.command = /^(tts|voz|decir)$/i
 
 export default handler

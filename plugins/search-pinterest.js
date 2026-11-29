@@ -72,8 +72,6 @@ let handler = async (m, { conn, text, args }) => {
   }
 }
 
-handler.help = ['pinterest <búsqueda o link>']
-handler.tags = ['buscadores']
 handler.command = ['pinterest', 'pin']
 
 export default handler

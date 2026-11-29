@@ -62,8 +62,6 @@ let handler = async (m, { conn, args }) => {
   }
 }
 
-handler.help = ['qc <texto>']
-handler.tags = ['stickers']
 handler.command = /^(qc|quotely)$/i
 
 export default handler

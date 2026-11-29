@@ -24,8 +24,6 @@ let handler = async (m, { conn, args }) => {
   }
 }
 
-handler.help = ['ig <link>']
-handler.tags = ['descargas']
 handler.command = ['ig', 'instagram']
 
 export default handler

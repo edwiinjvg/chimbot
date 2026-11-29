@@ -68,8 +68,6 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
   return m.reply(reply)
 }
 
-handler.help = ['on <opción>', 'off <opción>']
-handler.tags = ['grupo']
 handler.command = /^(on|off|enable|disable)$/i
 
 export default handler

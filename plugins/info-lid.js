@@ -19,8 +19,6 @@ let handler = async (m, { conn }) => {
   await conn.sendMessage(m.chat, { text: mensaje }, { quoted: m })
 }
 
-handler.help = ['lid']
-handler.tags = ['perfil']
 handler.command = ['lid']
 handler.group = true
 

@@ -74,8 +74,6 @@ handler.before = async (m, { conn, user }) => {
   return false
 }
 
-handler.help = ['ttt', 'ttt bot [facil|normal|imposible]', 'ttt @user [apuesta]']
-handler.tags = ['juegos']
 handler.command = ['ttt', 'tresenraya', 'tictactoe']
 handler.registered = true
 handler.allowPrivate = true // contra el bot también se puede jugar por privado

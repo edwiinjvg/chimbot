@@ -104,8 +104,6 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
   return sendResult(conn, m, gif, corto, { wait: 3000, fallback: completo })
 }
 
-handler.help = ['jackpot <cantidad>']
-handler.tags = ['economia']
 handler.command = ['jackpot', 'jp', 'slot']
 handler.registered = true
 handler.exp = 0

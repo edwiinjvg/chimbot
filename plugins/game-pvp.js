@@ -6,8 +6,6 @@ import { elegir } from '../lib/pvp.js'
 // Aquí solo queda .elegir, que se escribe por privado en piedra, papel o tijera.
 let handler = async (m, { conn, args, usedPrefix }) => elegir(conn, m, args[0], usedPrefix)
 
-handler.help = ['cf @user <cara|sello> <cantidad>', 'dado @user <cantidad>', 'ppt @user <cantidad>', 'elegir <piedra|papel|tijera>']
-handler.tags = ['economia']
 handler.command = ['elegir']
 handler.registered = true
 handler.allowPrivate = true // .elegir se escribe por privado, aunque el bot tenga antiprivate

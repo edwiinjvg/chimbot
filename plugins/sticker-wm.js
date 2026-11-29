@@ -16,8 +16,6 @@ let handler = async (m, { conn, text }) => {
   await conn.sendMessage(m.chat, { sticker }, { quoted: m })
 }
 
-handler.help = ['wm <pack> | <autor>']
-handler.tags = ['stickers']
 handler.command = ['wm', 'take', 'robarsticker']
 
 export default handler

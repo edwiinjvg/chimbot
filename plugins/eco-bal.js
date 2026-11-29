@@ -19,8 +19,6 @@ let handler = async (m, { text }) => {
   ]))
 }
 
-handler.help = ['bal [@user]']
-handler.tags = ['economia']
 handler.command = /^(bal|balance|wallet|dinero)$/i
 handler.registered = true
 handler.group = true

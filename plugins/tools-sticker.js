@@ -33,8 +33,6 @@ let handler = async (m, { conn }) => {
   }
 }
 
-handler.help = ['s', 'sticker']
-handler.tags = ['stickers']
 handler.command = /^(s|sticker|stiker)$/i
 
 export default handler

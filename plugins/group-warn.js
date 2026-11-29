@@ -93,8 +93,6 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
   }
 }
 
-handler.help = ['warn @user <razón>', 'unwarn @user', 'warnlist']
-handler.tags = ['grupo']
 handler.command = ['warn', 'advertir', 'unwarn', 'quitaradvertencia', 'warnlist']
 handler.group = true
 handler.admin = true

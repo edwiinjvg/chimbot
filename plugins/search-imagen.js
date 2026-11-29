@@ -46,8 +46,6 @@ let handler = async (m, { conn, text }) => {
   }
 }
 
-handler.help = ['imagen <búsqueda>']
-handler.tags = ['buscadores']
 handler.command = ['image', 'gimage', 'imagen']
 handler.registered = true
 

@@ -22,8 +22,6 @@ let handler = async (m, { conn }) => {
   }
 }
 
-handler.help = ['tovideo']
-handler.tags = ['stickers']
 handler.command = ['tovideo', 'vid', 'mp4']
 handler.registered = true
 

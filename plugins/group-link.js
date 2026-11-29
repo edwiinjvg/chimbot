@@ -8,8 +8,6 @@ let handler = async (m, { conn }) => {
   }
 }
 
-handler.help = ['link']
-handler.tags = ['grupo']
 handler.command = ['link', 'enlace']
 handler.group = true
 handler.botAdmin = true

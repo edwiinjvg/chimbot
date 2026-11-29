@@ -43,8 +43,6 @@ let handler = async (m, { usedPrefix, command }) => {
   }
 }
 
-handler.help = ['tourl']
-handler.tags = ['herramientas']
 handler.command = /^(tourl|url|upload)$/i
 
 export default handler

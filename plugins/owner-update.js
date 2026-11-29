@@ -12,8 +12,6 @@ let handler = async (m) => {
   }
 }
 
-handler.help = ['update']
-handler.tags = ['owner']
 handler.command = ['update', 'actualizar', 'fix', 'fixed']
 handler.owner = true
 

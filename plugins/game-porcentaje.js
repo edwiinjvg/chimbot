@@ -20,8 +20,6 @@ let handler = async (m, { conn, text, command }) => {
   await conn.sendMessage(m.chat, { text: reply, mentions: [m.pn(who)] }, { quoted: m })
 }
 
-handler.help = ['gay', 'lesbiana', 'imbecil', 'gilipollas']
-handler.tags = ['diversion']
 handler.command = Object.keys(tipos)
 
 export default handler

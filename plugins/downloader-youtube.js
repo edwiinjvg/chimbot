@@ -43,8 +43,6 @@ let handler = async (m, { conn, args, text, command }) => {
   }
 }
 
-handler.help = ['play <texto>', 'play2 <texto>', 'ytmp3 <link>', 'ytmp4 <link>']
-handler.tags = ['descargas']
 handler.command = [...comandosAudio, ...comandosVideo]
 
 export default handler
