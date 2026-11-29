@@ -43,7 +43,7 @@ let handler = async (m, { conn, args }) => {
     console.error('❌ twitter:', e.message)
     if (e.privado) await m.reply(avisoPrivado('X'))
     // Los tweets +18 también caen aquí: X no los muestra sin iniciar sesión
-    else if (/ningún elemento/.test(e.message)) await m.reply('_Ese tweet no tiene fotos ni videos, ya no existe o tiene contenido +18 (X no deja bajarlo sin iniciar sesión)._')
+    else if (/ningún elemento/.test(e.message)) await m.reply('_Ese tweet no tiene fotos ni videos, ya no existe o tiene contenido +18 (X no deja descargarlo sin iniciar sesión)._')
     else await m.reply(global.messages.error)
     return false
   }
