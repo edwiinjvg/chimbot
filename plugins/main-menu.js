@@ -48,7 +48,7 @@ const seccionesMenu = [
     'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*'
   ]],
   [' 🛠️ *「 HERRAMIENTAS 」* 🛠️', [
-    'tourl (responde a una imagen)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
+    'ia *<pregunta>*', 'tourl (responde a una imagen)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
   ]],
   [' ⬇️ *「 DESCARGAS 」* ⬇️', [
     'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'tiktok *<link>*', 'play *<texto>*',

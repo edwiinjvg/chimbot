@@ -38,6 +38,14 @@ global.reacciones = {
   error: '❌'
 }
 
+// --- IA (.ia) ---
+// Key gratis en https://aistudio.google.com/apikey (no la compartas con nadie)
+// Si un modelo falla o se le acaba la cuota del día, se prueba el siguiente
+global.ia = {
+  key: '',
+  modelos: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash-lite', 'gemini-4-hydrogen']
+}
+
 // --- STICKERS ---
 global.sticker = {
   packname: 'Chimbot',
