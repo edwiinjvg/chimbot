@@ -54,7 +54,8 @@ async function startBot() {
   // ======================
   // VINCULACIÓN (solo si todavía no hay sesión)
   // ======================
-  if (!state.creds.registered) {
+  // (creds.me existe si ya hay sesión; registered queda en false cuando se vinculó con QR)
+  if (!state.creds.registered && !state.creds.me) {
     if (!mode) {
       const opt = await ask(
         '¿Cómo quieres vincular?\n  1) Código de vinculación (por defecto)\n  2) Código QR\n> '
