@@ -15,7 +15,7 @@ const seccionesMenu = [
   ]],
   [' 👥 *「 GRUPOS 」* 👥', [
     'open | .abrir', 'close | .cerrar', 'admin | .promote', 'unadmin | .demote', 'ban | .kick',
-    'hidetag | .tag', 'delete | .del', 'mute', 'unmute', 'warn', 'unwarn', 'warnlist',
+    'hidetag | .tag', 'delete | .del', 'pin | .fijar', 'unpin | .desfijar', 'mute', 'unmute', 'warn', 'unwarn', 'warnlist',
     'setname', 'setdesc', 'setpp', 'setwelcome', 'setbye', 'resetlink', 'link', 'on', 'off'
   ]],
   [' 💰 *「 ECONOMÍA 」* 💰', [

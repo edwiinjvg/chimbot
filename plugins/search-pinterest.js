@@ -75,6 +75,6 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
   }
 }
 
-handler.command = ['pinterest', 'pin']
+handler.command = ['pinterest']
 
 export default handler
