@@ -38,7 +38,7 @@
 | 🤖 **IA** | Preguntas y análisis de imágenes con Gemini (con tu propia key gratis de Google), en texto o como nota de voz, y creación de imágenes con FLUX (gratis con Cloudflare). |
 | 🧩 **Stickers** | Stickers de imagen y video, stickers con sonido, texto a sticker, citas (`qc`) y cambio de pack y autor. |
 | 🎨 **Efectos** | Más de 20 efectos sobre fotos de perfil o imágenes: wasted, cárcel, simp, tweet falso y más. |
-| ⬇️ **Descargas** | YouTube, TikTok, Facebook e Instagram con yt-dlp, y APKs. |
+| ⬇️ **Descargas** | YouTube, TikTok, Instagram, Facebook, X, Pinterest, SoundCloud y Mediafire; historias de Instagram y TikTok, y APKs. |
 | 👥 **Grupos** | Bienvenidas, antilink, advertencias, silenciar usuarios, avisos de cambios en el grupo y más. |
 | 🔞 **+18** | Opcional y apagado por defecto; solo para usuarios registrados con 18 años o más. |
 
@@ -57,7 +57,7 @@
 | **Git** | Descargar el bot | [git-scm.com](https://git-scm.com/downloads) |
 | **Node.js 20 o más** | Correr el bot | [nodejs.org](https://nodejs.org/en/download) |
 | **FFmpeg** | Stickers de video, notas de voz y descargas | `winget install Gyan.FFmpeg` |
-| **yt-dlp** | Descargas de YouTube, TikTok, Facebook e Instagram | `winget install yt-dlp.yt-dlp` |
+| **yt-dlp** | Descargas de YouTube, TikTok, Instagram, Facebook, Pinterest y SoundCloud | `winget install yt-dlp.yt-dlp` |
 
 > Después de instalar FFmpeg y yt-dlp, cierra y vuelve a abrir la terminal para que los reconozca. Puedes comprobarlo con `ffmpeg -version` y `yt-dlp --version`.
 >

@@ -1,20 +1,30 @@
-import { getJson, getText } from '../lib/helpers/http.js'
+import { getJson } from '../lib/helpers/http.js'
 import { sendMedias } from '../lib/helpers/media.js'
+import { descargar } from '../lib/helpers/ytdlp.js'
 
-// Descarga un pin por su link
+// Descarga un pin por su link (también los cortos pin.it):
+// las fotos salen de la API de los widgets de Pinterest y los videos, con yt-dlp
 async function downloadPin(url) {
-  const html = await getText(url)
+  let id = url.match(/pin\/(\d+)/)?.[1]
+  if (!id) {
+    const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(20_000) })
+    id = res.url.match(/pin\/(\d+)/)?.[1]
+  }
+  if (!id) throw new Error('pin no encontrado')
 
-  const video = html.match(/<script[^>]*data-test-id="video-snippet"[^>]*>([\s\S]*?)<\/script>/)
-  if (video) {
-    const json = JSON.parse(video[1])
-    return { title: json.name, download: json.contentUrl }
+  const info = await getJson(`https://widgets.pinterest.com/v3/pidgets/pins/info/?pin_ids=${id}`).catch(() => null)
+  const pin = info?.data?.[0]
+  if (pin?.images && !pin.videos) {
+    const mejor = Object.values(pin.images).sort((a, b) => b.width * b.height - a.width * a.height)[0].url
+    // Se intenta la imagen original; si no está con esa extensión, la de 564 px
+    for (const link of [mejor.replace(/\/\d+x\//, '/originals/'), mejor]) {
+      const res = await fetch(link, { signal: AbortSignal.timeout(30_000) })
+      if (res.ok) return { video: false, buffer: Buffer.from(await res.arrayBuffer()) }
+    }
   }
 
-  const relay = html.match(/<script[^>]*data-relay-response="true"[^>]*>([\s\S]*?)<\/script>/)
-  if (!relay) throw new Error('pin no encontrado')
-  const pin = JSON.parse(relay[1]).response.data['v3GetPinQuery'].data
-  return { title: pin.title, download: pin.imageLargeUrl }
+  const [{ buffer }] = await descargar(`https://www.pinterest.com/pin/${id}/`, 'video')
+  return { video: true, buffer }
 }
 
 // Busca imágenes en Pinterest
@@ -49,9 +59,8 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
   await m.espera(text.includes('https://') ? undefined : '🔍')
   try {
     if (text.includes('https://')) {
-      const pin = await downloadPin(args[0])
-      const isVideo = pin.download.includes('.mp4')
-      await conn.sendMessage(m.chat, { [isVideo ? 'video' : 'image']: { url: pin.download }, caption: pin.title || '' }, { quoted: m })
+      const { video, buffer } = await downloadPin(args[0])
+      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4' } : { image: buffer }, { quoted: m })
       return
     }
 

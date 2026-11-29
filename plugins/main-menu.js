@@ -51,8 +51,8 @@ const seccionesMenu = [
     'ia *<pregunta>*', 'iavoz *<pregunta>*', 'crear *<descripción>*', 'tourl (responde a una imagen)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
   ]],
   [' ⬇️ *「 DESCARGAS 」* ⬇️', [
-    'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'igstory *<usuario>*', 'tiktok *<link>*', 'ttstory *<usuario>*', 'play *<texto>*',
-    'play2 *<texto>*'
+    'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'igstory *<usuario>*', 'tiktok *<link>*', 'ttstory *<usuario>*', 'x *<link>*',
+    'pinterest *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', 'play2 *<texto>*'
   ]],
   [' 🔎 *「 BUSCADORES 」* 🔎', [
     'imagen *<texto>*', 'pinterest *<texto>*', 'ytsearch *<texto>*'
