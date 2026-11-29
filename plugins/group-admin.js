@@ -14,14 +14,6 @@ const aliasComandos = {
   setdescription: 'setdesc'
 }
 
-const errores = {
-  promote: '_Ocurrió un error al intentar promover al usuario. ¿El bot es administrador?_',
-  demote: '_Ocurrió un error al intentar degradar al usuario. ¿El bot es administrador?_',
-  kick: '_No pude expulsar al usuario. Puede que no tenga permisos._',
-  setname: '_Ocurrió un error al intentar cambiar el nombre._',
-  setdesc: '_Ocurrió un error al intentar cambiar la descripción._'
-}
-
 let handler = async (m, { conn, text, usedPrefix, command, participants, groupMetadata }) => {
   const cmd = aliasComandos[command] ?? command
 
@@ -97,13 +89,14 @@ let handler = async (m, { conn, text, usedPrefix, command, participants, groupMe
           return m.reply('_¡No puedes eliminar a un administrador!_')
 
         const res = await conn.groupParticipantsUpdate(m.chat, [target], 'remove')
-        if (String(res?.[0]?.status ?? '200') !== '200') return m.reply(errores.kick)
+        if (String(res?.[0]?.status ?? '200') !== '200') return m.reply(global.messages.botAdmin)
         return conn.sendMessage(m.chat, { text: '_¡Un imbécil fue eliminado con éxito!_ 🔥' })
       }
     }
   } catch (e) {
+    // Casi siempre falla porque el bot perdió el admin (la caché del grupo aún no se enteró)
     console.error(`❌ Error en ${usedPrefix}${command}:`, e)
-    return m.reply(errores[cmd] ?? global.messages.error)
+    return m.reply(global.messages.botAdmin)
   }
 }
 
