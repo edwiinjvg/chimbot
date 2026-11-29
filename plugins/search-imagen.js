@@ -38,7 +38,7 @@ let handler = async (m, { conn, text }) => {
     // Algunas páginas bloquean la descarga: se prueba con las siguientes
     for (const url of results.slice(0, 4)) {
       try {
-        await conn.sendMessage(m.chat, { image: { url }, caption: `- _*Resultado de:* ${text}_` }, { quoted: m })
+        await conn.sendMessage(m.chat, { image: { url } }, { quoted: m })
         return
       } catch {}
     }

@@ -44,7 +44,7 @@ const maxResultados = 5
 const porDefecto = 1
 
 let handler = async (m, { conn, text, args, usedPrefix, command }) => {
-  if (!text) return m.reply(`- _Usa *${usedPrefix + command} <búsqueda> <1-5>*_\n- _El número es la cantidad de imágenes que quieres._`)
+  if (!text) return m.reply(`_Usa *${usedPrefix + command} <búsqueda> <1-5>* (El número es la cantidad de imágenes que quieres)._`)
 
   await m.espera(text.includes('https://') ? undefined : '🔍')
   try {
