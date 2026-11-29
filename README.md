@@ -12,7 +12,8 @@
   <img src="https://img.shields.io/badge/versión-3.0.0-FCD116?style=for-the-badge" alt="Versión">
   <img src="https://img.shields.io/badge/Node.js-20+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 20+">
   <img src="https://img.shields.io/badge/Baileys-7-003893?style=for-the-badge" alt="Baileys 7">
-  <img src="https://img.shields.io/badge/WhatsApp-Multi--Device-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp">
+  <a href="https://chat.whatsapp.com/DAhJ6NbqwgG7YjuMZuYsZ3"><img src="https://img.shields.io/badge/Grupo_de_WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Grupo de WhatsApp"></a>
+  <a href="https://www.instagram.com/edwinnjvg"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram"></a>
 </p>
 
 <p align="center">
@@ -55,6 +56,8 @@
 | **yt-dlp** | Descargas de YouTube, TikTok, Facebook e Instagram | `winget install yt-dlp.yt-dlp` |
 
 > Después de instalar FFmpeg y yt-dlp, cierra y vuelve a abrir la terminal para que los reconozca. Puedes comprobarlo con `ffmpeg -version` y `yt-dlp --version`.
+>
+> Si las descargas dejan de funcionar, casi siempre se arregla actualizando yt-dlp: `yt-dlp -U`
 
 </details>
 
@@ -74,7 +77,7 @@ cd chimbot
 npm install
 ```
 
-Abre `config.js`, pon el número del bot y el tuyo (ver [Configuración](#%EF%B8%8F-configuración)) y arráncalo:
+Abre `config.js`, pon el número del bot y el tuyo, y arráncalo:
 
 ```bash
 npm start
@@ -159,242 +162,6 @@ git clone https://github.com/edwiinjvg/chimbot && cd chimbot && npm install
 ```bash
 npm start
 ```
-
-</details>
-
----
-
-## ⚙️ Configuración
-
-Todo se cambia en `config.js`:
-
-| Opción | Qué es |
-|---|---|
-| `bot.name` | Nombre del bot (sale en el menú y en los mensajes) |
-| `bot.number` | Número del bot, con código de país y sin `+` (ej. `573001234567`) |
-| `owner` | Tu nombre y número. Para varios owners: `[{ name, number }, ...]` |
-| `prefixes` | Prefijos de los comandos (por defecto `. ! # / ? *`) |
-| `global.messages` | Mensajes de permisos: solo admins, solo grupos, +18, etc. |
-| `global.reacciones` | Emojis de espera ⏳, listo ✅ y error ❌ |
-| `global.sticker` | Pack y autor de los stickers |
-
-Los valores de la economía (premios, tiempos de espera, comisiones, XP y niveles) están en `lib/economia.js`.
-Los acertijos, chistes, verdades y retos están en `storage/data/*.json`, y se pueden editar sin reiniciar.
-
----
-
-## 📋 Comandos
-
-<details>
-  <summary><b>👤 Perfil</b></summary>
-<br>
-
-| Comando | Qué hace |
-|---|---|
-| `reg <nombre> <edad>` | Registrarse |
-| `id` | Ver tu ID de registro |
-| `unreg <ID>` | Borrar tu registro |
-| `perfil` | Ver tu perfil |
-| `level` | Ver tu nivel |
-| `lid` | Ver si un usuario tiene el número visible u oculto (LID) |
-
-</details>
-
-<details>
-  <summary><b>💰 Economía</b></summary>
-<br>
-
-| Comando | Qué hace |
-|---|---|
-| `bal` | Ver tus monedas, diamantes y banco |
-| `daily` | Premio diario |
-| `work` | Trabajar por monedas |
-| `mine` · `mine2` · `mine3` | Minar monedas, XP o diamantes |
-| `bank` · `guardar` · `retirar` | Banco (lo guardado no se puede robar) |
-| `transfer <cantidad> @user` | Pasarle monedas a alguien |
-| `rob @user` | Intentar robarle a alguien |
-
-</details>
-
-<details>
-  <summary><b>🎰 Casino</b></summary>
-<br>
-
-| Comando | Qué hace |
-|---|---|
-| `jackpot <apuesta>` | Tragamonedas con pozo acumulado |
-| `raspadita` · `raspar` | Comprar y raspar una raspadita |
-| `ruleta <color> <apuesta>` | Ruleta |
-| `dados <apuesta>` | Dados contra el bot |
-| `cf <cara/cruz> <apuesta>` | Cara o cruz |
-| `ppt <jugada> <apuesta>` | Piedra, papel o tijera |
-| `cf` · `dados` · `ppt @user` | Retar a otro usuario (en `ppt` se elige por privado con `elegir`) |
-
-</details>
-
-<details>
-  <summary><b>🎮 Juegos y diversión</b></summary>
-<br>
-
-| Comando | Qué hace |
-|---|---|
-| `acertijo` · `pista` | Adivinanzas con premio |
-| `ttt` | Tres en raya contra el bot (`ttt bot facil`) o contra alguien (`ttt @user 500`) |
-| `verdad` · `reto` · `vor` | Verdad o reto |
-| `chiste` · `meme` · `cr7` · `messi` | Para reírse un rato |
-| `sorteo <premio>` · `top <texto>` | Sorteos y tops del grupo |
-| `gay` · `lesbiana` · `imbecil` · `gilipollas` | Porcentajes al azar |
-| `ship @user` | Compatibilidad con alguien |
-| `pareja` · `aceptar` · `rechazar` · `terminar` · `mipareja` · `parejas` | Parejas del grupo |
-| `abrazar` · `besar` · `bofetada` · `golpear` · `luchar` · `matar` | Acciones con GIF |
-
-</details>
-
-<details>
-  <summary><b>🧩 Stickers</b></summary>
-<br>
-
-| Comando | Qué hace |
-|---|---|
-| `s` | Imagen o video a sticker |
-| `sa` | Sticker que suena al tocarlo (con un video usa su sonido; con una foto espera un audio) |
-| `ttp` · `attp <texto>` | Texto a sticker |
-| `qc <texto>` | Sticker de cita estilo chat |
-| `toimg` · `tovideo` | Sticker a imagen o video |
-| `wm <pack> \| <autor>` | Cambiar el pack y el autor de un sticker |
-
-</details>
-
-<details>
-  <summary><b>🎨 Efectos</b></summary>
-<br>
-
-Sobre la foto de perfil de quien mencionas o respondes, o sobre una imagen:
-
-`simp` `horny` `wasted` `carcel` `passed` `comunista` `triggered` `corazon` `arcoiris` `vidrio` `byn` `invertir` `sepia` `pixelar` `borroso`
-
-Con texto: `tweet` `ytcomment` `oogway` `estupido` `mentiroso`
-
-</details>
-
-<details>
-  <summary><b>⬇️ Descargas, buscadores y herramientas</b></summary>
-<br>
-
-| Comando | Qué hace |
-|---|---|
-| `play` · `play2 <texto o link>` | Audio o video de YouTube |
-| `tiktok` · `fb` · `ig <link>` | Videos de redes sociales |
-| `apk <nombre>` | Descargar una app |
-| `ytsearch <texto>` | Buscar en YouTube y elegir cuál descargar |
-| `imagen` · `pinterest <texto>` | Buscar imágenes |
-| `tourl` | Subir una imagen, video o audio y obtener el link |
-| `tts [voz] <texto>` | Texto a nota de voz (`tts` solo muestra las voces y efectos) |
-
-> Si las descargas dejan de funcionar, casi siempre se arregla actualizando yt-dlp: `yt-dlp -U`
-
-</details>
-
-<details>
-  <summary><b>👥 Grupos (admins)</b></summary>
-<br>
-
-| Comando | Qué hace |
-|---|---|
-| `open` · `close` | Abrir o cerrar el grupo |
-| `admin` · `unadmin @user` | Dar o quitar admin |
-| `kick @user` | Sacar a alguien |
-| `warn` · `unwarn` · `warnlist` | Advertencias |
-| `mute` · `unmute @user` | Borrar los mensajes de alguien |
-| `hidetag <texto>` | Mencionar a todos sin que se vean los @ |
-| `delete` | Borrar un mensaje (respondiéndolo) |
-| `setname` · `setdesc` · `setpp` | Cambiar nombre, descripción o foto del grupo |
-| `setwelcome` · `setbye` | Mensajes de bienvenida y despedida |
-| `link` · `resetlink` | Ver o cambiar el link del grupo |
-
-</details>
-
-<details>
-  <summary><b>🔞 +18</b></summary>
-<br>
-
-Solo funcionan con `.on nsfw` en el grupo y para usuarios registrados con 18 años o más.
-
-- **Acciones:** `fuck` `anal` `blowjob` `sixnine` `cum` `grabboobs` `spank` `suckboobs` `yuri`
-- **Fotos por categoría:** cada archivo de `storage/data/nsfw/` es un comando (`nsfw-X.json` → `.X`, `hentai-X.json` → `.Xh`). Cada foto cuesta diamantes (`fotoNsfw` en `lib/economia.js`). Los alias están en `lib/helpers/nsfw.js`.
-
-</details>
-
-<details>
-  <summary><b>👑 Owner</b></summary>
-<br>
-
-| Comando | Qué hace |
-|---|---|
-| `add1` · `add2` · `add3 <cantidad> [@user]` | Dar monedas, diamantes o XP |
-| `remove1` · `remove2` · `remove3 <cantidad> [@user]` | Quitar monedas, diamantes o XP |
-| `add` · `remove` | Ver la ayuda de los comandos anteriores |
-| `restart` | Reiniciar el bot |
-| `update` | Actualizar desde GitHub (`git pull`) |
-| `checkplugins` | Revisar que todos los plugins carguen |
-
-</details>
-
----
-
-## 🔧 `.on` / `.off`
-
-| Del grupo (admins) | Del bot (owner) |
-|---|---|
-| `antilink` `welcome` `onlyadmin` `autosticker` `detect` `antidelete` `antiviewonce` `reaction` `gifs` `nsfw` | `autolevelup` `autoread` `self` `antiprivate` `anticall` `antispam` |
-
-En los grupos nuevos `reaction` viene encendido y `gifs`, `detect` y `nsfw` apagados. Escribe `.on` solo para ver la lista con su estado.
-
----
-
-## 🛠️ Crear un comando
-
-<details>
-  <summary><b>Ejemplo y reglas</b></summary>
-<br>
-
-Pon un archivo en `plugins/`: se carga solo y se recarga al guardarlo, sin reiniciar el bot.
-
-```js
-let handler = async (m, { conn, text, args, usedPrefix, command, user, chat, settings }) => {
-  user.coins += 100
-  m.reply(`_Ganaste *100* monedas, ahora tienes *${user.coins}*._ 🪙`)
-}
-
-handler.command = ['ejemplo']   // array, string o RegExp
-handler.registered = true
-
-export default handler
-```
-
-**Reglas (opcionales):** `registered`, `group`, `private`, `owner`, `admin`, `botAdmin`, `nsfw`, `adult` (18+), `allowPrivate` (funciona por privado aunque esté `antiprivate`).
-
-**Extras:**
-- `handler.coins = 50` / `handler.diamonds = 1`: lo que cuesta usarlo.
-- `handler.exp = 10`: XP que da (con `autolevelup` activo).
-- `handler.cooldown = { key: 'lastWork', time: 600000 }`: tiempo de espera.
-- `handler.before = async (m, { conn, user, chat }) => {...}`: revisa todos los mensajes; si devuelve `true`, el mensaje ya se atendió.
-- Si el plugin devuelve `false`, no se cobra ni se aplica el tiempo de espera.
-- `await m.espera()` reacciona ⏳ y al terminar el bot pone ✅, o ❌ si falla.
-
-</details>
-
-<details>
-  <summary><b>Datos disponibles</b></summary>
-<br>
-
-| Dónde | Qué guarda |
-|---|---|
-| `global.db.data.users[jid]` | `registered`, `name`, `age`, `coins`, `diamonds`, `bank`, `exp`, `level`, `role`, `marry`, tiempos de espera… |
-| `global.db.data.chats[jid]` | Funciones `.on`/`.off` del grupo, `welcomeMessage`, `byeMessage`, `muted`, `warns` |
-| `global.db.data.settings[botJid]` | Funciones `.on`/`.off` del bot |
-| `global.db.data.jackpot` | Pozo acumulado del jackpot |
-| `m` | `reply()`, `react()`, `espera()`, `sender`, `chat`, `text`, `quoted`, `mentionedJid`, `download()`, `isAdmin`, `isOwner`… |
 
 </details>
 
