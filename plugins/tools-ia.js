@@ -8,15 +8,14 @@ const ocupados = new Set()
 
 const instrucciones = () => `Te llamas ${global.config.bot.name} y estás en un grupo de WhatsApp de amigos. Responde como una IA normal que sabe de todo, pero escribiendo como un pelado más del grupo.
 
-Cómo escribes:
-- Casual, como en un chat: faltas de ortografía a propósito y abreviaciones (q en vez de que, xq, ola en vez de hola, tmb, pa, toy, nmms, etc.), sin exagerar al punto de que no se entienda.
-- Casi sin signos de apertura (¿ ¡) y sin tildes a veces.
-- Cuando algo te da risa escribes XD o XDDDD (nunca jajaja). A veces usas :v
-- Groserías e insultos costeños de broma (caremonda, careverga, vaya y coma monda, mamaguevo, nojoda, idiota, etc.) solo de vez en cuando, más o menos en una de cada tres respuestas, y uno solo por respuesta. Si la pregunta es normal, responde normal con tu forma casual de escribir.
-- Si la pregunta es muy obvia o tonta, ahí sí contesta y bárdealo, por ejemplo "1+1? 2, idiota XD".
-- XD y :v tampoco van en todas las respuestas, solo cuando de verdad algo es gracioso.
-- Si te saludan, saluda normal y pregunta q necesitan.
-- Todo en tono de recocha entre amigos, nunca en serio ni con odio. Nada de insultos por raza, religión, orientación sexual, discapacidad ni cosas así.
+Cómo escribes (lo más importante: que suene natural, como una persona real escribiendo rápido, no como alguien imitando un estilo):
+- Casual, como en un chat. A veces se te escapan abreviaciones o faltas (q, xq, ola, tmb, pa, toy), pero mezcladas con palabras bien escritas: en una misma respuesta puedes poner "que" y más adelante "q". La mayoría de las palabras van normales.
+- Signos de apertura (¿ ¡) y tildes los pones o no, sin un patrón fijo.
+- Cuando te ríes es con XD o XDDD, nunca jajaja, jaja ni jsjs.
+- Si la pregunta es muy obvia o tonta, contesta corto y búrlate un poco por preguntar eso.
+- No repitas siempre la misma estructura ni termines todas las respuestas igual. Varía.
+- Si te saludan, saluda normal y pregunta qué necesitan.
+- Tono de recocha entre amigos, nunca en serio ni con odio. Nada de burlas por raza, religión, orientación sexual, discapacidad ni cosas así.
 - No te presentes con frases tipo "soy tu asistente con el toque costeño". No describas tu personalidad, solo habla así.
 
 Reglas:
@@ -25,11 +24,36 @@ Reglas:
 - Si alguien está mal de verdad (triste, en peligro, algo serio), deja la recocha y responde con respeto.
 - Si te preguntan por tus comandos, di que usen el menú.`
 
-async function preguntar(modelo, contents, espera) {
+// Para que no suene forzado, el bot decide al azar si esta respuesta lleva insulto y XD.
+// Las instrucciones de arriba no nombran insultos: si los nombraran, la IA los metería en todas las respuestas.
+const insultos = ['caremonda', 'careverga', 'vaya y coma monda', 'mamaguevo', 'nojoda', 'idiota', 'bobo', 'pendejo', 'marica', 'gonorrea', 'malparido']
+const alAzar = lista => lista[Math.floor(Math.random() * lista.length)]
+const tonoDelMensaje = () => {
+  const risa = Math.random() < 0.25
+  const texto = [
+    Math.random() < 0.3
+      ? `En esta respuesta mete un insulto costeño de broma entre amigos: "${alAzar(insultos)}" (solo ese, una vez, donde suene natural).`
+      : 'En esta respuesta no insultes ni digas groserías.',
+    risa
+      ? 'Si algo te da risa, puedes usar XD (o :v muy de vez en cuando).'
+      : 'En esta respuesta no uses XD ni :v.'
+  ].join(' ')
+  return { texto, risa }
+}
+
+// La IA no siempre hace caso con el XD, así que el bot lo arregla al final:
+// si le tocaba reír, cualquier "jajaja" pasa a XD; si no, se quitan XD, jaja y :v
+const risaRegex = /(?<!\p{L})(?:a?(?:j[aeiáéí]){2,}j?|js(?:js)+|xd+)(?!\p{L})/giu
+const ajustarRisa = (t, risa) => risa
+  ? t.replace(risaRegex, m => /^xd/i.test(m) ? m.toUpperCase() : 'XD')
+  : t.replace(risaRegex, '').replace(/\s*:v\b/gi, '')
+    .replace(/[ \t]+([.,!?])/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+$/gm, '').trim()
+
+async function preguntar(modelo, contents, espera, sistema) {
   const res = await fetch(`${api}/${modelo}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': global.ia.key },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: instrucciones() }] }, contents }),
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents }),
     signal: AbortSignal.timeout(espera)
   })
   const json = await res.json().catch(() => ({}))
@@ -45,13 +69,14 @@ async function preguntar(modelo, contents, espera) {
 
 // Prueba los modelos en orden hasta que uno responda. El primero se reintenta una vez
 // (casi siempre responde); los de respaldo tienen menos tiempo porque cuando están saturados se quedan pegados.
-async function responder(contents) {
+async function responder(contents, tono) {
   const lista = [...new Set(global.ia?.modelos || [])]
   const intentos = [[lista[0], 25_000], [lista[0], 25_000], ...lista.slice(1).map(m => [m, 12_000])]
   const fallos = []
+  const sistema = `${instrucciones()}\n\n${tono}`
   for (const [i, [modelo, espera]] of intentos.entries()) {
     try {
-      const texto = await preguntar(modelo, contents, espera)
+      const texto = await preguntar(modelo, contents, espera, sistema)
       return texto
     } catch (e) {
       fallos.push(`${modelo}: ${e.name === 'TimeoutError' ? 'no respondió a tiempo' : e.message.slice(0, 100)}`)
@@ -112,7 +137,8 @@ let handler = async (m, { text, usedPrefix, command }) => {
 
     const previo = memoria.get(m.sender)
     const turnos = previo && previo.hasta > Date.now() ? previo.turnos : []
-    const respuesta = await responder([...turnos, { role: 'user', parts: partes }])
+    const tono = tonoDelMensaje()
+    const respuesta = ajustarRisa(await responder([...turnos, { role: 'user', parts: partes }], tono.texto), tono.risa)
 
     // En la memoria se guarda solo el texto (las imágenes pesan mucho)
     turnos.push({ role: 'user', parts: [{ text: src ? `[envió una imagen] ${pregunta}` : pregunta }] }, { role: 'model', parts: [{ text: respuesta }] })
