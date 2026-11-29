@@ -19,7 +19,7 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
       if (!reason) reason = 'sin especificar'
 
       if (who === m.sender) return m.reply('_¡No puedes advertirte a ti mismo!_')
-      if (isOwnerJid(who)) return m.reply('_¡No puedes advertir a mi dueño!_')
+      if (isOwnerJid(who)) return m.reply('_¡No puedes advertir al dueño del bot!_')
       if (isBotJid(conn, target) || isParticipantAdmin(participants, target))
         return m.reply('_¡No puedes advertir a un administrador!_')
 

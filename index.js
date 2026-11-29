@@ -113,20 +113,20 @@ async function startBot() {
       // LID del owner (WhatsApp a veces manda los mensajes con el LID en vez del número)
       const lids = await cargarLidsOwner(sock)
       console.log(lids.length
-        ? chalk.green(`👑 Owner reconocido también por su LID: ${lids.join(', ')}`)
-        : chalk.yellow('⚠️ No se pudo averiguar el LID del owner; si no te reconoce, pon "lid" en config.js'))
+        ? chalk.green(`Owner reconocido también por su LID: ${lids.join(', ')} 👑`)
+        : chalk.yellow('No se pudo averiguar el LID del owner; si no te reconoce, pon "lid" en config.js 👑'))
     }
 
     if (connection === 'close') {
       const code = lastDisconnect?.error?.output?.statusCode
 
       if (code === DisconnectReason.loggedOut) {
-        console.log(chalk.red('🔒 Sesión cerrada desde el celular. Se borra ./auth y hay que vincular otra vez.'))
+        console.log(chalk.red('Sesión cerrada desde el celular. Se borra ./auth y hay que vincular otra vez. 🔒'))
         fs.rmSync(authDir, { recursive: true, force: true })
         mode = argMode
         phone = null
       } else {
-        console.log(chalk.yellow(`⚠️ Conexión cerrada (${code ?? 'desconocido'}), reconectando...`))
+        console.log(chalk.yellow(`Conexión cerrada (${code ?? 'desconocido'}), reconectando... 🔄`))
       }
 
       setTimeout(() => startBot().catch(e => console.error(e)), 3000)
@@ -164,7 +164,7 @@ async function startBot() {
     for (const call of calls) {
       if (call.status !== 'offer') continue
       await sock.rejectCall(call.id, call.from).catch(() => {})
-      await sock.sendMessage(call.from, { text: 'Nada de llamadas, escribe y ya 😒' }).catch(() => {})
+      await sock.sendMessage(call.from, { text: '_Este es un bot, no respondemos llamadas._' }).catch(() => {})
     }
   })
 }

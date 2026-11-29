@@ -13,7 +13,7 @@ let handler = async (m, { user }) => {
   }
 
   if (target === m.sender) {
-    await m.reply('_No puedes robarte a ti mismo, gilipollas._')
+    await m.reply('_No puedes robarte a ti mismo, idiota._')
     return false
   }
 

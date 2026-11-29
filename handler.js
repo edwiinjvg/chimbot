@@ -177,7 +177,7 @@ export async function handler(sock, raw) {
     if (settings.antispam && !m.isOwner) {
       const status = checkSpam(m, user)
       if (status === 'silent') return
-      if (status === 'warn') return m.reply('Cálmate con el spam, espérate unos segunditos 😴')
+      if (status === 'warn') return m.reply('_No hagas spam, espera unos segundos antes de usar otro comando._')
     }
 
     const error = validatePlugin({ plugin, m, user, chat, settings, usedPrefix })

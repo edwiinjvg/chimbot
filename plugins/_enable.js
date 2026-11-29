@@ -1,14 +1,9 @@
-import { chatFeatures, botFeatures, featureAliases } from '../lib/features.js'
+import { chatFeatures, botFeatures, featureAliases, featureMenu } from '../lib/features.js'
 import { caja, separador } from '../lib/helpers/caja.js'
 
-// Orden en el que salen en el menú (las que no estén aquí salen al final)
-const orden = [
-  'antilink', 'antiviewonce', 'antidelete', 'autolevelup', 'autosticker', 'modoadmin',
-  'detect', 'reaction', 'gifs', 'welcome', 'nsfw',
-  'antiprivate', 'anticall', 'antispam', 'autoread', 'self'
-]
-// Nombre que se muestra en el menú (si es distinto del interno)
-const nombreVisible = { modoadmin: 'onlyadmin' }
+// Orden y nombres visibles: featureMenu en lib/features.js (las que no estén ahí salen al final)
+const orden = featureMenu.map(([f]) => f)
+const nombreVisible = Object.fromEntries(featureMenu)
 const mostrar = f => nombreVisible[f] ?? f
 
 let handler = async (m, { args, command, chat, settings, usedPrefix }) => {

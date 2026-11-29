@@ -23,7 +23,7 @@ let handler = async (m, { conn, text }) => {
   if (!text) return m.reply('_Escribe lo que quieres buscar._')
 
   if (isProhibited(text)) {
-    await m.reply('_¿Qué mondá buscas? Imbécil._')
+    await m.reply('_No busques esas cosas, imbécil._')
     return m.react('🧐')
   }
 
@@ -50,7 +50,7 @@ let handler = async (m, { conn, text }) => {
   }
 }
 
-handler.command = ['image', 'gimage', 'imagen']
+handler.command = ['image', 'gimage', 'imagen', 'foto', 'picture', 'pic']
 handler.registered = true
 
 export default handler

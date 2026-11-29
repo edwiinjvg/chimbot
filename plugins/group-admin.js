@@ -37,7 +37,7 @@ let handler = async (m, { conn, text, usedPrefix, command, participants, groupMe
 
       case 'setname':
         if (!text) return m.reply('_Escribe un nuevo nombre para el grupo._')
-        if (text.length > 100) return m.reply('El nombre no puede pasar de 100 caracteres 😅')
+        if (text.length > 100) return m.reply('_El nombre no puede pasar de 100 caracteres._')
         await conn.groupUpdateSubject(m.chat, text)
         return m.reply(`_¡El nombre del grupo ha sido cambiado a: *"${text}"* exitosamente!_`)
 
@@ -49,7 +49,7 @@ let handler = async (m, { conn, text, usedPrefix, command, participants, groupMe
       case 'setpp': {
         const isImage = x => x && /^image\//.test(x.mimetype || '')
         const src = isImage(m) ? m : isImage(m.quoted) ? m.quoted : null
-        if (!src) return m.reply(`🖼️ Responde a una imagen (o mándala con el comando) usando ${usedPrefix + command}`)
+        if (!src) return m.reply(`_Responde a una imagen (o mándala con el comando) usando ${usedPrefix + command}_`)
 
         const img = await sharp(await src.download())
           .resize(640, 640, { fit: 'cover' })

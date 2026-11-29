@@ -14,7 +14,7 @@ let handler = async (m, { text, command, chat }) => {
 }
 
 handler.command = ['setwelcome', 'setbye']
-handler.registered = true
+handler.registered = false
 handler.group = true
 handler.admin = true
 
