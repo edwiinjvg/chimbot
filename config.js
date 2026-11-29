@@ -43,7 +43,7 @@ global.reacciones = {
 // Si un modelo falla o se le acaba la cuota del día, se prueba el siguiente
 global.ia = {
   key: '',
-  modelos: ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash-lite', 'gemini-4-hydrogen']
+  modelos: ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.6-flash', 'gemini-4-hydrogen']
 }
 
 // --- STICKERS ---
