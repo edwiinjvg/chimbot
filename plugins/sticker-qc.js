@@ -25,7 +25,7 @@ let handler = async (m, { conn, args }) => {
   const nombre = m.quoted ? nameOf(quien) : nameOf(quien, m.name)
   const fotoPerfil = await conn.profilePictureUrl(quien, 'image').catch(() => fotoPorDefecto)
 
-  await m.react('⌛')
+  await m.espera() // ⏳ y al terminar ✅ / ❌ (lo pone el handler)
 
   try {
     const res = await fetch('https://qc.botcahx.eu.org/generate', {
@@ -54,11 +54,10 @@ let handler = async (m, { conn, args }) => {
     const sticker = await createSticker(Buffer.from(json.result.image, 'base64'))
 
     await conn.sendMessage(m.chat, { sticker }, { quoted: m })
-    await m.react('✅')
   } catch (e) {
     console.error('❌ qc:', e.message)
-    await m.react('❌')
     await m.reply(global.messages.error)
+    return false
   }
 }
 

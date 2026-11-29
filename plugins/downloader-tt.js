@@ -6,15 +6,14 @@ let handler = async (m, { conn, args }) => {
     return m.reply('_Ingresa el link del video de TikTok que quieres descargar._')
   }
 
+  await m.espera() // ⏳ y al terminar ✅ / ❌ (lo pone el handler)
   try {
-    await m.react('⌛')
     const [{ buffer }] = await descargar(args[0], 'video')
     await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4' }, { quoted: m })
-    await m.react('✅')
   } catch (e) {
     console.error('❌ tiktok:', e.message)
-    await m.react('❌')
     await m.reply(e.privado ? avisoPrivado('TikTok') : global.messages.error)
+    return false
   }
 }
 

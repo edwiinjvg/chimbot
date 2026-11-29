@@ -18,16 +18,15 @@ let handler = async (m, { conn }) => {
     return false
   }
 
-  if (isVideo) await m.react('⏳') // el sticker de video tarda unos segundos
+  // Solo el de video tarda (ffmpeg): ⏳ y al terminar ✅ / ❌. El de imagen sale al instante, sin reacciones.
+  if (isVideo) await m.espera()
 
   try {
     const sticker = await createSticker(await src.download(), { isVideo })
     // Ojo: no ponerle contextInfo.externalAdReply (tarjeta de preview): WhatsApp descarta el sticker sin avisar
     await conn.sendMessage(m.chat, { sticker }, { quoted: m })
-    if (isVideo) await m.react('✅')
   } catch (e) {
     console.error('❌ Error creando sticker:', e.code === 'ENOENT' ? 'ffmpeg no está instalado' : e)
-    if (isVideo) await m.react('❌')
     await m.reply('_Error creando el sticker._')
     return false
   }

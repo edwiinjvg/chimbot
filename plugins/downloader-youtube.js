@@ -10,9 +10,8 @@ let handler = async (m, { conn, args, text, command }) => {
 
   const isAudio = comandosAudio.includes(command)
 
+  await m.espera() // ⏳ y al terminar ✅ / ❌ (lo pone el handler)
   try {
-    await m.react('⌛')
-
     // ======================
     // BUSCAR (o datos del link)
     // ======================
@@ -22,8 +21,8 @@ let handler = async (m, { conn, args, text, command }) => {
       const search = await yts(text)
       video = search.videos?.[0]
       if (!video) {
-        await m.react('❌')
-        return m.reply('_No se encontraron resultados._')
+        await m.reply('_No se encontraron resultados._')
+        return false
       }
     } else {
       const url = args[0]
@@ -32,14 +31,13 @@ let handler = async (m, { conn, args, text, command }) => {
     }
 
     // ======================
-    // DESCARGAR Y ENVIAR
+    // DESCARGAR Y ENVIAR (false si el video es muy largo)
     // ======================
-    const enviado = await enviarYoutube(conn, m, video, isAudio)
-    await m.react(enviado ? '✅' : '❌')
+    return await enviarYoutube(conn, m, video, isAudio)
   } catch (e) {
     console.error('❌ youtube:', e.message)
-    await m.react('❌')
     await m.reply(global.messages.error)
+    return false
   }
 }
 

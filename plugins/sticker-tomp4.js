@@ -6,7 +6,7 @@ let handler = async (m, { conn }) => {
     return false
   }
 
-  await m.reply('_Espera un momento..._')
+  await m.espera() // ⏳ mientras ffmpeg lo convierte; al terminar ✅ / ❌ (lo pone el handler)
 
   try {
     const video = await webpToMp4(await m.quoted.download())

@@ -244,8 +244,14 @@ export async function handler(sock, raw) {
       })
     } catch (e) {
       undo()
+      if (m.reaccionando) m.react(global.reacciones?.error ?? '❌')
       console.error(chalk.red(`❌ Error en ${usedPrefix}${command}:`), e)
       return m.reply(global.messages.error).catch(() => {})
+    }
+
+    // Si el comando usó m.espera(), se cambia la reacción por la del resultado
+    if (m.reaccionando) {
+      await m.react(result === false ? (global.reacciones?.error ?? '❌') : (global.reacciones?.listo ?? '✅'))
     }
 
     if (result === false) return undo()

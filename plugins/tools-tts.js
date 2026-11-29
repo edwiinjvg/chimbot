@@ -110,14 +110,13 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     return false
   }
 
+  await m.espera('🎙️') // el micrófono mientras graba; al terminar ✅ / ❌ (lo pone el handler)
   try {
-    await m.react('🎙️')
     const { idioma, efecto } = vocesDisponibles[voz]
     const audio = await aNotaDeVoz(await vozGoogle(texto, idioma), efecto)
     await conn.sendMessage(m.chat, { audio, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
   } catch (e) {
     console.error('❌ tts:', e.code === 'ENOENT' ? 'ffmpeg no está instalado' : e.message)
-    await m.react('❌')
     await m.reply(global.messages.error)
     return false
   }

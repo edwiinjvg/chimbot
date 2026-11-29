@@ -43,18 +43,21 @@ async function searchPins(query) {
 let handler = async (m, { conn, text, args }) => {
   if (!text) return m.reply('_Escribe lo que quieres buscar en Pinterest._')
 
+  // Con link se descarga ese pin (⏳); con texto se busca (🔍). Al terminar ✅ / ❌ (lo pone el handler)
+  await m.espera(text.includes('https://') ? undefined : '🔍')
   try {
     if (text.includes('https://')) {
-      m.react('⌛')
       const pin = await downloadPin(args[0])
       const isVideo = pin.download.includes('.mp4')
       await conn.sendMessage(m.chat, { [isVideo ? 'video' : 'image']: { url: pin.download }, caption: pin.title || '' }, { quoted: m })
-      return m.react('✅')
+      return
     }
 
-    m.react('⌛')
     const results = await searchPins(text)
-    if (!results.length) return m.reply(`_No encontré resultados para *${text}*._`)
+    if (!results.length) {
+      await m.reply(`_No encontré resultados para *${text}*._`)
+      return false
+    }
 
     const medias = results.slice(0, 4).map((url, i) => ({
       type: 'image',
@@ -65,10 +68,10 @@ let handler = async (m, { conn, text, args }) => {
     }))
 
     await sendMedias(conn, m.chat, medias, m)
-    m.react('✅')
   } catch (e) {
     console.error('❌ pinterest:', e)
-    m.reply('Error al obtener imágenes de Pinterest:\n\n' + e.message)
+    await m.reply(global.messages.error)
+    return false
   }
 }
 

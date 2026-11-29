@@ -61,6 +61,7 @@ Reglas (todas opcionales): `registered`, `group`, `private`, `owner`, `nsfw`, `a
 Extras: `handler.coins = 50` / `handler.diamonds = 1` (costo), `handler.exp = 10` (exp que da; por defecto `expComando` de `lib/economia.js`, solo con `autolevelup` activo),
 `handler.cooldown = { key: 'lastWork', time: 600000, message: ms => 'texto propio' }`.
 Si el plugin devuelve `false` no se cobra, no hay cooldown ni exp.
+Comandos que tardan: `await m.espera()` reacciona ⏳ (o `m.espera('🔍')` con otro emoji) y al terminar el bot pone ✅, o ❌ si el plugin falla o devuelve `false`. Los emojis están en `global.reacciones` de `config.js`.
 
 ## Datos
 

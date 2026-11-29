@@ -32,6 +32,15 @@ global.messages = {
   antiprivate: '_¡Este bot no responde por privado!_'
 }
 
+// --- REACCIONES ---
+// Las usan los comandos que tardan (descargas, stickers de video, tts...): "espera" al empezar,
+// y al terminar el bot la cambia por "listo" o "error".
+global.reacciones = {
+  espera: '⏳',
+  listo: '✅',
+  error: '❌'
+}
+
 // --- STICKERS ---
 global.sticker = {
   packname: 'Chimbot',

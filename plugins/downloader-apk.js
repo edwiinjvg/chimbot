@@ -43,6 +43,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     const choice = session.data[text - 1]
     if (!choice) return m.reply('_Elige un número de la lista._')
 
+    await m.espera() // ⏳ mientras descarga; al terminar ✅ / ❌ (lo pone el handler)
     try {
       session.download = true
       const data = await aptoide.download(choice.id)
@@ -59,7 +60,8 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
       }, { quoted: m })
     } catch (e) {
       console.error('❌ apk:', e.message)
-      conn.sendMessage(m.chat, { text: '_Ocurrió un error al descargar el apk_.' }, { quoted: m })
+      await m.reply('_Ocurrió un error al descargar el apk_.')
+      return false
     } finally {
       session.download = false
     }
@@ -67,9 +69,11 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
   }
 
   // Buscar
+  await m.espera('🔍') // la lupa mientras busca; al terminar ✅ / ❌
   const data = await aptoide.search(text)
   if (!data.length) {
-    return conn.sendMessage(m.chat, { text: '_No se encontraron resultados para tu búsqueda._' }, { quoted: m })
+    await m.reply('_No se encontraron resultados para tu búsqueda._')
+    return false
   }
 
   const caption = data.slice(0, 20).map((v, i) => `

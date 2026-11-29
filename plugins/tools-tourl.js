@@ -17,12 +17,12 @@ let handler = async (m, { usedPrefix, command }) => {
     return false
   }
 
+  await m.espera() // ⏳ y al terminar ✅ / ❌ (lo pone el handler)
   try {
-    await m.react('⌛')
     const buffer = await src.download()
     if (buffer.length > maxMb * 1024 * 1024) {
-      await m.react('❌')
-      return m.reply(`_El archivo pesa más de *${maxMb} MB*._`)
+      await m.reply(`_El archivo pesa más de *${maxMb} MB*._`)
+      return false
     }
 
     const mime = src.mimetype.split(';')[0]
@@ -35,11 +35,10 @@ let handler = async (m, { usedPrefix, command }) => {
       `- _*Link:*_ ${url} 🔗\n- _*Tamaño:* ${tamaño}_ 📦` +
       (temporal ? '\n- _Este link dura *3 horas*._ ⏳' : '')
     )
-    await m.react('✅')
   } catch (e) {
     console.error('❌ tourl:', e.message)
-    await m.react('❌')
     await m.reply(global.messages.error)
+    return false
   }
 }
 

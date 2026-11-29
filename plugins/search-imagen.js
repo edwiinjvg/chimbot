@@ -27,22 +27,26 @@ let handler = async (m, { conn, text }) => {
     return m.react('🧐')
   }
 
-  await m.react('⌛')
+  await m.espera('🔍') // la lupa mientras busca; al terminar ✅ / ❌ (lo pone el handler)
   try {
     const results = (await searchImages(text)).slice(0, 15).sort(() => Math.random() - 0.5)
-    if (!results.length) throw new Error('sin resultados')
+    if (!results.length) {
+      await m.reply(`_No encontré imágenes de *${text}*._`)
+      return false
+    }
 
     // Algunas páginas bloquean la descarga: se prueba con las siguientes
     for (const url of results.slice(0, 4)) {
       try {
         await conn.sendMessage(m.chat, { image: { url }, caption: `- _*Resultado de:* ${text}_` }, { quoted: m })
-        return m.react('✅')
+        return
       } catch {}
     }
     throw new Error('no se pudo descargar ninguna imagen')
   } catch (e) {
     console.error('❌ imagen:', e.message)
-    await m.react('❌')
+    await m.reply(global.messages.error)
+    return false
   }
 }
 

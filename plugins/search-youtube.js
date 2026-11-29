@@ -28,31 +28,29 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const isAudio = !/^(video|v|mp4)$/i.test(eleccion[2] || '')
 
     session.descargando = true
+    await m.espera() // ⏳ y al terminar ✅ / ❌ (lo pone el handler)
     try {
-      await m.react('⌛')
-      const enviado = await enviarYoutube(conn, m, video, isAudio)
-      await m.react(enviado ? '✅' : '❌')
+      return await enviarYoutube(conn, m, video, isAudio) // false si el video es muy largo
     } catch (e) {
       console.error('❌ yts:', e.message)
-      await m.react('❌')
       await m.reply(global.messages.error)
+      return false
     } finally {
       session.descargando = false
     }
-    return
   }
 
   // ======================
   // BUSCAR
   // ======================
-  await m.react('🔍')
+  await m.espera('🔍') // la lupa mientras busca; al terminar ✅ / ❌
 
   try {
     const videos = (await yts(text)).videos.slice(0, maxResultados)
 
     if (!videos.length) {
-      await m.react('❌')
-      return m.reply(`_No encontré nada relacionado con *${text}*._`)
+      await m.reply(`_No encontré nada relacionado con *${text}*._`)
+      return false
     }
 
     const lista = videos.map((v, i) => [
@@ -80,12 +78,10 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
       videos: videos.map(v => ({ url: v.url, title: v.title, timestamp: v.timestamp, seconds: v.seconds, thumbnail: v.thumbnail || v.image })),
       timer: setTimeout(() => sessions.delete(m.sender), duracionSesion).unref()
     })
-
-    await m.react('✅')
   } catch (e) {
     console.error('❌ yts:', e.message)
-    await m.react('❌')
     await m.reply(global.messages.error)
+    return false
   }
 }
 

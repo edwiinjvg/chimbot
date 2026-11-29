@@ -9,6 +9,9 @@ const apuestaMinima = 250
 // Segundos que se espera después de la animación antes de mandar el texto (en ms)
 const esperaGif = { cf: 2000, ruleta: 3500, dado: 3000, ppt: 3500 }
 
+// Reacción al mensaje cuando arranca cada juego
+const emojiJuego = { cf: '🪙', ruleta: '🎡', dado: '🎲', ppt: '✊' }
+
 const aliasJuegos = {
   cf: 'cf', coinflip: 'cf', caraosello: 'cf',
   ruleta: 'ruleta', roulette: 'ruleta',
@@ -127,7 +130,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   const corto = `${lineaResultado(cantidad, premio)}\n${lineaSaldo(user.coins)}`
   const completo = `${caja(titulo, detalle, ancho)}\n${corto}`
 
-  await m.react('🎰')
+  await m.react(emojiJuego[cmd])
   return sendResult(conn, m, gif, corto, { wait: esperaGif[cmd], fallback: completo })
 }
 

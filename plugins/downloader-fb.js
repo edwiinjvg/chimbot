@@ -7,16 +7,15 @@ let handler = async (m, { conn, args }) => {
     return m.reply('_Ingresa el link del video de Facebook que quieres descargar._')
   }
 
+  await m.espera() // ⏳ y al terminar ✅ / ❌ (lo pone el handler)
   try {
-    await m.react('⌛')
     const [{ buffer }] = await descargar(args[0], 'video')
     // Sin contextInfo.externalAdReply: WhatsApp descarta en silencio los mensajes con esa tarjeta
     await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4' }, { quoted: m })
-    await m.react('✅')
   } catch (e) {
     console.error('❌ facebook:', e.message)
-    await m.react('❌')
     await m.reply(e.privado ? avisoPrivado('Facebook') : global.messages.error)
+    return false
   }
 }
 
