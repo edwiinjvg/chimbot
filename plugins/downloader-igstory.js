@@ -73,11 +73,29 @@ async function fotoConMusica(video) {
   }
 }
 
-// Usuario desde "@usuario", "usuario" o un link (instagram.com/usuario o instagram.com/stories/usuario)
-const sacarUsuario = texto => {
-  const link = texto.match(/instagram\.com\/(?:stories\/)?([\w.]+)/i)?.[1]
-  const usuario = (link || texto).replace(/^@/, '')
-  return /^[\w.]{1,30}$/.test(usuario) && !/^(p|reel|reels|tv|stories|explore)$/i.test(usuario) ? usuario : null
+// Número de la historia a la que pertenece cada link (el mismo de instagram.com/stories/usuario/<número>).
+// Viene en base64 dentro de ig_cache_key; los mp4 no lo traen, pero siempre van justo después de su portada.
+const conNumero = links => {
+  let anterior = null
+  return links.map(link => {
+    let numero = null
+    try {
+      const clave = new URL(link).searchParams.get('ig_cache_key')
+      if (clave) numero = Buffer.from(decodeURIComponent(clave).split('.')[0], 'base64').toString()
+    } catch {}
+    if (!numero && esVideo(link)) numero = anterior
+    if (numero) anterior = numero
+    return { link, numero }
+  })
+}
+
+// Usuario (y número de historia, si es el link de una) desde "@usuario", "usuario" o un link:
+// instagram.com/usuario, instagram.com/stories/usuario o instagram.com/stories/usuario/<número>
+const leerPedido = texto => {
+  const enlace = texto.match(/instagram\.com\/(?:stories\/)?([\w.]+)(?:\/(\d{10,}))?/i)
+  const usuario = (enlace?.[1] || texto).replace(/^@/, '')
+  if (!/^[\w.]{1,30}$/.test(usuario) || /^(p|reel|reels|tv|stories|explore)$/i.test(usuario)) return {}
+  return { usuario, numero: /instagram\.com\/stories\//i.test(texto) ? enlace?.[2] : undefined }
 }
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
@@ -89,9 +107,9 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     return false
   }
 
-  const usuario = sacarUsuario((args[0] || '').trim())
+  const { usuario, numero } = leerPedido((args[0] || '').trim())
   if (!usuario) {
-    await m.reply(`_Escribe el usuario de Instagram, por ejemplo: *${usedPrefix + command} @usuario*_`)
+    await m.reply(`- _Escribe el usuario de Instagram, por ejemplo: *${usedPrefix + command} @usuario*_\n- _O el link de una historia para bajar solo esa._`)
     return false
   }
 
@@ -114,7 +132,17 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
       return false
     }
 
-    const links = historias((Array.isArray(json.result) ? json.result : []).filter(Boolean)).slice(0, maxHistorias)
+    let todos = (Array.isArray(json.result) ? json.result : []).filter(Boolean)
+    // Con el link de una historia se manda solo esa
+    if (numero) {
+      todos = conNumero(todos).filter(h => h.numero === numero).map(h => h.link)
+      if (!todos.length) {
+        await m.reply('_No encontré esa historia, puede que ya haya vencido._')
+        return false
+      }
+    }
+
+    const links = historias(todos).slice(0, maxHistorias)
     if (!links.length) {
       await m.reply(`_*@${usuario}* no tiene historias activas, es privada o no existe._`)
       return false
