@@ -1,11 +1,32 @@
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
+import { execFile } from 'child_process'
+import { promisify } from 'util'
 import { http } from '../lib/helpers/http.js'
 
 // Historias de Instagram: Instagram exige iniciar sesión para verlas, así que se piden a lolhuman.xyz,
 // que entra con sus propias cuentas. La key va en global.lolhuman de config.js (plan gratis: 10 al día)
+const run = promisify(execFile)
 const maxHistorias = 15
 
-// lolhuman a veces da la misma historia varias veces (recortada, en otros tamaños o la miniatura de un video).
-// Se agrupan por historia (ig_cache_key, o el nombre del archivo) y de cada una se deja la mejor versión.
+// lolhuman manda varios links por historia:
+//  - fotos: la misma en muchos tamaños y recortes (etiqueta "regular_photo")
+//  - videos: la portada ("video_first_frame_thumbnail") + el mp4
+//  - fotos con música: la portada + un mp4 con la imagen quieta y la música
+// La etiqueta viene escondida en el parámetro efg del link.
+const etiqueta = link => {
+  try {
+    const efg = new URL(link).searchParams.get('efg')
+    return JSON.parse(Buffer.from(decodeURIComponent(efg), 'base64').toString()).vencode_tag || ''
+  } catch {
+    return ''
+  }
+}
+const esPortada = link => /first_frame_thumbnail/i.test(etiqueta(link))
+const esVideo = link => /\.mp4(\?|$)/i.test(link)
+
+// De cada foto se deja la versión más grande y sin recortar (se agrupan por ig_cache_key)
 const claveHistoria = link => {
   try {
     const url = new URL(link)
@@ -17,19 +38,39 @@ const claveHistoria = link => {
 const calidad = link => {
   let stp = ''
   try { stp = new URL(link).searchParams.get('stp') || '' } catch {}
-  const video = /\.mp4(\?|$)/i.test(link) ? 1e9 : 0
   const recortada = /(^|_)c\d/.test(stp) ? -1e8 : 0
   const [, ancho, alto] = stp.match(/(?:^|_)[sp](\d+)x(\d+)/) || []
   const tamaño = ancho ? Number(ancho) * Number(alto) : 1e7 // sin tamaño en el link = la original
-  return video + recortada + tamaño
+  return recortada + tamaño
 }
-const mejorPorHistoria = links => {
+const historias = links => {
   const grupos = new Map()
-  for (const link of links) {
+  for (const link of links.filter(l => !esPortada(l))) {
     const clave = claveHistoria(link)
     if (!grupos.has(clave) || calidad(link) > calidad(grupos.get(clave))) grupos.set(clave, link)
   }
   return [...grupos.values()]
+}
+
+// Un mp4 de historia puede ser un video de verdad o una foto con música (imagen quieta todo el tiempo).
+// Si es foto con música, devuelve esa imagen en jpg; si es video, devuelve null.
+async function fotoConMusica(video) {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'igstory-'))
+  try {
+    const entrada = path.join(dir, 'historia.mp4')
+    await fs.promises.writeFile(entrada, video)
+    const { stderr } = await run('ffmpeg', ['-hide_banner', '-nostats', '-i', entrada, '-map', '0:v:0', '-vf', 'freezedetect=n=0.003:d=0.5', '-f', 'null', '-'],
+      { timeout: 60_000, maxBuffer: 10 * 1024 * 1024, windowsHide: true })
+    // Quieta desde el principio y nunca vuelve a moverse
+    const inicio = Number(stderr.match(/freeze_start: ([\d.]+)/)?.[1])
+    if (!(inicio <= 0.5) || /freeze_end/.test(stderr)) return null
+
+    const foto = path.join(dir, 'foto.jpg')
+    await run('ffmpeg', ['-y', '-ss', '0.5', '-i', entrada, '-frames:v', '1', '-q:v', '2', foto], { timeout: 30_000, windowsHide: true })
+    return await fs.promises.readFile(foto)
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true })
+  }
 }
 
 // Usuario desde "@usuario", "usuario" o un link (instagram.com/usuario o instagram.com/stories/usuario)
@@ -73,19 +114,19 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
       return false
     }
 
-    const links = mejorPorHistoria((Array.isArray(json.result) ? json.result : []).filter(Boolean)).slice(0, maxHistorias)
+    const links = historias((Array.isArray(json.result) ? json.result : []).filter(Boolean)).slice(0, maxHistorias)
     if (!links.length) {
       await m.reply(`_*@${usuario}* no tiene historias activas, es privada o no existe._`)
       return false
     }
 
     for (const link of links) {
-      // lolhuman solo da los links: si es foto o video se sabe por el tipo de archivo
       const archivo = await http(link, { timeout: 60_000 })
-      const tipo = archivo.headers.get('content-type') || ''
       const buffer = Buffer.from(await archivo.arrayBuffer())
-      if (/video/.test(tipo) || /\.mp4(\?|$)/i.test(link)) {
-        await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4' }, { quoted: m })
+      if (esVideo(link) || /video/.test(archivo.headers.get('content-type') || '')) {
+        const foto = await fotoConMusica(buffer).catch(() => null)
+        if (foto) await conn.sendMessage(m.chat, { image: foto }, { quoted: m })
+        else await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4' }, { quoted: m })
       } else {
         await conn.sendMessage(m.chat, { image: buffer }, { quoted: m })
       }
