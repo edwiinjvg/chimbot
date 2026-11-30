@@ -3,6 +3,13 @@ import { getJson } from '../lib/helpers/http.js'
 // Búsquedas pendientes por usuario (duran 1 hora)
 const sessions = new Map()
 
+// Aptoide da el tamaño en bytes: 161462963 -> "154 MB"
+const tamaño = bytes => {
+  const mb = Number(bytes) / 1048576
+  if (!mb) return 'N/A'
+  return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : mb >= 1 ? `${Math.round(mb)} MB` : `${Math.max(1, Math.round(mb * 1024))} KB`
+}
+
 const aptoide = {
   async search(query) {
     const res = await getJson(`https://ws75.aptoide.com/api/7/apps/search?query=${encodeURIComponent(query)}&limit=1000`)
@@ -10,7 +17,7 @@ const aptoide = {
 
     return res.datalist.list.map(v => ({
       name: v.name,
-      size: v.size,
+      size: tamaño(v.size),
       version: v.file?.vername || 'N/A',
       id: v.package,
       download: v.stats?.downloads || 0
@@ -82,7 +89,7 @@ _*${i + 1}. ${v.name}*_
 - _*Descargas:* ${v.download}_
 - _*ID:* ${v.id}_`.trim()).join('\n\n')
 
-  const header = `_Para descargar usa: *${usedPrefix + command}* y el número._\n_Ejemplo: *${usedPrefix + command} 1*_\n\n`
+  const header = `- _Usa *${usedPrefix + command} <número>* para descargar un apk._ 📲\n\n_*Resultados para:* ${text}_\n\n`
 
   await conn.sendMessage(m.chat, { text: header + caption }, { quoted: m })
 

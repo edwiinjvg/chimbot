@@ -61,9 +61,9 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const p = usedPrefix
     // Las instrucciones van arriba (como en .apk), para que se vean sin bajar hasta el final de la lista
     const caption =
-      `- _Usa *${p}yts <número>* para descargar el audio._ 🎵\n` +
-      `- _Usa *${p}yts2 <número>* para descargar el video._ 🎬\n\n` +
-      `- _*Resultados para:* ${text}_\n\n${lista}`
+      `- _Usa *${p}yts <número>* para descargar un audio._ 🎵\n` +
+      `- _Usa *${p}yts2 <número>* para descargar un video._ 🎬\n\n` +
+      `_*Resultados para:* ${text}_\n\n${lista}`
 
     if (fs.existsSync(banner)) {
       await conn.sendMessage(m.chat, { image: fs.readFileSync(banner), caption }, { quoted: m })
