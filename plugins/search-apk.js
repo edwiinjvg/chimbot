@@ -1,6 +1,7 @@
 import fs from 'fs'
 import { fileURLToPath } from 'url'
 import { getJson } from '../lib/helpers/http.js'
+import { precios } from '../lib/economia.js'
 
 const banner = fileURLToPath(new URL('../storage/img/apk.jpg', import.meta.url))
 
@@ -42,17 +43,20 @@ const aptoide = {
   }
 }
 
+const esEleccion = text => text.length <= 2 && !isNaN(text)
+
 let handler = async (m, { conn, usedPrefix, command, text }) => {
   if (!text) return conn.sendMessage(m.chat, { text: '_Escribe el nombre de la apk que quieres buscar._' }, { quoted: m })
 
   const session = sessions.get(m.sender)
 
   // Elegir una apk de la lista: .apk 1
-  if (text.length <= 2 && !isNaN(text) && session) {
-    if (session.download) return conn.sendMessage(m.chat, { text: '_Ya estás descargando un archivo, espera..._' }, { quoted: m })
+  if (esEleccion(text) && session) {
+    // Lo que no termina en descarga devuelve false para que no se cobre
+    if (session.download) { await m.reply('_Ya estás descargando un archivo, espera..._'); return false }
 
     const choice = session.data[text - 1]
-    if (!choice) return m.reply('_Elige un número de la lista._')
+    if (!choice) { await m.reply('_Elige un número de la lista._'); return false }
 
     await m.espera()
     try {
@@ -110,5 +114,8 @@ _*${i + 1}. ${v.name}*_
 
 handler.command = /^(apk|aptoide)$/i
 handler.registered = true
+
+// Buscar es gratis; se cobra al elegir una apk de la lista
+handler.diamonds = (m, { text }) => text && esEleccion(text) && sessions.has(m.sender) ? precios.descarga : 0
 
 export default handler

@@ -3,16 +3,16 @@ import { rand } from '../lib/simple.js'
 import { sendResult } from '../lib/helpers/media.js'
 import { caja, lineaResultado, lineaSaldo } from '../lib/helpers/caja.js'
 
-const precioRaspadita = 500
+const precioRaspadita = 500 // las animaciones (raspadita-250, -500, ...) muestran el premio con este precio
 
 // [multiplicador del precio, emoji, probabilidad en %]  (el resto de las veces no sale nada)
 const tablaPremios = [
   [0.5, '🍋', 20],
   [1, '🍒', 12],
-  [2, '🍇', 7.5],
-  [5, '🔔', 3.2],
-  [20, '💎', 1],
-  [50, '👑', 0.3]
+  [2, '🍇', 7],
+  [5, '🔔', 2.5],
+  [20, '💎', 0.6],
+  [50, '👑', 0.15]
 ]
 
 // Cuando no hay premio sale una de estas 6 combinaciones (cada una tiene su animación)

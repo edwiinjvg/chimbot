@@ -1,6 +1,7 @@
 import { getJson } from '../lib/helpers/http.js'
 import { sendMedias } from '../lib/helpers/media.js'
 import { descargar } from '../lib/helpers/ytdlp.js'
+import { precios } from '../lib/economia.js'
 
 // Descarga un pin por su link (también los cortos pin.it):
 // las fotos salen de la API de los widgets de Pinterest y los videos, con yt-dlp
@@ -85,5 +86,8 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
 }
 
 handler.command = ['pinterest', 'pin', 'pins']
+
+// Buscar es gratis; descargar un pin desde su link cuesta como las demás descargas
+handler.diamonds = (m, { text }) => text?.includes('https://') ? precios.descarga : 0
 
 export default handler

@@ -1,3 +1,4 @@
+import { precios, siHayTexto } from '../lib/economia.js'
 import { descargar, resultados } from '../lib/helpers/ytdlp.js'
 
 // SoundCloud con yt-dlp: .soundcloud <link> o .soundcloud <nombre de la canción> (la busca)
@@ -6,7 +7,7 @@ const completa = r => r.formatos.some(f => !/preview/i.test(f))
 
 let handler = async (m, { conn, text }) => {
   const pedido = (text || '').trim()
-  if (!pedido) return m.reply('_Escribe el nombre de la canción o un link de SoundCloud._')
+  if (!pedido) { await m.reply('_Escribe el nombre de la canción o un link de SoundCloud._'); return false }
 
   const esLink = /^https?:\/\/\S*soundcloud\.com\//i.test(pedido)
   await m.espera(esLink ? undefined : '🔍')
@@ -36,5 +37,6 @@ let handler = async (m, { conn, text }) => {
 }
 
 handler.command = ['soundcloud', 'sc']
+handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

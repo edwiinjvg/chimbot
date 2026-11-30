@@ -2,6 +2,7 @@ import fs from 'fs'
 import yts from 'yt-search'
 import { fileURLToPath } from 'url'
 import { enviarYoutube } from '../lib/helpers/youtube.js'
+import { precios } from '../lib/economia.js'
 
 const banner = fileURLToPath(new URL('../storage/img/ytsearch.jpg', import.meta.url))
 const maxResultados = 10
@@ -13,20 +14,24 @@ const sessions = new Map()
 const comandosAudio = ['ytsearch', 'yts', 'youtubesearch', 'ytsmp3']
 const comandosVideo = ['yts2', 'ytsmp4']
 
+const leerEleccion = text => (text || '').trim().match(/^(\d{1,2})(?:\s+(audio|a|mp3|video|v|mp4))?$/i)
+// .yts2 / .ytsmp4 bajan el video; también sirve escribir "video" después del número
+const esAudio = (command, eleccion) => !comandosVideo.includes(command) && !/^(video|v|mp4)$/i.test(eleccion[2] || '')
+
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`_Escribe lo que quieres buscar en YouTube._`)
 
   const session = sessions.get(m.sender)
 
-  const eleccion = text.match(/^(\d{1,2})(?:\s+(audio|a|mp3|video|v|mp4))?$/i)
+  const eleccion = leerEleccion(text)
   if (eleccion && session) {
-    if (session.descargando) return m.reply('_Ya estás descargando un archivo, espera..._')
+    // Lo que no termina en descarga devuelve false para que no se cobre
+    if (session.descargando) { await m.reply('_Ya estás descargando un archivo, espera..._'); return false }
 
     const video = session.videos[Number(eleccion[1]) - 1]
-    if (!video) return m.reply(`_Elige un número de la lista (1 a ${session.videos.length})._`)
+    if (!video) { await m.reply(`_Elige un número de la lista (1 a ${session.videos.length})._`); return false }
 
-    // .yts2 / .ytsmp4 bajan el video; también sirve escribir "video" después del número
-    const isAudio = !comandosVideo.includes(command) && !/^(video|v|mp4)$/i.test(eleccion[2] || '')
+    const isAudio = esAudio(command, eleccion)
 
     session.descargando = true
     await m.espera()
@@ -86,5 +91,12 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
 handler.command = [...comandosAudio, ...comandosVideo]
 handler.registered = true
+
+// Buscar es gratis; se cobra al elegir un número de la lista para descargar
+handler.diamonds = (m, { text, command }) => {
+  const eleccion = leerEleccion(text)
+  if (!eleccion || !sessions.has(m.sender)) return 0
+  return esAudio(command, eleccion) ? precios.descarga : precios.videoYoutube
+}
 
 export default handler

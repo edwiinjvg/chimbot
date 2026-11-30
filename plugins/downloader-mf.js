@@ -1,3 +1,4 @@
+import { precios, siHayTexto } from '../lib/economia.js'
 import path from 'path'
 import { getText, http } from '../lib/helpers/http.js'
 
@@ -23,7 +24,8 @@ async function linkDirecto(url) {
 
 let handler = async (m, { conn, args }) => {
   if (!/^https?:\/\/(www\.)?mediafire\.com\/(file|view|download)\//i.test(args[0] || '')) {
-    return m.reply('_Ingresa el link del archivo de Mediafire que quieres descargar._')
+    await m.reply('_Ingresa el link del archivo de Mediafire que quieres descargar._')
+    return false
   }
 
   await m.espera()
@@ -51,5 +53,6 @@ let handler = async (m, { conn, args }) => {
 }
 
 handler.command = ['mediafire', 'mf']
+handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

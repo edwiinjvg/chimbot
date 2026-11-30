@@ -3,7 +3,7 @@ import { fileURLToPath } from 'url'
 import { getNeedExp } from '../lib/level.js'
 import { caja } from '../lib/helpers/caja.js'
 import { comandosMenu } from '../lib/helpers/nsfw.js'
-import { economia } from '../lib/economia.js'
+import { precios } from '../lib/economia.js'
 
 const banner = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url))
 
@@ -48,14 +48,14 @@ const seccionesMenu = [
     'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*'
   ]],
   [' 🛠️ *「 HERRAMIENTAS 」* 🛠️', [
-    'ia *<pregunta>*', 'iavoz *<pregunta>*', 'crear *<descripción>*', 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
+    'ia *<pregunta>*', 'iavoz *<pregunta>*', `crear *<descripción>* (💎 ${precios.iaImagen})`, 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
   ]],
-  [' ⬇️ *「 DESCARGAS 」* ⬇️', [
+  [` ⬇️ *「 DESCARGAS 」* (💎 ${precios.descarga})`, [
     'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'igstory *<usuario>*', 'tiktok *<link>*', 'ttstory *<usuario>*', 'x *<link>*',
-    'pin *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', 'play2 *<texto>*'
+    'pin *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', `play2 *<texto>* (💎 ${precios.videoYoutube})`
   ]],
   [' 🔎 *「 BUSCADORES 」* 🔎', [
-    'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'yts | .ytsearch *<texto>*', 'yts *<número>* (audio)', 'yts2 *<número>* (video)'
+    'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'yts | .ytsearch *<texto>*', `yts *<número>* (audio, 💎 ${precios.descarga})`, `yts2 *<número>* (video, 💎 ${precios.videoYoutube})`
   ]]
 ]
 
@@ -66,7 +66,7 @@ const seccionNsfw = [' 🔞 *「 ACCIONES +18 」* 🔞', [
 ]]
 // Fotos por categoría: salen solas de los archivos de storage/data/nsfw/ (lib/helpers/nsfw.js)
 const seccionesFotos = () => {
-  const precio = `💎 ${economia.fotoNsfw.diamantes}`
+  const precio = `💎 ${precios.nsfw}`
   return [
     [` 🔞 *「 HENTAI 」* (${precio})`, comandosMenu('hentai')],
     [` 🔞 *「 NSFW 」* (${precio})`, comandosMenu('nsfw')]

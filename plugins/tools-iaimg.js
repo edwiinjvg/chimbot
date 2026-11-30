@@ -1,5 +1,7 @@
 // .crear <descripción>: genera una imagen con IA (FLUX en Cloudflare Workers AI, gratis ~170 al día)
 // La cuenta y el token van en global.ia.cloudflare de config.js
+import { precios } from '../lib/economia.js'
+
 const modeloImagen = '@cf/black-forest-labs/flux-1-schnell'
 const maxTexto = 500
 const ocupados = new Set()
@@ -122,5 +124,6 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
 }
 
 handler.command = ['iaimg','crea', 'crear', 'dibuja', 'dibujar', 'dalle', 'imagina', 'genera', 'generar']
+handler.diamonds = (m, { text }) => (text || m.quoted?.text || '').trim() ? precios.iaImagen : 0
 
 export default handler

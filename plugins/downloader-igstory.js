@@ -1,3 +1,4 @@
+import { precios, siHayTexto } from '../lib/economia.js'
 import fs from 'fs'
 import os from 'os'
 import path from 'path'
@@ -167,5 +168,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 }
 
 handler.command = ['igstory', 'ighistoria', 'ighistorias', 'igstories']
+handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

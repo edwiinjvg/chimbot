@@ -1,9 +1,11 @@
+import { precios, siHayTexto } from '../lib/economia.js'
 import { publicacion, avisoPrivado } from '../lib/helpers/ytdlp.js'
 
 // Instagram con yt-dlp: fotos, videos, reels y carruseles públicos (hasta 10 elementos, en el mismo orden)
 let handler = async (m, { conn, args }) => {
   if (!/^https?:\/\/\S*instagram\.com\//i.test(args[0] || '')) {
-    return m.reply('_Ingresa el link de la publicación o reel de Instagram que quieres descargar._')
+    await m.reply('_Ingresa el link de la publicación o reel de Instagram que quieres descargar._')
+    return false
   }
 
   await m.espera()
@@ -20,5 +22,6 @@ let handler = async (m, { conn, args }) => {
 }
 
 handler.command = ['ig', 'instagram']
+handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

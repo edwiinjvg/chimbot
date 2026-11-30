@@ -9,7 +9,7 @@ import { logMessage } from './lib/logMessage.js'
 import { addExp, mensajeNivel } from './lib/level.js'
 import { normalizeJid } from './lib/helpers/jid.js'
 import { validatePlugin } from './lib/pluginValidator.js'
-import { economia, processEconomy, refund } from './lib/economia.js'
+import { economia, processEconomy, refund, precioDe, mensajeCobro } from './lib/economia.js'
 
 import { storeMessage } from './lib/events/antidelete.js'
 import antilinkEvent from './lib/events/antilink.js'
@@ -175,14 +175,16 @@ export async function handler(sock, raw) {
       }
     }
 
-    const ecoError = processEconomy(user, plugin)
+    // Cobro: handler.coins y handler.diamonds (los diamantes pueden depender de lo que se escribió)
+    const cobro = { coins: plugin.coins || 0, diamonds: precioDe(plugin, m, { text, args, command }) }
+    const ecoError = processEconomy(user, cobro, usedPrefix)
     if (ecoError) return m.reply(ecoError)
 
     if (cd) user[cd.key] = Date.now()
 
     // Si el plugin falla o devuelve false, se devuelve lo cobrado y el cooldown
     const undo = () => {
-      refund(user, plugin)
+      refund(user, cobro)
       if (cd) user[cd.key] = prevStamp
     }
 
@@ -215,6 +217,8 @@ export async function handler(sock, raw) {
     }
 
     if (result === false) return undo()
+
+    if (cobro.diamonds) await m.reply(mensajeCobro(cobro.diamonds, user.diamonds))
 
     // La exp se suma siempre; con autolevelup apagado en el grupo, se sube con .levelup
     const exp = plugin.exp ?? economia.expComando

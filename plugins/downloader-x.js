@@ -1,3 +1,4 @@
+import { precios, siHayTexto } from '../lib/economia.js'
 import { getJson, getBuffer } from '../lib/helpers/http.js'
 import { publicacion, avisoPrivado } from '../lib/helpers/ytdlp.js'
 
@@ -21,7 +22,7 @@ async function mediosTweet(id) {
 
 let handler = async (m, { conn, args }) => {
   const id = (args[0] || '').match(/^https?:\/\/\S*(?:twitter\.com|x\.com)\/\S+\/status\/(\d+)/i)?.[1]
-  if (!id) return m.reply('_Ingresa el link del tweet que quieres descargar._')
+  if (!id) { await m.reply('_Ingresa el link del tweet que quieres descargar._'); return false }
 
   await m.espera()
   try {
@@ -50,5 +51,6 @@ let handler = async (m, { conn, args }) => {
 }
 
 handler.command = ['x', 'twitter', 'tw', 'xdl']
+handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

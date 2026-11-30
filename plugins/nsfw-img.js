@@ -1,7 +1,7 @@
 import { categorias, enviarCategoria, compartidos } from '../lib/helpers/nsfw.js'
 
 // +18: un comando por cada archivo de storage/data/nsfw/ (.booty, .tetas, .ass, ...). Ver lib/helpers/nsfw.js.
-// Cada foto cuesta diamantes (economia.fotoNsfw en lib/economia.js).
+// Cada foto cuesta diamantes (precios.nsfw en lib/economia.js).
 
 let handler = async (m, { conn, command, user, usedPrefix }) => {
   const archivo = categorias()[command.toLowerCase()]

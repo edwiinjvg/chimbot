@@ -1,3 +1,4 @@
+import { precios, siHayTexto } from '../lib/economia.js'
 import { createRequire } from 'module'
 import { getBuffer, getJson } from '../lib/helpers/http.js'
 
@@ -29,7 +30,8 @@ async function mandarHistoria(conn, m, h) {
 let handler = async (m, { conn, args, usedPrefix, command }) => {
   const entrada = (args[0] || '').trim()
   if (!entrada) {
-    return m.reply('_Escribe el usuario de TikTok o el link de una historia._')
+    await m.reply('_Escribe el usuario de TikTok o el link de una historia._')
+    return false
   }
 
   await m.espera()
@@ -58,5 +60,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 }
 
 handler.command = ['ttstory', 'tiktokstory', 'ttstories', 'tthistoria']
+handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

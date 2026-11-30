@@ -1,3 +1,4 @@
+import { precios, siHayTexto } from '../lib/economia.js'
 import { createRequire } from 'module'
 import { descargar, avisoPrivado } from '../lib/helpers/ytdlp.js'
 import { getBuffer, getJson } from '../lib/helpers/http.js'
@@ -33,7 +34,8 @@ async function mandarFotos(conn, m, fotos) {
 let handler = async (m, { conn, args }) => {
   const url = args[0] || ''
   if (!/^https?:\/\/\S*tiktok\.com\//i.test(url)) {
-    return m.reply('_Ingresa el link del video o las fotos de TikTok que quieres descargar._')
+    await m.reply('_Ingresa el link del video o las fotos de TikTok que quieres descargar._')
+    return false
   }
 
   await m.espera()
@@ -63,5 +65,6 @@ let handler = async (m, { conn, args }) => {
 }
 
 handler.command = ['tiktok', 'tt']
+handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

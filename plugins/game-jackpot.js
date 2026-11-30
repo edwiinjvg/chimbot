@@ -3,22 +3,22 @@ import { rand } from '../lib/simple.js'
 import { sendResult } from '../lib/helpers/media.js'
 import { caja, lineaResultado, lineaSaldo } from '../lib/helpers/caja.js'
 
-const apuestaMinima = 250
+const apuestaMinima = economia.apuestaMinima
 const semilla = 5000   // el pozo nunca baja de esta cantidad
 const aporte = 0.10    // parte de cada apuesta perdida que va al pozo
 
 // [nombre de la animación, símbolo, multiplicador, probabilidad en %]
 const triples = [
-  ['diamante', '💎', 20, 0.5],
-  ['estrella', '⭐', 10, 1],
-  ['campana', '🔔', 6, 2],
-  ['sandia', '🍉', 4, 3],
-  ['uva', '🍇', 3, 4],
-  ['limon', '🍋', 2, 5],
+  ['diamante', '💎', 20, 0.3],
+  ['estrella', '⭐', 10, 0.6],
+  ['campana', '🔔', 6, 1.2],
+  ['sandia', '🍉', 4, 2],
+  ['uva', '🍇', 3, 3],
+  ['limon', '🍋', 2, 4],
   ['cereza', '🍒', 1.5, 6]
 ]
-const probJackpot = 0.3 // 7️⃣ 7️⃣ 7️⃣: se lleva todo el pozo
-const probPar = 10      // dos iguales: recuperas tu apuesta
+const probJackpot = 0.2 // 7️⃣ 7️⃣ 7️⃣: se lleva todo el pozo
+const probPar = 15      // dos iguales: recuperas tu apuesta
 
 // Combinaciones que se muestran en cada caso (cada una tiene su animación)
 const pares = [
