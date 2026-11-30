@@ -5,7 +5,7 @@
 <h1 align="center">ChimBot</h1>
 
 <p align="center">
-  <b>Bot de WhatsApp multi-dispositivo hecho con Baileys: economía, casino, juegos, stickers, descargas y moderación de grupos.</b>
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&duration=3000&pause=1200&color=CE1126&center=true&vCenter=true&width=600&lines=Bot+de+WhatsApp+multi-dispositivo+hecho+con+Baileys;Econom%C3%ADa%2C+casino+y+juegos;Stickers%2C+descargas+y+moderaci%C3%B3n+de+grupos" alt="Bot de WhatsApp multi-dispositivo hecho con Baileys: economía, casino, juegos, stickers, descargas y moderación de grupos.">
 </p>
 
 <p align="center">
@@ -15,8 +15,9 @@
 </p>
 
 <p align="center">
-  <a href="https://chat.whatsapp.com/DAhJ6NbqwgG7YjuMZuYsZ3"><img src="https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp"></a>
-  <a href="https://www.instagram.com/edwinnjvg"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram"></a>
+  <a href="https://chat.whatsapp.com/DAhJ6NbqwgG7YjuMZuYsZ3"><img src="https://img.shields.io/badge/-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp"></a>
+  <a href="https://www.instagram.com/edwinnjvg"><img src="https://img.shields.io/badge/-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@edwinjvg"><img src="https://img.shields.io/badge/-000000?style=for-the-badge&logo=tiktok&logoColor=white" alt="TikTok"></a>
 </p>
 
 <p align="center">
