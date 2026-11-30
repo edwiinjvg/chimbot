@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'url'
 import { initUser, initChat, initSettings } from './lib/database.js'
 import { smsg, formatTime } from './lib/simple.js'
 import { logMessage } from './lib/logMessage.js'
-import { addExp } from './lib/level.js'
+import { addExp, mensajeNivel } from './lib/level.js'
 import { normalizeJid } from './lib/helpers/jid.js'
 import { validatePlugin } from './lib/pluginValidator.js'
 import { economia, processEconomy, refund } from './lib/economia.js'
@@ -216,13 +216,13 @@ export async function handler(sock, raw) {
 
     if (result === false) return undo()
 
-    if (settings.autolevelup) {
-      const lvl = addExp(user, plugin.exp ?? economia.expComando)
-      if (lvl?.levelUp) {
-        let up = `🔥 Subiste a nivel ${user.level}`
-        if (lvl.role) up += `\n🎉 Nuevo rol: ${lvl.role}`
-        await m.reply(up)
-      }
+    // La exp se suma siempre; con autolevelup apagado en el grupo, se sube con .levelup
+    const exp = plugin.exp ?? economia.expComando
+    if (chat.autolevelup) {
+      const lvl = addExp(user, exp)
+      if (lvl?.levelUp) await m.reply(mensajeNivel(user, lvl))
+    } else {
+      user.exp += exp
     }
   } catch (e) {
     console.error('❌ Error handler:', e)
