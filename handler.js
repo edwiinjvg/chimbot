@@ -14,6 +14,7 @@ import { economia, processEconomy, refund } from './lib/economia.js'
 import { storeMessage } from './lib/events/antidelete.js'
 import antiviewonceEvent from './lib/events/antiviewonce.js'
 import antilinkEvent from './lib/events/antilink.js'
+import antispamEvent from './lib/events/antispam.js'
 
 const escapar = s => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const esOnBot = text => {
@@ -97,26 +98,6 @@ function maybeReact(m, chat) {
   m.react(reacciones[Math.floor(Math.random() * reacciones.length)])
 }
 
-// Antispam: más de 5 comandos en 10 s = 15 s ignorado
-const spam = new Map()
-
-function checkSpam(m, user) {
-  const now = Date.now()
-  const entry = spam.get(m.sender) ?? { hits: [], until: 0 }
-  spam.set(m.sender, entry)
-
-  if (now < entry.until) return 'silent'
-
-  entry.hits = entry.hits.filter(t => now - t < 10_000)
-  entry.hits.push(now)
-  if (entry.hits.length <= 5) return null
-
-  entry.until = now + 15_000
-  entry.hits = []
-  user.spam++
-  return 'warn'
-}
-
 export async function handler(sock, raw) {
   try {
     if (!raw?.message || raw.key?.remoteJid === 'status@broadcast') return
@@ -148,6 +129,7 @@ export async function handler(sock, raw) {
     }
 
     if (await antilinkEvent(sock, m)) return
+    if (await antispamEvent(sock, m)) return
     if (m.isGroup) antiviewonceEvent(sock, m)
 
     if (m.isGroup && chat.modoadmin && !m.isAdmin && !m.isOwner) return
@@ -181,11 +163,6 @@ export async function handler(sock, raw) {
     const plugin = Object.values(global.plugins).find(p => matchCommand(p, command))
     if (!plugin) return
 
-    if (settings.antispam && !m.isOwner) {
-      const status = checkSpam(m, user)
-      if (status === 'silent') return
-      if (status === 'warn') return m.reply('_No hagas spam, espera unos segundos antes de usar otro comando._')
-    }
 
     const error = validatePlugin({ plugin, m, user, chat, settings, usedPrefix })
     if (error) return m.reply(error)

@@ -53,7 +53,7 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
   store[feature] = enable
 
   let reply = `_Se ${enable ? 'activó' : 'desactivó'} la opción *"${mostrar(feature)}"* ${isBot ? 'para el bot' : 'para este grupo'}._`
-  if (enable && feature === 'antilink' && !m.isBotAdmin) reply += `\n\n⚠️ ${global.messages.botAdmin}`
+  if (enable && ['antilink', 'antispam'].includes(feature) && !m.isBotAdmin) reply += `\n\n⚠️ ${global.messages.botAdmin}`
   if (feature === 'gifs') reply += enable
   ? '\n_Las apuestas volverán a mandarse con animación._'
   : '\n_Las apuestas se mandarán solo con texto._'

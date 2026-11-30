@@ -1,7 +1,6 @@
 import { getTarget, isBotJid, tag } from '../lib/simple.js'
 import { isOwnerJid, isParticipantAdmin } from '../lib/permissions.js'
-
-const maxWarns = 3
+import { maxWarns, advertir } from '../lib/helpers/warns.js'
 
 // Las advertencias se guardan por grupo: chat.warns[jid]
 let handler = async (m, { conn, text, command, chat, participants }) => {
@@ -23,29 +22,7 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
       if (isBotJid(conn, target) || isParticipantAdmin(participants, target))
         return m.reply('_¡No puedes advertir a un administrador!_')
 
-      chat.warns[who] = (chat.warns[who] || 0) + 1
-      const count = chat.warns[who]
-
-      await m.reply(
-        `- _¡${tag(who)} ha sido advertido!_\n- _*Razón:* ${reason}_\n- _*Advertencias:* ${count}/${maxWarns}_\n\n_Si alcanzas 3 advertencias, serás expulsado del grupo._ ⚠️`,
-        { mentions: [who] }
-      )
-
-      if (count >= maxWarns) {
-        if (!m.isBotAdmin) return m.reply(global.messages.botAdmin)
-        try {
-          await conn.groupParticipantsUpdate(m.chat, [target], 'remove')
-          await m.reply(
-            `_¡${tag(who)} alcanzó el máximo de *${maxWarns}* advertencias y ha sido expulsado!_`,
-            { mentions: [who] }
-          )
-          delete chat.warns[who]
-        } catch (e) {
-          console.error(e)
-          await m.reply('_Ocurrió un error al intentar expulsar al usuario._')
-        }
-      }
-      return
+      return advertir(conn, m, chat, { who, target, reason })
     }
 
     case 'unwarn':
