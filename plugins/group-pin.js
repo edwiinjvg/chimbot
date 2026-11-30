@@ -30,7 +30,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     await conn.sendMessage(m.chat, desfijar
       ? { pin: m.quoted.key, type: 2 }
       : { pin: m.quoted.key, type: 1, time: duraciones[dias] })
-    await m.react(global.reacciones?.listo ?? '✅')
+    await m.react(global.reacciones?.success ?? '✅')
   } catch (e) {
     console.error(`❌ ${command}:`, e.message)
     await m.reply(global.messages.error)

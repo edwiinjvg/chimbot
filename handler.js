@@ -213,7 +213,7 @@ export async function handler(sock, raw) {
     }
 
     if (m.reaccionando) {
-      await m.react(result === false ? (global.reacciones?.error ?? '❌') : (global.reacciones?.listo ?? '✅'))
+      await m.react(result === false ? (global.reacciones?.error ?? '❌') : (global.reacciones?.success ?? '✅'))
     }
 
     if (result === false) return undo()

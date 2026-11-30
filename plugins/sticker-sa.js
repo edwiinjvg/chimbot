@@ -58,11 +58,11 @@ handler.before = async (m, { conn }) => {
   clearTimeout(pendiente.timer)
   pendientes.delete(clave(m))
 
-  await m.react(global.reacciones?.espera ?? '⏳')
+  await m.react(global.reacciones?.wait ?? '⏳')
   try {
     const unido = await enviarStickerAudio(conn, m.chat, pendiente.webp, await audio.download(), { animado: pendiente.animado, quoted: m })
     if (!unido) await m.reply(avisoSeparado)
-    await m.react(global.reacciones?.listo ?? '✅')
+    await m.react(global.reacciones?.success ?? '✅')
   } catch (e) {
     console.error('❌ stickeraudio:', e.message)
     await m.react(global.reacciones?.error ?? '❌')

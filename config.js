@@ -33,8 +33,8 @@ global.messages = {
 // --- REACCIONES ---
 // Comandos que tardan: "espera" al empezar, y "listo" o "error" al terminar
 global.reacciones = {
-  espera: '⏳',
-  listo: '✅',
+  wait: '⏳',
+  success: '✅',
   error: '❌'
 }
 

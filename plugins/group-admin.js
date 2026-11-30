@@ -21,11 +21,11 @@ let handler = async (m, { conn, text, usedPrefix, command, participants, groupMe
     switch (cmd) {
       case 'open':
         await conn.groupSettingUpdate(m.chat, 'not_announcement')
-        return m.react(global.reacciones?.listo ?? '✅')
+        return m.react(global.reacciones?.success ?? '✅')
 
       case 'close':
         await conn.groupSettingUpdate(m.chat, 'announcement')
-        return m.react(global.reacciones?.listo ?? '✅')
+        return m.react(global.reacciones?.success ?? '✅')
 
       case 'setname':
         if (!text) return m.reply('_Escribe un nuevo nombre para el grupo._')
