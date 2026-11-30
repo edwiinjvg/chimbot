@@ -26,7 +26,7 @@ const seccionesMenu = [
 ]],
 [' 🎮 *「 JUEGOS 」* 🎮', [
 'acertijo', 'pista', 'ttt (opciones)', 'ttt bot *[nivel]*', 'ttt *@user [apuesta]*', 'chiste', 'verdad *[@user]*', 'reto *[@user]*', 'vor *[@user]*',
-'sorteo *<objeto>*', 'top *<texto>*', 'meme', 'cr7', 'messi'
+'sorteo *<objeto>*', 'top *<texto>*', 'dox *[@user]*', 'meme', 'cr7', 'messi'
 ]],
 [' 📊 *「 PORCENTAJES 」* 📊', [
 'gay', 'lesbiana', 'imbecil', 'gilipollas', 'ship *@user*'
