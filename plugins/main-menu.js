@@ -17,7 +17,7 @@ const seccionesMenu = [
 'setname', 'setdesc', 'setpp', 'setwelcome', 'setbye', 'resetlink', 'link', 'on', 'off'
 ]],
 [' 💰 *「 ECONOMÍA 」* 💰', [
-'balance | .bal', 'bank | .banco', 'transfer | .transferir', 'daily | .claim', 'mine | .minar',
+'balance | .bal', 'bank | .banco', 'transfer | .transferir', 'hourly', 'daily | .claim', 'weekly | .semanal', 'mine | .minar',
 'mine2 | .minar2', 'mine3 | .minar3', 'rob | .robar', 'work | .trabajar'
 ]],
 [' 🎰 *「 CASINO 」* 🎰', [
