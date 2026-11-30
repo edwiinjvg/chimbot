@@ -105,6 +105,5 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
 }
 
 handler.command = /^(reg|register|registrar|unreg|unregister|anular|id|myid)$/i
-handler.group = true
 
 export default handler

@@ -42,6 +42,5 @@ let handler = async (m, { conn, text }) => {
 
 handler.command = /^(profile|perfil|me)$/i
 handler.registered = true
-handler.group = true
 
 export default handler

@@ -35,7 +35,6 @@ let handler = async (m, { text }) => {
 }
 
 handler.command = ['level', 'lvl', 'nivel']
-handler.group = true
 handler.registered = true
 handler.exp = 0
 

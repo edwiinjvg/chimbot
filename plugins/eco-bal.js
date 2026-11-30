@@ -22,6 +22,5 @@ let handler = async (m, { text }) => {
 
 handler.command = /^(bal|balance|wallet|dinero)$/i
 handler.registered = true
-handler.group = true
 
 export default handler

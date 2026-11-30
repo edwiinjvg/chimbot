@@ -19,6 +19,5 @@ let handler = async (m, { conn }) => {
 }
 
 handler.command = ['lid']
-handler.group = true
 
 export default handler
