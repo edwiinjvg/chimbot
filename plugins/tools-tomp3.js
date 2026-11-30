@@ -49,7 +49,7 @@ let handler = async (m, { conn }) => {
   }
 }
 
-handler.command = ['tomp3', 'toaudio']
+handler.command = ['tomp3', 'toaudio', 'mp3']
 handler.registered = true
 
 export default handler

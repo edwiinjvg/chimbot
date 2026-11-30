@@ -42,6 +42,6 @@ let handler = async (m, { usedPrefix, command }) => {
   }
 }
 
-handler.command = /^(tourl|tolink)$/i
+handler.command = /^(tourl|tolink|url)$/i
 
 export default handler
