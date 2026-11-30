@@ -3,7 +3,7 @@ import path from 'path'
 import chalk from 'chalk'
 import { fileURLToPath, pathToFileURL } from 'url'
 
-import { initUser, initChat, initSettings } from './lib/database.js'
+import { initUser, initChat, initSettings, cuentaDeGrupo } from './lib/database.js'
 import { smsg, formatTime } from './lib/simple.js'
 import { logMessage } from './lib/logMessage.js'
 import { addExp, mensajeNivel } from './lib/level.js'
@@ -104,8 +104,13 @@ export async function handler(sock, raw) {
 
     const botJid = normalizeJid(sock.user.id)
     const settings = initSettings(botJid)
-    const user = initUser(m.sender)
     const chat = initChat(m.chat)
+    const cuentaGlobal = initUser(m.sender)
+    const user = cuentaDeGrupo(m.chat) ? initUser(m.sender, m.chat) : cuentaGlobal
+    if (user !== cuentaGlobal) {
+      user.name = cuentaGlobal.registered ? cuentaGlobal.name : (user.name || m.pushName || null)
+      user.age = cuentaGlobal.registered ? cuentaGlobal.age : null
+    }
 
     storeMessage(raw)
     if (settings.autoread && !m.fromMe) {
@@ -114,7 +119,7 @@ export async function handler(sock, raw) {
 
     await logMessage(m)
 
-    if (user.banned && !m.isOwner) return
+    if (cuentaGlobal.banned && !m.isOwner) return
     if (settings.self && !m.isOwner) return
 
     if (m.isGroup && chat.bot === false && !((m.isOwner || m.isAdmin) && esOnBot(m.text))) return

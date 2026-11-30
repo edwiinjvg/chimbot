@@ -1,4 +1,5 @@
 import { getTarget, tag, hms } from '../lib/simple.js'
+import { cuentaDe } from '../lib/database.js'
 import { economia, azar } from '../lib/economia.js'
 
 const cfg = economia.rob
@@ -16,7 +17,7 @@ let handler = async (m, { user }) => {
     return false
   }
 
-  const targetUser = global.db.data.users[target]
+  const targetUser = cuentaDe(target, m.chat)
   if (!targetUser || !targetUser.registered) {
     await m.reply(`_*${tag(target)}* no está registrado, no puedes robarle._`, { mentions: [target] })
     return false

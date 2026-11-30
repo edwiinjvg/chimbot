@@ -1,10 +1,11 @@
 import { getTarget, tag } from '../lib/simple.js'
+import { cuentaDe } from '../lib/database.js'
 import { getNeedExp } from '../lib/level.js'
 import { caja } from '../lib/helpers/caja.js'
 
 let handler = async (m, { text }) => {
   const targetJid = m.pn(getTarget(m, text)) || m.sender
-  const data = global.db.data.users[targetJid]
+  const data = cuentaDe(targetJid, m.chat)
 
   if (!data?.registered) {
     return m.reply(`_*${tag(targetJid)}* no está registrado, no se puede mostrar su nivel._`, { mentions: [targetJid] })

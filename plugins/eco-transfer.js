@@ -1,4 +1,5 @@
 import { getTarget, tag } from '../lib/simple.js'
+import { cuentaDe } from '../lib/database.js'
 import { economia } from '../lib/economia.js'
 import { caja } from '../lib/helpers/caja.js'
 
@@ -25,7 +26,7 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
     return m.reply('_No puedes transferirte monedas a ti mismo, idiota._')
   }
 
-  const targetUser = global.db.data.users[target]
+  const targetUser = cuentaDe(target, m.chat)
   if (!targetUser || !targetUser.registered) {
     return m.reply(`_*${tag(target)}* no está registrado, no puedes transferirle._`, { mentions: [target] })
   }

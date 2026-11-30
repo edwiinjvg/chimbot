@@ -1,11 +1,12 @@
 import { getTarget, tag } from '../lib/simple.js'
+import { cuentaDe } from '../lib/database.js'
 import { getNeedExp } from '../lib/level.js'
 import { profileImage } from '../lib/helpers/ui.js'
 import { caja } from '../lib/helpers/caja.js'
 
 let handler = async (m, { conn, text }) => {
   const targetJid = m.pn(getTarget(m, text)) || m.sender
-  const u = global.db.data.users[targetJid]
+  const u = cuentaDe(targetJid, m.chat)
 
   if (!u) {
     return m.reply('_Usuario no registrado, no se puede mostrar su perfil._')
@@ -13,7 +14,7 @@ let handler = async (m, { conn, text }) => {
 
   const mentions = [targetJid]
   let pareja = '_Pareja: *Sin pareja*_'
-  if (u.marry && global.db.data.users[u.marry]) {
+  if (u.marry && cuentaDe(u.marry, m.chat)) {
     pareja = `_Pareja: *${tag(u.marry)}*_ 💕`
     mentions.push(u.marry)
   }

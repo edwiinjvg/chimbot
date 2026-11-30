@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 import { profileImage } from '../lib/helpers/ui.js'
 import { economia } from '../lib/economia.js'
+import { initUser } from '../lib/database.js'
 import { caja } from '../lib/helpers/caja.js'
 
 const bono = economia.registro
@@ -12,7 +13,8 @@ const generateID = users => {
   return id
 }
 
-let handler = async (m, { conn, args, user, command, usedPrefix }) => {
+let handler = async (m, { conn, args, command, usedPrefix }) => {
+  const user = initUser(m.sender)
   const reply = txt => m.reply(txt)
 
   switch (command) {

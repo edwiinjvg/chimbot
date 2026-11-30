@@ -41,7 +41,7 @@ let handler = async (m, { args, usedPrefix, command, chat }) => {
   }
 
   const jid = m.pn(getTarget(m, '')) || m.sender
-  const user = initUser(jid)
+  const user = initUser(jid, m.chat)
   const quien = jid === m.sender ? 'Tu saldo' : `Saldo de *${tag(jid)}*`
 
   if (nombreTipo === 'xp') {

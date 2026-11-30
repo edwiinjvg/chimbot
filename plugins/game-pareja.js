@@ -1,5 +1,5 @@
 import { getTarget, tag } from '../lib/simple.js'
-import { initUser } from '../lib/database.js'
+import { initUser, cuentas, cuentaDe } from '../lib/database.js'
 import { pendienteDe } from '../lib/pendientes.js'
 import { caja } from '../lib/helpers/caja.js'
 
@@ -19,7 +19,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
 
     if (target === m.sender) return m.reply('_No puedes hacerte pareja de ti mismo, rarito_ 💀')
 
-    const targetUser = initUser(target)
+    const targetUser = initUser(target, m.chat)
     if (targetUser.marry) {
       return m.reply(`_Esa persona ya tiene pareja. Te quieren robar la pareja ${tag(targetUser.marry)}._ 💔`, { mentions: [target, targetUser.marry] })
     }
@@ -78,7 +78,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
     }
 
     user.marry = proposal.proposer
-    initUser(proposal.proposer).marry = m.sender
+    initUser(proposal.proposer, m.chat).marry = m.sender
 
     return m.reply(
       `_¡Felicidades!_ 🎉\n_*${targetTag}* aceptó la propuesta de *${proposer}*. Ahora son pareja._ 💕`,
@@ -90,7 +90,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
     if (!user.marry) return m.reply('_No tienes a quien terminarle, perdedor._ 😹')
 
     const partner = user.marry
-    const partnerUser = global.db.data.users[partner]
+    const partnerUser = cuentaDe(partner, m.chat)
     if (partnerUser) partnerUser.marry = null
     user.marry = null
 
@@ -98,7 +98,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
   }
 
   if (['parejas', 'listaparejas'].includes(command)) {
-    const users = global.db.data.users
+    const users = cuentas(m.chat)
     const vistos = new Set()
     const parejas = []
 
