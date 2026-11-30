@@ -2,10 +2,10 @@
   <img src="storage/img/menu.jpg" alt="ChimBot" width="85%">
 </p>
 
-<h1 align="center">ChimBot</h1>
+<h1 align="center">𝓒𝓱𝓲𝓶𝓑𝓸𝓽 🪗</h1>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&duration=3000&pause=1200&color=CE1126&center=true&vCenter=true&width=600&lines=Bot+de+WhatsApp+multi-dispositivo+hecho+con+Baileys;Econom%C3%ADa%2C+casino+y+juegos;Stickers%2C+descargas+y+moderaci%C3%B3n+de+grupos" alt="Bot de WhatsApp multi-dispositivo hecho con Baileys: economía, casino, juegos, stickers, descargas y moderación de grupos.">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&duration=3000&pause=1200&color=CE1126&center=true&vCenter=true&width=600&lines=Bot+de+WhatsApp+multi-dispositivo+hecho+con+Baileys;Econom%C3%ADa%2C+casino+y+juegos;Stickers%2C+descargas+y+moderaci%C3%B3n+de+grupos" alt="Bot de WhatsApp creado con Baileys: economía, casino, juegos, stickers, descargas y moderación de grupos.">
 </p>
 
 <p align="center">
@@ -24,26 +24,6 @@
   <a href="https://github.com/edwiinjvg/chimbot/issues/new?labels=bug"><img src="https://img.shields.io/badge/Reportar_un_error-CE1126?style=flat-square" alt="Reportar un error"></a>
   <a href="https://github.com/edwiinjvg/chimbot/issues/new?labels=enhancement"><img src="https://img.shields.io/badge/Sugerir_algo-003893?style=flat-square" alt="Sugerir algo"></a>
 </p>
-
----
-
-<details>
-  <summary><b>¿Qué trae?</b></summary>
-<br>
-
-| | |
-|---|---|
-| 💰 **Economía** | Monedas, diamantes, banco, trabajos, minería, robos, transferencias y niveles con XP. |
-| 🎰 **Casino** | Jackpot con pozo acumulado, raspadita, ruleta, dados, cara o cruz y piedra, papel o tijera; los tres últimos también como reto contra otro usuario. |
-| 🎮 **Juegos** | Acertijos, tres en raya (contra el bot o contra otra persona), verdad o reto, sorteos, tops, parejas y porcentajes. |
-| 🤖 **IA** | Preguntas y análisis de imágenes con Gemini (con tu propia key gratis de Google), en texto o como nota de voz, y creación de imágenes con FLUX (gratis con Cloudflare). |
-| 🧩 **Stickers** | Stickers de imagen y video, stickers con sonido, texto a sticker, citas (`qc`) y cambio de pack y autor. |
-| 🎨 **Efectos** | Más de 20 efectos sobre fotos de perfil o imágenes: wasted, cárcel, simp, tweet falso y más. |
-| ⬇️ **Descargas** | YouTube, TikTok, Instagram, Facebook, X, Pinterest, SoundCloud y Mediafire; historias de Instagram y TikTok, y APKs. |
-| 👥 **Grupos** | Bienvenidas, antilink, advertencias, silenciar usuarios, avisos de cambios en el grupo y más. |
-| 🔞 **+18** | Opcional y apagado por defecto; solo para usuarios registrados con 18 años o más. |
-
-</details>
 
 ---
 
@@ -66,7 +46,7 @@
 
 </details>
 
-<details open>
+<details>
   <summary><b>Pasos</b></summary>
 <br>
 
@@ -160,7 +140,7 @@ npm start
 
 </details>
 
-<details open>
+<details>
   <summary><b>Pasos</b></summary>
 <br>
 
