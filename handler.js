@@ -14,7 +14,6 @@ import { economia, processEconomy, refund } from './lib/economia.js'
 import { storeMessage } from './lib/events/antidelete.js'
 import antiviewonceEvent from './lib/events/antiviewonce.js'
 import antilinkEvent from './lib/events/antilink.js'
-import autoStickerEvent from './lib/events/autosticker.js'
 
 const escapar = s => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const esOnBot = text => {
@@ -169,7 +168,6 @@ export async function handler(sock, raw) {
     const usedPrefix = global.config.prefixes.find(p => body.startsWith(p))
     if (!usedPrefix) {
       maybeReact(m, chat)
-      if (chat.autosticker) await autoStickerEvent(sock, m)
       return
     }
 
