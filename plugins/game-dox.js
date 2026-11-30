@@ -1,5 +1,4 @@
-import { getTarget, tag, rand, pick } from '../lib/simple.js'
-import { caja } from '../lib/helpers/caja.js'
+import { getTarget, isBotJid, rand, pick } from '../lib/simple.js'
 
 const esperar = ms => new Promise(r => setTimeout(r, ms))
 
@@ -59,13 +58,16 @@ let handler = async (m, { conn, text }) => {
   const jid = m.pn(objetivo)
   const numero = String(jid).split('@')[0].split(':')[0]
   const conNumero = /^\d+$/.test(numero) && String(jid).endsWith('@s.whatsapp.net')
-  const nombre = global.db.data.users[jid]?.name || (objetivo === m.sender ? m.pushName : null) || tag(jid).slice(1)
+  const cuenta = global.db.data.users[jid] || global.db.data.users[objetivo]
+  const nombre = isBotJid(conn, objetivo)
+    ? global.config.bot.name
+    : (cuenta?.registered && cuenta.name) || cuenta?.pushName || (objetivo === m.sender ? m.pushName : null) || (conNumero ? '+' + numero : 'Desconocido')
   const pais = paisDe(conNumero ? numero : '')
   const [telefono, sistema] = pick(telefonos)
   const [latMin, latMax, lonMin, lonMax] = pais.zona
   const mentions = [objetivo]
 
-  const enviado = await conn.sendMessage(m.chat, { text: `_${pasos[0][0]} ${pasos[0][1]} ${tag(objetivo)}..._`, mentions }, { quoted: m })
+  const enviado = await conn.sendMessage(m.chat, { text: `_${pasos[0][0]} ${pasos[0][1]} *${nombre}*..._`, mentions }, { quoted: m })
   for (let i = 1; i < pasos.length; i++) {
     await esperar(1100)
     const [emoji, paso] = pasos[i]
@@ -73,24 +75,24 @@ let handler = async (m, { conn, text }) => {
   }
   await esperar(1100)
 
-  const ficha = caja(' 🕵️ *「 DOX 」* 🕵️', [
-    ` _Nombre: *${nombre}*_ 👤`,
-    ` _Número: *${conNumero ? '+' + numero : 'Oculto'}*_ 📱`,
-    ` _País: *${pais.nombre}*_ ${pais.bandera}`,
-    ` _Ciudad: *${pick(pais.ciudades)}*_ 🏙️`,
-    ` _Código postal: *${rand(10000, 99999)}*_ 📮`,
-    ` _Coordenadas: *${decimal(latMin, latMax)}, ${decimal(lonMin, lonMax)}*_ 📍`,
-    ` _Operador: *${pick(pais.operadores)}*_ 📶`,
-    ` _IP: *${rand(11, 223)}.${rand(0, 255)}.${rand(0, 255)}.${rand(1, 254)}*_ 🌐`,
-    ` _MAC: *${Array.from({ length: 6 }, hex).join(':')}*_ 🔌`,
-    ` _Dispositivo: *${telefono}*_ 📲`,
-    ` _Sistema: *${sistema}*_ ⚙️`,
-    ` _Batería: *${rand(3, 100)}%*_ 🔋`,
-    ` _Contraseña: *${pick(contrasenas)}*_ 🔑`,
-    ` _Última búsqueda: *${pick(busquedas)}*_ 🔎`
-  ])
+  const ficha = [
+    `_Nombre: *${nombre}*_ 👤`,
+    `_Número: *${conNumero ? '+' + numero : 'Oculto'}*_ 📱`,
+    `_País: *${pais.nombre}*_ ${pais.bandera}`,
+    `_Ciudad: *${pick(pais.ciudades)}*_ 🏙️`,
+    `_Código postal: *${rand(10000, 99999)}*_ 📮`,
+    `_Coordenadas: *${decimal(latMin, latMax)}, ${decimal(lonMin, lonMax)}*_ 📍`,
+    `_Operador: *${pick(pais.operadores)}*_ 📶`,
+    `_IP: *${rand(11, 223)}.${rand(0, 255)}.${rand(0, 255)}.${rand(1, 254)}*_ 🌐`,
+    `_MAC: *${Array.from({ length: 6 }, hex).join(':')}*_ 🔌`,
+    `_Dispositivo: *${telefono}*_ 📲`,
+    `_Sistema: *${sistema}*_ ⚙️`,
+    `_Batería: *${rand(3, 100)}%*_ 🔋`,
+    `_Contraseña: *${pick(contrasenas)}*_ 🔑`,
+    `_Última búsqueda: *${pick(busquedas)}*_ 🔎`
+  ].join('\n')
 
-  const texto = `${ficha}\n- _¡${tag(objetivo)} ha sido doxeado!_ 😈`
+  const texto = `${ficha}\n\n- _¡*${nombre}* ha sido doxeado!_ 😈`
   await conn.sendMessage(m.chat, { text: texto, edit: enviado.key, mentions })
     .catch(() => conn.sendMessage(m.chat, { text: texto, mentions }, { quoted: m }))
 }

@@ -106,6 +106,7 @@ export async function handler(sock, raw) {
     const settings = initSettings(botJid)
     const chat = initChat(m.chat)
     const cuentaGlobal = initUser(m.sender)
+    if (m.pushName && !m.fromMe) cuentaGlobal.pushName = m.pushName
     const user = cuentaDeGrupo(m.chat) ? initUser(m.sender, m.chat) : cuentaGlobal
     if (user !== cuentaGlobal) {
       user.name = cuentaGlobal.registered ? cuentaGlobal.name : (user.name || m.pushName || null)
