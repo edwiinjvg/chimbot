@@ -7,10 +7,10 @@ import { economia } from '../lib/economia.js'
 const apuestaMinima = economia.apuestaMinima
 
 const ventaja = {
-  cf: 0.40,
-  ruleta: 0.15,
-  dado: 0.05,
-  ppt: 0.20
+  cf: 0.43,
+  ruleta: 0.05,
+  dado: 0,
+  ppt: 0.10
 }
 
 const esperaGif = { cf: 2000, ruleta: 3500, dado: 3000, ppt: 3500 }

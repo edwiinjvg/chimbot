@@ -8,16 +8,16 @@ const semilla = 5000
 const aporte = 0.10
 
 const triples = [
-  ['diamante', '💎', 20, 0.3],
-  ['estrella', '⭐', 10, 0.6],
-  ['campana', '🔔', 6, 1.2],
-  ['sandia', '🍉', 4, 2],
-  ['uva', '🍇', 3, 3],
-  ['limon', '🍋', 2, 4],
+  ['diamante', '💎', 20, 0.4],
+  ['estrella', '⭐', 10, 0.8],
+  ['campana', '🔔', 6, 1.6],
+  ['sandia', '🍉', 4, 2.5],
+  ['uva', '🍇', 3, 3.5],
+  ['limon', '🍋', 2, 4.5],
   ['cereza', '🍒', 1.5, 6]
 ]
-const probJackpot = 0.2
-const probPar = 15
+const probJackpot = 0.25
+const probPar = 12
 
 const pares = [
   ['🍒', '🍒', '🍋'], ['🍋', '🍇', '🍋'], ['🍉', '🍉', '🔔'], ['⭐', '🍇', '🍇'],
