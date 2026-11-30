@@ -7,11 +7,14 @@ const banner = fileURLToPath(new URL('../storage/img/ytsearch.jpg', import.meta.
 const maxResultados = 10
 const duracionSesion = 60 * 60 * 1000 // la lista sirve durante 1 hora
 
-// Última búsqueda de cada usuario (como en .apk): .yts <texto> busca, .yts <número> descarga
+// Última búsqueda de cada usuario (como en .apk): .yts <texto> busca,
+// .yts <número> descarga el audio y .yts2 <número> el video
 const sessions = new Map()
+const comandosAudio = ['ytsearch', 'yts', 'youtubesearch', 'ytsmp3']
+const comandosVideo = ['yts2', 'ytsmp4']
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-  if (!text) return m.reply(`_Escribe lo que quieres buscar en YouTube._\n_Ejemplo: *${usedPrefix + command} bad bunny*_`)
+  if (!text) return m.reply(`_Escribe lo que quieres buscar en YouTube._`)
 
   const session = sessions.get(m.sender)
 
@@ -22,7 +25,8 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const video = session.videos[Number(eleccion[1]) - 1]
     if (!video) return m.reply(`_Elige un número de la lista (1 a ${session.videos.length})._`)
 
-    const isAudio = !/^(video|v|mp4)$/i.test(eleccion[2] || '')
+    // .yts2 / .ytsmp4 bajan el video; también sirve escribir "video" después del número
+    const isAudio = !comandosVideo.includes(command) && !/^(video|v|mp4)$/i.test(eleccion[2] || '')
 
     session.descargando = true
     await m.espera()
@@ -54,12 +58,12 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
       `- _Publicado: ${v.ago || 'N/D'}_`
     ].join('\n')).join('\n\n')
 
-    const p = usedPrefix + command
+    const p = usedPrefix
     // Las instrucciones van arriba (como en .apk), para que se vean sin bajar hasta el final de la lista
     const caption =
-      `- _Usa *${p} <número>* para descargar el audio._ 🎵\n` +
-      `- _Usa *${p} <número> video* para descargar el video._ 🎬\n` +
-      `- _Ejemplo: *${p} 1* o *${p} 1 video*_\n\n` +
+      `- _Usa *${p}yts <número>* para descargar el audio._ 🎵\n` +
+      `- _Usa *${p}yts2 <número>* para descargar el video._ 🎬\n` +
+      `- _Ejemplo: *${p}yts 1* o *${p}yts2 1*_\n\n` +
       `- _*Resultados para:* ${text}_\n\n${lista}`
 
     if (fs.existsSync(banner)) {
@@ -81,7 +85,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   }
 }
 
-handler.command = ['ytsearch', 'yts', 'youtubesearch']
+handler.command = [...comandosAudio, ...comandosVideo]
 handler.registered = true
 
 export default handler

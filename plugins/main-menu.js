@@ -55,7 +55,7 @@ const seccionesMenu = [
     'pin *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', 'play2 *<texto>*'
   ]],
   [' 🔎 *「 BUSCADORES 」* 🔎', [
-    'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'ytsearch *<texto>*'
+    'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'yts | .ytsearch *<texto>*', 'yts *<número>* (audio)', 'yts2 *<número>* (video)'
   ]]
 ]
 
