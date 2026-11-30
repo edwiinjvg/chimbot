@@ -23,7 +23,7 @@ const operaciones = {
   remove1: ['monedas', false], remove2: ['diamantes', false], remove3: ['xp', false]
 }
 
-let handler = async (m, { args, usedPrefix, command }) => {
+let handler = async (m, { args, usedPrefix, command, chat }) => {
   const p = usedPrefix
 
   if (command === 'add' || command === 'remove') {
@@ -48,10 +48,14 @@ let handler = async (m, { args, usedPrefix, command }) => {
   const user = initUser(jid)
   const quien = jid === m.sender ? 'Tu saldo' : `Saldo de *${tag(jid)}*`
 
-  // XP: al sumar se sube de nivel si alcanza (con los premios de cada nivel); al quitar no se baja de nivel
+  // XP: al sumar se sube de nivel si alcanza y el chat tiene autolevelup (si no, se sube con .levelup); al quitar no se baja de nivel
   if (nombreTipo === 'xp') {
     let lineas
-    if (sumar) {
+    if (sumar && !chat.autolevelup) {
+      user.exp += cantidad
+      lineas = [`- _Se agregaron *${cantidad}* XP._ ✨`]
+      if (user.exp >= getNeedExp(user.level)) lineas.push(`- _El autolevelup está desactivado, usa *${p}levelup* para subir de nivel._ ⚡`)
+    } else if (sumar) {
       const nivelAntes = user.level
       const subio = addExp(user, cantidad)
       lineas = [`- _Se agregaron *${cantidad}* XP._ ✨`]
