@@ -1,4 +1,4 @@
-import { chatFeatures, botFeatures, featureAliases, featureMenu } from '../lib/features.js'
+import { chatFeatures, botFeatures, ownerChatFeatures, featureAliases, featureMenu } from '../lib/features.js'
 import { caja, separador } from '../lib/helpers/caja.js'
 
 // Orden y nombres visibles: featureMenu en lib/features.js (las que no estén ahí salen al final)
@@ -42,6 +42,8 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
 
   if (isChat) {
     if (!m.isGroup) return m.reply(global.messages.group)
+    // .on bot / .off bot: solo el owner
+    if (ownerChatFeatures.includes(feature) && !m.isOwner) return m.reply(global.messages.owner)
     if (!(m.isAdmin || m.isOwner)) return m.reply(global.messages.admin)
   }
 

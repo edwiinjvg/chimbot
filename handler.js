@@ -16,6 +16,12 @@ import antiviewonceEvent from './lib/events/antiviewonce.js'
 import antilinkEvent from './lib/events/antilink.js'
 import autoStickerEvent from './lib/events/autosticker.js'
 
+const escapar = s => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+const esOnBot = text => {
+  const prefijos = global.config.prefixes.map(escapar).join('|')
+  return new RegExp(`^\\s*(${prefijos})\\s*(on|enable)\\s+bot\\s*$`, 'i').test(text || '')
+}
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pluginsDir = path.join(__dirname, 'plugins')
 
@@ -133,6 +139,9 @@ export async function handler(sock, raw) {
 
     if (user.banned && !m.isOwner) return
     if (settings.self && !m.isOwner) return
+
+    // .off bot: en ese grupo el bot no hace nada; solo deja pasar el .on bot del owner
+    if (m.isGroup && chat.bot === false && !(m.isOwner && esOnBot(m.text))) return
 
     if (m.isGroup && chat.muted?.[m.sender] && m.isBotAdmin && !m.isAdmin && !m.isOwner) {
       await sock.sendMessage(m.chat, { delete: m.key }).catch(() => {})
