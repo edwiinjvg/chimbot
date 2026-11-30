@@ -66,9 +66,18 @@ key: ''
 }
 
 // --- STICKERS ---
+// Lo que sale al tocar un sticker del bot. "grupo" solo existe si se pidió en un grupo, y "usuario" si alguien lo pidió (en los juegos no hay ninguno de los dos)
+// cursiva('texto') pasa letras normales a 𝑛𝑒𝑔𝑟𝑖𝑡𝑎 𝑐𝑢𝑟𝑠𝑖𝑣𝑎
+// author: vacío para que solo salga lo de packname
 global.sticker = {
-packname: 'ChimBot',
-author: 'By Edwin'
+packname: ({ grupo, usuario, cursiva }) => [
+grupo && `ᯓ 𝐆𝐫𝐮𝐩𝐨: ${grupo} 👥`,
+usuario && `ᯓ 𝐏𝐞𝐝𝐢𝐝𝐨 𝐩𝐨𝐫: ${usuario} 👤`,
+(grupo || usuario) && '',
+`ᯓ 𝐁𝐨𝐭: ${cursiva(global.config.bot.name)}`,
+`ᯓ 𝐎𝐰𝐧𝐞𝐫: ${cursiva([].concat(global.config.owner)[0].name)} 👑`
+].filter(l => typeof l === 'string').join('\n'),
+author: ''
 }
 
 // --- ALIAS GLOBALES (para escribir plugins más corto) ---

@@ -9,7 +9,7 @@ let handler = async (m, { conn, text, user }) => {
 
   let [packname, author] = text.split('|').map(v => v.trim())
   if (!packname) packname = cajaSticker(autorSticker(m, user))
-  if (!author) author = ''
+  if (!author) author = global.sticker?.author ?? ''
 
   const sticker = addExif(await q.download(), packname, author)
   await conn.sendMessage(m.chat, { sticker }, { quoted: m })
