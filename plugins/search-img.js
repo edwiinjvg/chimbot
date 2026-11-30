@@ -1,16 +1,13 @@
 import { getText } from '../lib/helpers/http.js'
 
-// Palabras bloqueadas en las búsquedas
 const prohibited = ['caca', 'polla', 'porno', 'porn', 'gore', 'cum', 'semen', 'puta', 'puto', 'culo', 'putita', 'putito', 'pussy', 'hentai', 'pene', 'coño', 'asesinato', 'zoofilia', 'mia khalifa', 'desnudo', 'desnuda', 'cuca', 'chocha', 'muertos', 'pornhub', 'xnxx', 'xvideos', 'teta', 'vagina', 'marsha may', 'misha cross', 'sexmex', 'furry', 'furro', 'furra', 'xxx', 'rule34', 'panocha', 'pedofilia', 'necrofilia', 'pinga', 'horny', 'ass', 'nude', 'popo', 'nsfw', 'femdom', 'futanari', 'erofeet', 'sexo', 'sex', 'yuri', 'ero', 'ecchi', 'blowjob', 'anal', 'ahegao', 'pija', 'verga', 'trasero', 'violation', 'violacion', 'bdsm', 'cachonda', '+18', 'cp', 'mia marin', 'lana rhoades', 'cogiendo', 'cepesito', 'hot', 'buceta', 'rule', 'r u l e']
 
-// Las palabras cortas se buscan completas (para que "classic" no bloquee por "ass")
 function isProhibited(text) {
   const t = text.toLowerCase()
   const words = t.split(/[^a-záéíóúñ0-9+]+/)
   return prohibited.some(w => (w.length <= 4 ? words.includes(w) : t.includes(w)))
 }
 
-// Imágenes de Bing (búsqueda segura)
 async function searchImages(query) {
   const html = await getText(
     `https://www.bing.com/images/search?q=${encodeURIComponent(query)}&form=HDRSC3&adlt=strict`
@@ -35,7 +32,6 @@ let handler = async (m, { conn, text }) => {
       return false
     }
 
-    // Algunas páginas bloquean la descarga: se prueba con las siguientes
     for (const url of results.slice(0, 4)) {
       try {
         await conn.sendMessage(m.chat, { image: { url } }, { quoted: m })

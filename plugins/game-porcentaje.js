@@ -1,6 +1,5 @@
 import { getTarget, tag } from '../lib/simple.js'
 
-// comando -> [texto, emoji]
 const tipos = {
   gay: ['homosexual', '🏳️‍🌈'],
   lesbiana: ['lesbiana', '🏳️‍🌈'],
@@ -8,7 +7,6 @@ const tipos = {
   gilipollas: ['gilipollas', '🤡']
 }
 
-// Frase según qué tan compatibles salen en .ship
 const frasesShip = [
   [90, 'son almas gemelas', '💞'],
   [70, 'hacen una buena pareja', '💘'],
@@ -17,7 +15,6 @@ const frasesShip = [
   [0, 'mejor ni lo intenten', '💔']
 ]
 
-// .ship @usuario -> tú y esa persona  |  .ship @a @b -> esas dos personas
 async function ship(m, conn, usedPrefix) {
   const mencionados = (m.mentionedJid || []).map(j => m.pn(j))
   let [a, b] = mencionados.length >= 2 ? mencionados : [m.sender, m.pn(getTarget(m, ''))]

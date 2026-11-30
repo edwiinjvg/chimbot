@@ -1,6 +1,5 @@
 import { addExif } from '../lib/sticker.js'
 
-// Cambia el nombre del pack y el autor de un sticker: .wm pack | autor
 let handler = async (m, { conn, text }) => {
   const q = m.quoted?.mtype === 'stickerMessage' ? m.quoted : m.mtype === 'stickerMessage' ? m : null
   if (!q) {

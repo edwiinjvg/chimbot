@@ -94,7 +94,6 @@ let handler = async (m, { conn, text, usedPrefix, command, participants, groupMe
       }
     }
   } catch (e) {
-    // Casi siempre falla porque el bot perdió el admin (la caché del grupo aún no se enteró)
     console.error(`❌ Error en ${usedPrefix}${command}:`, e)
     return m.reply(global.messages.botAdmin)
   }

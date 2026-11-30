@@ -24,7 +24,6 @@ import { antideleteEvent } from './lib/events/antidelete.js'
 const authDir = './auth'
 const logger = pino({ level: 'silent' })
 
-// Modo de vinculación: --pairing | --qr | (pregunta al iniciar)
 const argMode = process.argv.includes('--pairing')
   ? 'pairing'
   : process.argv.includes('--qr') ? 'qr' : null
@@ -49,7 +48,6 @@ async function startBot() {
   const { state, saveCreds } = await useMultiFileAuthState(authDir)
   const { version } = await fetchLatestBaileysVersion()
 
-  // creds.me existe si ya hay sesión (registered queda en false cuando se vinculó con QR)
   if (!state.creds.registered && !state.creds.me) {
     if (!mode) {
       const opt = await ask(
@@ -67,7 +65,6 @@ async function startBot() {
     }
   }
 
-  // Caché de grupos: así no se pide la info del grupo en cada mensaje (evita rate-overlimit)
   let sock
   sock = makeWASocket({
     version,
@@ -110,11 +107,10 @@ async function startBot() {
       initSettings(normalizeJid(sock.user.id))
       console.log(chalk.green('Bot conectado correctamente ✅'))
 
-      // LID del owner (WhatsApp a veces manda los mensajes con el LID en vez del número)
       const lids = await cargarLidsOwner(sock)
       console.log(lids.length
-        ? chalk.green(`Owner reconocido también por su LID: ${lids.join(', ')} 👑`)
-        : chalk.yellow('No se pudo averiguar el LID del owner; si no te reconoce, pon "lid" en config.js 👑'))
+        ? chalk.green(`Owner reconocido también por su LID: ${lids.join(', ')}`)
+        : chalk.yellow('No se pudo averiguar el LID del owner; si no te reconoce, pon "lid" en config.js'))
     }
 
     if (connection === 'close') {
@@ -164,7 +160,7 @@ async function startBot() {
     for (const call of calls) {
       if (call.status !== 'offer') continue
       await sock.rejectCall(call.id, call.from).catch(() => {})
-      await sock.sendMessage(call.from, { text: '_Este es un bot, no respondemos llamadas._' }).catch(() => {})
+      await sock.sendMessage(call.from, { text: '_No respondo llamadas._' }).catch(() => {})
     }
   })
 }

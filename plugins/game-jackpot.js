@@ -4,10 +4,9 @@ import { sendResult } from '../lib/helpers/media.js'
 import { caja, lineaResultado, lineaSaldo } from '../lib/helpers/caja.js'
 
 const apuestaMinima = economia.apuestaMinima
-const semilla = 5000   // el pozo nunca baja de esta cantidad
-const aporte = 0.10    // parte de cada apuesta perdida que va al pozo
+const semilla = 5000
+const aporte = 0.10
 
-// [nombre de la animación, símbolo, multiplicador, probabilidad en %]
 const triples = [
   ['diamante', '💎', 20, 0.3],
   ['estrella', '⭐', 10, 0.6],
@@ -17,10 +16,9 @@ const triples = [
   ['limon', '🍋', 2, 4],
   ['cereza', '🍒', 1.5, 6]
 ]
-const probJackpot = 0.2 // 7️⃣ 7️⃣ 7️⃣: se lleva todo el pozo
-const probPar = 15      // dos iguales: recuperas tu apuesta
+const probJackpot = 0.2
+const probPar = 15
 
-// Combinaciones que se muestran en cada caso (cada una tiene su animación)
 const pares = [
   ['🍒', '🍒', '🍋'], ['🍋', '🍇', '🍋'], ['🍉', '🍉', '🔔'], ['⭐', '🍇', '🍇'],
   ['7️⃣', '7️⃣', '🍒'], ['💎', '🍉', '💎'], ['🔔', '⭐', '⭐'], ['7️⃣', '🍋', '7️⃣']
@@ -30,7 +28,6 @@ const sinPremio = [
   ['🍋', '🍉', '7️⃣'], ['🔔', '💎', '🍇'], ['7️⃣', '⭐', '🍉'], ['🍒', '🔔', '💎'], ['🍇', '7️⃣', '🍋']
 ]
 
-// El pozo es de todos los jugadores y se guarda en la base de datos
 function leerPozo() {
   const db = global.db.data
   if (!Number.isFinite(db.jackpot) || db.jackpot < semilla) db.jackpot = semilla
@@ -68,7 +65,6 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
   let primeraLinea = null
 
   if (tirada < probJackpot) {
-    // El pozo, o x10 de la apuesta si el pozo es más chico
     premio = Math.max(leerPozo(), apuesta * 10)
     global.db.data.jackpot = semilla
     casillas = ['7️⃣', '7️⃣', '7️⃣']

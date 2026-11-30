@@ -3,11 +3,6 @@ import { contraBot, retar, jugar, partidaDe, reembolsarHuerfana } from '../lib/t
 import { caja, separador } from '../lib/helpers/caja.js'
 import { economia } from '../lib/economia.js'
 
-// Tres en raya (lógica en lib/ttt.js)
-//   .ttt bot [facil|normal|imposible] -> contra el bot (.ttt facil, .ttt normal y .ttt imposible también valen)
-//   .ttt @usuario [apuesta]           -> reto contra otro usuario (se acepta con .aceptar, que atiende game-pareja.js)
-// Para jugar se escribe un número del 1 al 9 (sin prefijo): lo atiende handler.before.
-
 const niveles = {
   facil: 'facil', easy: 'facil',
   normal: 'normal', medio: 'normal',
@@ -52,11 +47,9 @@ let handler = async (m, { conn, args, usedPrefix }) => {
   return m.reply(panel(p))
 }
 
-// Jugadas: se revisa cada mensaje de quien está en una partida
 handler.before = async (m, { conn, user }) => {
   if (m.fromMe || !m.text) return false
 
-  // Si el bot se reinició con una partida apostada a medias, se devuelven las monedas retenidas
   const devuelto = reembolsarHuerfana(user, m.sender)
   if (devuelto) await m.reply(`_Se te devolvieron *${devuelto}* monedas de una partida que se cortó cuando el bot se reinició._ 🪙`)
 

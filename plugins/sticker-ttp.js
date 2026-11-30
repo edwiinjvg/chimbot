@@ -2,7 +2,6 @@ import { textToSticker } from '../lib/sticker.js'
 
 const maxCaracteres = 100
 
-// Texto a sticker: .ttp (texto blanco) y .attp (texto que cambia de color).
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   const texto = (text || m.quoted?.text || '').trim()
 

@@ -2,7 +2,6 @@ import { getTarget, isBotJid, tag } from '../lib/simple.js'
 import { isOwnerJid, isParticipantAdmin } from '../lib/permissions.js'
 import { maxWarns, advertir } from '../lib/helpers/warns.js'
 
-// Las advertencias se guardan por grupo: chat.warns[jid]
 let handler = async (m, { conn, text, command, chat, participants }) => {
   switch (command) {
     case 'warn':
@@ -12,7 +11,6 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
 
       const who = m.pn(target)
 
-      // Razón: lo que quede del texto sin la mención
       let reason = text.replace(/@\d+/g, '').trim()
       if (m.quoted && m.quoted.sender === target) reason = text
       if (!reason) reason = 'sin especificar'

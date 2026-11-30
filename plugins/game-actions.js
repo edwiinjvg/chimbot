@@ -4,7 +4,6 @@ import { getTarget, tag } from '../lib/simple.js'
 
 const mediaPath = fileURLToPath(new URL('../storage/actions/', import.meta.url))
 
-// comando -> video + texto (a = quien lo hace, b = a quien se lo hace)
 const acciones = [
   {
     cmds: ['abrazar', 'abrazo', 'abrazos', 'hug'],

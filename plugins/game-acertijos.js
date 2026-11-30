@@ -3,17 +3,13 @@ import { caja } from '../lib/helpers/caja.js'
 import { leerDatos, elegirSinRepetir } from '../lib/helpers/data.js'
 import { economia } from '../lib/economia.js'
 
-const tiempoLimite = 60 * 1000 // para responder
-const premioBase = economia.acertijo.monedas // con pista, la mitad
+const tiempoLimite = 60 * 1000
+const premioBase = economia.acertijo.monedas
 
-// Los acertijos están en storage/data/acertijos.json:
-// { "pregunta": "...", "respuestas": ["la que se muestra", "otras válidas"] }
-
-// Sin tildes, en minúsculas y sin signos (para comparar respuestas)
 const limpiar = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
 
-const activos = new Map() // chat -> acertijo en curso
+const activos = new Map()
 
 let handler = async (m, { usedPrefix, command }) => {
   const actual = activos.get(m.chat)
@@ -48,11 +44,10 @@ let handler = async (m, { usedPrefix, command }) => {
   )
 }
 
-// Respuestas: se revisa cada mensaje del chat mientras hay un acertijo en curso
 handler.before = async (m, { conn, user }) => {
   const juego = activos.get(m.chat)
   if (!juego || m.fromMe || !m.text) return false
-  if (global.config.prefixes.some(p => m.text.trim().startsWith(p))) return false // los comandos siguen normal
+  if (global.config.prefixes.some(p => m.text.trim().startsWith(p))) return false
 
   const intento = ` ${limpiar(m.text)} `
   if (intento.length > 60) return false
@@ -78,6 +73,6 @@ handler.before = async (m, { conn, user }) => {
 }
 
 handler.command = ['acertijo', 'acertijos', 'adivinanza', 'pista']
-handler.exp = 0 // los acertijos no dan XP, solo monedas
+handler.exp = 0
 
 export default handler

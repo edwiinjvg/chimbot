@@ -1,6 +1,5 @@
 import { resetDatabase } from '../lib/database.js'
 
-// Borra toda la base de datos; pide confirmación con .resetdb confirmar
 let handler = async (m, { args, usedPrefix, command }) => {
   if ((args[0] || '').toLowerCase() !== 'confirmar') {
     return m.reply([

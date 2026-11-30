@@ -1,6 +1,5 @@
 import { leerDatos, elegirSinRepetir } from '../lib/helpers/data.js'
 
-// Los chistes están en storage/data/chistes.json (cada chiste es una lista de líneas)
 let handler = async (m) => {
   const chiste = elegirSinRepetir(`chiste:${m.chat}`, leerDatos('chistes'))
   if (!chiste) return m.reply('_No hay chistes guardados._')

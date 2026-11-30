@@ -5,10 +5,8 @@ import { precios } from '../lib/economia.js'
 
 const banner = fileURLToPath(new URL('../storage/img/apk.jpg', import.meta.url))
 
-// Búsquedas pendientes por usuario (duran 1 hora)
 const sessions = new Map()
 
-// Aptoide da el tamaño en bytes: 161462963 -> "154 MB"
 const tamaño = bytes => {
   const mb = Number(bytes) / 1048576
   if (!mb) return 'N/A'
@@ -50,9 +48,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
 
   const session = sessions.get(m.sender)
 
-  // Elegir una apk de la lista: .apk 1
   if (esEleccion(text) && session) {
-    // Lo que no termina en descarga devuelve false para que no se cobre
     if (session.download) { await m.reply('_Ya estás descargando un archivo, espera..._'); return false }
 
     const choice = session.data[text - 1]
@@ -99,7 +95,6 @@ _*${i + 1}. ${v.name}*_
 
   const header = `- _Usa *${usedPrefix + command} <número>* para descargar un apk._ 📲\n\n_*Resultados para:* ${text}_\n\n`
 
-  // La lista va con la imagen de Aptoide (storage/img/apk.jpg); si no existe, solo el texto
   await conn.sendMessage(m.chat, fs.existsSync(banner)
     ? { image: fs.readFileSync(banner), caption: header + caption }
     : { text: header + caption }, { quoted: m })
@@ -115,7 +110,6 @@ _*${i + 1}. ${v.name}*_
 handler.command = /^(apk|aptoide)$/i
 handler.registered = true
 
-// Buscar es gratis; se cobra al elegir una apk de la lista
 handler.diamonds = (m, { text }) => text && esEleccion(text) && sessions.has(m.sender) ? precios.descarga : 0
 
 export default handler

@@ -2,16 +2,12 @@ import { getTarget, tag } from '../lib/simple.js'
 import { initUser } from '../lib/database.js'
 import { addExp, getNeedExp } from '../lib/level.js'
 
-// Solo el owner: dar y quitar monedas, diamantes y XP para hacer pruebas.
-// Cortos: 1 = monedas, 2 = diamantes, 3 = XP  (.add1 .add2 .add3 / .remove1 .remove2 .remove3).
-
 const tipos = {
   monedas: { campo: 'coins', nombre: 'monedas', emoji: '🪙' },
   diamantes: { campo: 'diamonds', nombre: 'diamantes', emoji: '💎' },
   xp: { campo: 'exp', nombre: 'XP', emoji: '✨' }
 }
 
-// comando -> [tipo, sumar (true) o quitar (false)]
 const operaciones = {
   addmonedas: ['monedas', true], addcoins: ['monedas', true], darmonedas: ['monedas', true],
   adddiamantes: ['diamantes', true], adddiamonds: ['diamantes', true], dardiamantes: ['diamantes', true],
@@ -48,7 +44,6 @@ let handler = async (m, { args, usedPrefix, command, chat }) => {
   const user = initUser(jid)
   const quien = jid === m.sender ? 'Tu saldo' : `Saldo de *${tag(jid)}*`
 
-  // XP: al sumar se sube de nivel si alcanza y el chat tiene autolevelup (si no, se sube con .levelup); al quitar no se baja de nivel
   if (nombreTipo === 'xp') {
     let lineas
     if (sumar && !chat.autolevelup) {

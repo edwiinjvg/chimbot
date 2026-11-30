@@ -1,6 +1,5 @@
 import { getNeedExp, subirNivel, mensajeNivel } from '../lib/level.js'
 
-// Sube de nivel a mano (para los grupos con autolevelup apagado)
 let handler = async (m, { user }) => {
   const lvl = subirNivel(user)
   if (!lvl) {

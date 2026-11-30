@@ -7,8 +7,6 @@ import { precios } from '../lib/economia.js'
 
 const banner = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url))
 
-// Secciones del menú: [título, [comandos]]. Para agregar un comando nuevo, se pone aquí.
-// Se escriben sin prefijo; el bot les pone el prefijo con el que se pidió el menú.
 const seccionesMenu = [
   [' 👤 *「 PERFILES 」* 👤', [
     'profile | .perfil', 'level | .nivel', 'reg', 'unreg', 'id', 'lid'
@@ -59,12 +57,10 @@ const seccionesMenu = [
   ]]
 ]
 
-// Solo se muestran en los grupos con .on nsfw
 const seccionNsfw = [' 🔞 *「 ACCIONES +18 」* 🔞', [
   'fuck *@user*', 'anal *@user*', 'blowjob *@user*', 'sixnine *@user*', 'cum *@user*',
   'grabboobs *@user*', 'spank *@user*', 'suckboobs *@user*', 'yuri *@user*'
 ]]
-// Fotos por categoría: salen solas de los archivos de storage/data/nsfw/ (lib/helpers/nsfw.js)
 const seccionesFotos = () => {
   const precio = `💎 ${precios.nsfw}`
   return [

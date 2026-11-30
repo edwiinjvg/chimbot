@@ -9,13 +9,10 @@ import { vozGoogle } from '../lib/helpers/vozGoogle.js'
 
 const run = promisify(execFile)
 const maxCaracteres = 500
-const hz = 24000  // frecuencia del mp3 que da Google (para subir/bajar el tono)
+const hz = 24000
 
-// Cambio de tono sin cambiar la velocidad (factor > 1 = más agudo)
 const tono = f => `asetrate=${Math.round(hz * f)},aresample=${hz},atempo=${(1 / f).toFixed(3)}`
 
-// Voces: idioma de Google (acento) + efecto de ffmpeg (opcional).
-// Para agregar una, se pone aquí: nombre: { idioma, efecto, desc }
 const vocesDisponibles = {
   latino: { idioma: 'es', desc: 'Español latino' },
   espana: { idioma: 'es-ES', desc: 'Español de España' },
@@ -34,10 +31,8 @@ const vocesDisponibles = {
 }
 const vozPorDefecto = 'latino'
 
-// Sin tildes ni mayúsculas, para reconocer "España", "francés", etc.
 const limpiar = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-// mp3 -> nota de voz de WhatsApp (ogg/opus), aplicando el efecto si hay (lo hace ffmpeg)
 async function aNotaDeVoz(mp3, efecto) {
   const id = crypto.randomUUID()
   const entrada = path.join(os.tmpdir(), `${id}.mp3`)
@@ -56,15 +51,12 @@ async function aNotaDeVoz(mp3, efecto) {
   }
 }
 
-// Lista de voces (sale con .tts sin texto)
 const listaVoces = p => `${caja(' 🎙️ *「 VOCES 」* 🎙️', Object.entries(vocesDisponibles).map(([n, v]) => ` _${n}_ → ${v.desc}`))}
 - _Usa *${p} <texto>* para la voz normal._
 - _Usa *${p} <voz> <texto>* para elegir otra._
 - _Ejemplo: *${p} robot hola a todos*_`
 
-// Texto a nota de voz: .tts [voz] <texto>, o respondiendo a un mensaje
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-  // Si la primera palabra es el nombre de una voz, se usa esa voz
   let [primera, ...resto] = (text || '').trim().split(/\s+/)
   let voz = vozPorDefecto
   let texto = (text || '').trim()

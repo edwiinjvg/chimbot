@@ -2,14 +2,12 @@ import { subirArchivo } from '../lib/helpers/upload.js'
 
 const maxMb = 100
 
-// Extensión del archivo según su tipo
 const extensiones = {
   'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
   'video/mp4': 'mp4', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a'
 }
 const esMedia = x => x && /^(image|video|audio)\//.test(x.mimetype || '')
 
-// Convierte una imagen (o video, sticker, audio) en un link: .tourl respondiendo al archivo o con él
 let handler = async (m, { usedPrefix, command }) => {
   const src = esMedia(m) ? m : esMedia(m.quoted) ? m.quoted : null
   if (!src) {
@@ -31,7 +29,6 @@ let handler = async (m, { usedPrefix, command }) => {
     const kb = buffer.length / 1024
     const tamaño = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.ceil(kb)} KB`
     await m.reply(
-      // El link va fuera de las _cursivas_ para que WhatsApp no le pegue el "_" al final
       `- _*Link:*_ ${url} 🔗\n- _*Tamaño:* ${tamaño}_ 📦` +
       (temporal ? '\n- _Este link dura *3 horas*._ ⏳' : '')
     )

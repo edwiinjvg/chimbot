@@ -6,7 +6,6 @@ const cfg = economia.rob
 let handler = async (m, { user }) => {
   const target = m.pn(getTarget(m, ''))
 
-  // Si no hay un objetivo válido no se gasta el cooldown (return false)
   if (!target) {
     await m.reply('_Menciona a un usuario o responde a su mensaje para robarle._')
     return false
@@ -29,7 +28,6 @@ let handler = async (m, { user }) => {
   }
 
   if (Math.random() < cfg.probabilidad) {
-    // --- ÉXITO: un porcentaje de lo que la víctima tenga en mano ---
     const porcentaje = cfg.porcentaje[0] + Math.random() * (cfg.porcentaje[1] - cfg.porcentaje[0])
     const monedas = Math.min(cfg.maximo, Math.floor(targetUser.coins * porcentaje))
 
@@ -40,7 +38,6 @@ let handler = async (m, { user }) => {
     return m.reply(`_¡Robo exitoso!_ 😈\n_Le robaste a *${tag(target)}* *${monedas}* monedas._ 🪙`, { mentions: [m.sender, target] })
   }
 
-  // --- FRACASO: le pagas una multa a la víctima ---
   const multa = Math.min(user.coins, azar(cfg.multa))
   user.coins -= multa
   targetUser.coins += multa

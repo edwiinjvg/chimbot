@@ -51,7 +51,7 @@ async function loadPlugin(file) {
 
 export async function loadPlugins() {
   for (const file of listPlugins()) await loadPlugin(file)
-  console.log(chalk.green(`✔ ${Object.keys(global.plugins).length} plugins cargados`))
+  console.log(chalk.green(`${Object.keys(global.plugins).length} plugins cargados ✔️`))
 
   try {
     const timers = new Map()
@@ -71,7 +71,6 @@ export async function loadPlugins() {
   } catch {}
 }
 
-// handler.command puede ser RegExp, string o array de ambos
 function matchCommand(plugin, command) {
   const test = c => {
     if (c instanceof RegExp) {
@@ -84,7 +83,6 @@ function matchCommand(plugin, command) {
   return Array.isArray(c) ? c.some(test) : test(c)
 }
 
-// Reacciones (.on reaction): un emoji al azar, máx. 1 cada 5 s por chat
 const reacciones = ['😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😌', '😍', '🥰', '😘', '😋', '😜', '🤪', '🌟', '🤓', '😎', '🤩', '🥳', '😏', '💫', '🥺', '😭', '😤', '🤯', '😳', '😱', '🤗', '🤔', '🫣', '🤭', '🤖', '🍭', '🤫', '😐', '😬', '🙄', '😴', '🥴', '🤑', '🤠', '😈', '👻', '😺', '😹', '😻', '🫶', '👍', '✌️', '🙏', '🫂', '🗿', '✨', '⚡', '🔥', '🌈', '❤️', '💜', '🖤', '💔', '💕', '💋', '👑', '🍟', '🍓', '🌸']
 const regexReaccion = /(ción|dad|aje|oso|izar|mente|pero|tion|age|ous|ate|and|but|ify|ai|yuki|a|s)/i
 const lastReaction = new Map()
@@ -119,7 +117,6 @@ export async function handler(sock, raw) {
     if (user.banned && !m.isOwner) return
     if (settings.self && !m.isOwner) return
 
-    // .off bot: en ese grupo el bot no hace nada; solo deja pasar el .on bot de admins y owner
     if (m.isGroup && chat.bot === false && !((m.isOwner || m.isAdmin) && esOnBot(m.text))) return
 
     if (m.isGroup && chat.muted?.[m.sender] && m.isBotAdmin && !m.isAdmin && !m.isOwner) {
@@ -132,7 +129,6 @@ export async function handler(sock, raw) {
 
     if (m.isGroup && chat.modoadmin && !m.isAdmin && !m.isOwner) return
 
-    // handler.before: revisa todos los mensajes; si devuelve true, el mensaje ya se atendió
     for (const plugin of Object.values(global.plugins)) {
       if (typeof plugin.before !== 'function') continue
       try {
@@ -161,11 +157,9 @@ export async function handler(sock, raw) {
     const plugin = Object.values(global.plugins).find(p => matchCommand(p, command))
     if (!plugin) return
 
-
     const error = validatePlugin({ plugin, m, user, chat, settings, usedPrefix })
     if (error) return m.reply(error)
 
-    // Cooldown antes de cobrar, para no cobrar si todavía toca esperar
     const cd = plugin.cooldown
     const prevStamp = cd ? user[cd.key] || 0 : 0
     if (cd) {
@@ -175,14 +169,12 @@ export async function handler(sock, raw) {
       }
     }
 
-    // Cobro: handler.coins y handler.diamonds (los diamantes pueden depender de lo que se escribió)
     const cobro = { coins: plugin.coins || 0, diamonds: precioDe(plugin, m, { text, args, command }) }
     const ecoError = processEconomy(user, cobro, usedPrefix)
     if (ecoError) return m.reply(ecoError)
 
     if (cd) user[cd.key] = Date.now()
 
-    // Si el plugin falla o devuelve false, se devuelve lo cobrado y el cooldown
     const undo = () => {
       refund(user, cobro)
       if (cd) user[cd.key] = prevStamp
@@ -220,7 +212,6 @@ export async function handler(sock, raw) {
 
     if (cobro.diamonds) await m.reply(mensajeCobro(cobro.diamonds, user.diamonds))
 
-    // La exp se suma siempre; con autolevelup apagado en el grupo, se sube con .levelup
     const exp = plugin.exp ?? economia.expComando
     if (chat.autolevelup) {
       const lvl = addExp(user, exp)

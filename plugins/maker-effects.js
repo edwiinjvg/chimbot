@@ -6,7 +6,6 @@ import { getTarget } from '../lib/simple.js'
 
 const api = 'https://api.some-random-api.com/canvas/'
 
-// Efectos sobre una foto: comando -> ruta de la API
 const efectosFoto = {
   simp: 'misc/simpcard',
   horny: 'misc/horny',
@@ -26,7 +25,6 @@ const efectosFoto = {
 }
 const aliasFoto = { simpcard: 'simp', jail: 'carcel', preso: 'carcel', comrade: 'comunista', heart: 'corazon', gris: 'byn', blur: 'borroso', pixel: 'pixelar' }
 
-// Efectos con texto: comando -> ruta (el texto y el nombre los pone el bot)
 const efectosTexto = {
   tweet: 'misc/tweet',
   ytcomment: 'misc/youtube-comment',
@@ -39,7 +37,6 @@ const aliasTexto = { tuit: 'tweet', comentario: 'ytcomment', stupid: 'estupido',
 const esImagen = x => x && /^image\//.test(x.mimetype || '')
 let linkPorDefecto = null
 
-// Link (en catbox) de la foto a usar: la imagen mandada/citada, o la foto de perfil de la persona
 async function linkFoto(conn, m, who) {
   const src = esImagen(m) ? m : esImagen(m.quoted) ? m.quoted : null
   let buffer = null
@@ -52,7 +49,6 @@ async function linkFoto(conn, m, who) {
     if (linkPorDefecto) return linkPorDefecto
     buffer = defaultProfilePic()
   }
-  // La API solo acepta jpg/png (los stickers son webp)
   const png = await sharp(buffer).resize(512, 512, { fit: 'inside', withoutEnlargement: true }).png().toBuffer()
   const { url } = await subirArchivo(png, 'foto.png', 'image/png')
   if (porDefecto) linkPorDefecto = url
@@ -67,7 +63,6 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
   const foto = aliasFoto[cmd] || (efectosFoto[cmd] ? cmd : null)
   const conTexto = aliasTexto[cmd] || (efectosTexto[cmd] ? cmd : null)
 
-  // En los de texto, la persona es la mencionada o la del mensaje citado; si no, tú
   const who = m.pn(getTarget(m, '') || m.sender)
   let params = {}
   if (conTexto) {

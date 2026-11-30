@@ -1,4 +1,3 @@
-// Textos personalizados de bienvenida y despedida (se guardan en chat.welcomeMessage / byeMessage)
 let handler = async (m, { text, command, chat }) => {
   if (!text) {
     return m.reply('_Escribe el mensaje que quieres guardar._\n_Puedes usar @user para mencionar al usuario y @group para mencionar el nombre del grupo._')

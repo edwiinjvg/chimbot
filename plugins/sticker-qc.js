@@ -3,7 +3,6 @@ import { createSticker } from '../lib/sticker.js'
 
 const fotoPorDefecto = 'https://telegra.ph/file/320b066dc81928b782c7b.png'
 
-// Nombre registrado, o el del perfil de WhatsApp, o el número
 const nameOf = (jid, fallback = '') =>
   global.db.data.users[jid]?.name || fallback || jidNumber(jid)
 

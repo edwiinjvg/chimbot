@@ -1,14 +1,11 @@
 let handler = async (m, { conn, text, command, participants }) => {
   switch (command) {
-
-    // Borra el mensaje al que respondes
     case 'del':
     case 'delete':
     case 'borrar':
       if (!m.quoted) return m.reply('_Responde a un mensaje para borrarlo._')
       return conn.sendMessage(m.chat, { delete: m.quoted.key })
 
-    // Etiqueta a todos sin mostrar los @
     case 'hidetag':
     case 'tag':
     case 'ht':
@@ -27,7 +24,6 @@ let handler = async (m, { conn, text, command, participants }) => {
       }
     }
 
-    // Reestablece el enlace de invitación
     case 'resetlink':
     case 'revoke':
       try {

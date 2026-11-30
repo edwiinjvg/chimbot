@@ -8,7 +8,6 @@ let handler = async (m, { conn, args, participants }) => {
   const topText = args.join(' ')
   if (!topText) return m.reply('_Escribe un texto para tu top._')
 
-  // Con menos de 10 miembros se repiten; con 10 o más se mezclan sin repetir
   let top10 = []
   if (participants.length < 10) {
     for (let i = 0; i < 10; i++) top10.push(participants[Math.floor(Math.random() * participants.length)])

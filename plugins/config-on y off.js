@@ -1,7 +1,6 @@
 import { chatFeatures, botFeatures, featureAliases, featureMenu } from '../lib/features.js'
 import { caja, separador } from '../lib/helpers/caja.js'
 
-// Orden y nombres visibles: featureMenu en lib/features.js (las que no estén ahí salen al final)
 const orden = featureMenu.map(([f]) => f)
 const nombreVisible = Object.fromEntries(featureMenu)
 const mostrar = f => nombreVisible[f] ?? f
@@ -37,7 +36,6 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
     return m.reply(`- _La variable *"${type}"* no existe o no se puede modificar._\n${disponibles}`)
   }
 
-  // Las del bot son globales y solo las toca el owner; las del grupo, los admins
   if (isBot && !m.isOwner) return m.reply(global.messages.owner)
 
   if (isChat) {

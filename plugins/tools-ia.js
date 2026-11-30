@@ -1,5 +1,3 @@
-// .ia <pregunta>: responde con Gemini (Google). La key y los modelos van en global.ia de config.js
-// .iavoz <pregunta>: lo mismo, pero la respuesta llega como nota de voz
 import fs from 'fs'
 import os from 'os'
 import path from 'path'
@@ -13,7 +11,7 @@ const api = 'https://generativelanguage.googleapis.com/v1beta/models'
 const modelosVoz = ['gemini-2.5-flash-preview-tts', 'gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts']
 const voz = 'Puck'
 const maxImagen = 8 * 1024 * 1024
-const memoria = new Map() // usuario -> { turnos, hasta }
+const memoria = new Map()
 const duracionMemoria = 30 * 60 * 1000
 const maxTurnos = 10
 const ocupados = new Set()
@@ -36,8 +34,6 @@ Reglas:
 - Si alguien está mal de verdad (triste, en peligro, algo serio), deja la recocha y responde con respeto.
 - Si te preguntan por tus comandos, di que usen el menú.`
 
-// Para que no suene forzado, el bot decide al azar si esta respuesta lleva insulto y XD.
-// Las instrucciones de arriba no nombran insultos: si los nombraran, la IA los metería en todas las respuestas.
 const insultos = ['caremonda', 'careverga', 'vaya y coma monda', 'mamaguevo', 'nojoda', 'idiota', 'bobo', 'pendejo', 'marica', 'gonorrea', 'malparido']
 const alAzar = lista => lista[Math.floor(Math.random() * lista.length)]
 const tonoDelMensaje = () => {
@@ -53,14 +49,12 @@ const tonoDelMensaje = () => {
   return { texto, risa }
 }
 
-// Risa de teclado en mayúsculas, tipo JAJAJSJKJAJASJAJ (a veces se cuela una S o una K)
 const risaJaja = () => {
   let s = 'JA'
   const largo = 8 + Math.floor(Math.random() * 9)
   while (s.length < largo) {
     const normal = s.length % 2 === 0 ? 'J' : 'A'
     const r = Math.random()
-    // Una S o K suelta de vez en cuando, nunca dos seguidas
     s += /[SK]$/.test(s) || r > 0.22 ? normal : r < 0.14 ? 'S' : 'K'
   }
   return s
@@ -68,8 +62,6 @@ const risaJaja = () => {
 const risaXD = () => 'XD' + 'D'.repeat(Math.floor(Math.random() * 4))
 const nuevaRisa = () => Math.random() < 0.45 ? risaJaja() : risaXD()
 
-// La IA no siempre hace caso con la risa, así que el bot la arregla al final:
-// si le tocaba reír, cada risa se cambia por un XD o un JAJAJSJK al azar; si no, se quitan las risas y los :v
 const risaRegex = /(?<!\p{L})(?:a?j[ajskáéíei]{3,}|js(?:js)+|xd+)(?!\p{L})/giu
 const ajustarRisa = (t, risa) => risa
   ? t.replace(risaRegex, nuevaRisa)
@@ -94,7 +86,6 @@ async function preguntar(modelo, contents, espera, sistema) {
   return texto
 }
 
-// Respaldo con Groq (API compatible con OpenAI). Solo texto: no entiende imágenes
 async function preguntarGroq(modelo, contents, espera, sistema) {
   const messages = [
     { role: 'system', content: sistema },
@@ -108,7 +99,6 @@ async function preguntarGroq(modelo, contents, espera, sistema) {
   })
   const json = await res.json().catch(() => ({}))
   if (!res.ok) throw Object.assign(new Error(json.error?.message || `HTTP ${res.status}`), { status: res.status })
-  // Algunos modelos piensan en voz alta entre <think></think>: eso no se manda
   const texto = (json.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim()
   if (!texto) throw Object.assign(new Error('sin respuesta'), { status: 0 })
   return texto
@@ -116,8 +106,6 @@ async function preguntarGroq(modelo, contents, espera, sistema) {
 
 const keyMala = e => (e.status === 400 && /api key/i.test(e.message)) || e.status === 401 || e.status === 403
 
-// Orden: Gemini principal (2 intentos, casi siempre responde) -> Groq (rápido y con mucha cuota) -> los demás de Gemini.
-// Los de respaldo de Gemini van de últimos y con poco tiempo porque cuando están saturados se quedan pegados.
 async function responder(contents, tono) {
   const sistema = `${instrucciones()}\n\n${tono}`
   const conImagen = contents.some(c => c.parts.some(p => p.inline_data))
@@ -129,7 +117,7 @@ async function responder(contents, tono) {
     ...gemini.slice(1).map(m => ['gemini', m, 12_000])
   ]
   const fallos = []
-  const descartados = new Set() // proveedores con la key mala
+  const descartados = new Set()
   let ultimo = new Error('no hay modelos configurados')
   for (const [i, [proveedor, modelo, espera]] of intentos.entries()) {
     if (descartados.has(proveedor)) continue
@@ -151,13 +139,10 @@ async function responder(contents, tono) {
   throw ultimo
 }
 
-// El acento solo se le pide al 2.5, que entiende "estilo: texto" sin leerlo (y sin esa frase falla con textos cortos).
-// Los 3.x a veces leen la instrucción en voz alta, así que a ellos se les manda solo el texto.
 const conEstilo = (modelo, texto) => /gemini-2\.5/.test(modelo)
   ? `Dilo en español con acento colombiano costeño, relajado: ${texto}`
   : texto
 
-// Texto -> audio con los modelos de voz de Gemini (devuelve wav o PCM crudo según el modelo)
 async function hablar(texto) {
   let ultimo
   for (const modelo of modelosVoz) {
@@ -183,7 +168,6 @@ async function hablar(texto) {
   throw ultimo
 }
 
-// wav o PCM -> nota de voz de WhatsApp (ogg/opus)
 async function aNotaDeVoz({ datos, mime }) {
   const id = crypto.randomUUID()
   const entrada = path.join(os.tmpdir(), `${id}.audio`)
@@ -203,7 +187,6 @@ async function aNotaDeVoz({ datos, mime }) {
   }
 }
 
-// Lo que se va a decir en voz alta: sin formato, sin XD ni :v, y las risas como "jajaja"
 const paraVoz = t => t
   .replace(risaRegex, 'jajaja')
   .replace(/:v\b/gi, '')
@@ -223,7 +206,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   const src = /^image\//.test(m.mimetype || '') ? m : /^image\//.test(m.quoted?.mimetype || '') ? m.quoted : null
   let pregunta = (text || '').trim()
-  // Respondiendo a un mensaje de texto, ese texto va como contexto
   if (m.quoted?.text && !src) pregunta = `${pregunta}\n\n(Mensaje citado: "${m.quoted.text.slice(0, 1500)}")`.trim()
 
   if (!pregunta && !src) {
@@ -262,13 +244,11 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
       : ''
     const respuesta = ajustarRisa(await responder([...turnos, { role: 'user', parts: partes }], tono.texto + extraVoz), tono.risa)
 
-    // En la memoria se guarda solo el texto (las imágenes pesan mucho)
     turnos.push({ role: 'user', parts: [{ text: src ? `[envió una imagen] ${pregunta}` : pregunta }] }, { role: 'model', parts: [{ text: respuesta }] })
     memoria.set(m.sender, { turnos: turnos.slice(-maxTurnos * 2), hasta: Date.now() + duracionMemoria })
 
     if (conVoz) {
       const dicho = paraVoz(respuesta)
-      // Primero la voz de Gemini (más natural, ~30 al día); si falla o se acabó la cuota, la de Google Translate (sin límite)
       let audio = null
       let fallo
       for (const voz of [() => hablar(dicho), async () => ({ datos: await vozGoogle(dicho, 'es'), mime: 'audio/mpeg' })]) {
@@ -283,7 +263,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         await conn.sendMessage(m.chat, { audio, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
         return
       }
-      // Si ninguna voz funcionó, al menos llega la respuesta escrita
       console.error('❌ iavoz:', fallo?.code === 'ENOENT' ? 'ffmpeg no está instalado' : fallo?.message.slice(0, 150))
     }
     await m.reply(respuesta.replace(/\*\*(.+?)\*\*/g, '*$1*'))

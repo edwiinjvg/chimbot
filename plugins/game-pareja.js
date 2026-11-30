@@ -3,7 +3,6 @@ import { initUser } from '../lib/database.js'
 import { pendienteDe } from '../lib/pendientes.js'
 import { caja } from '../lib/helpers/caja.js'
 
-// Propuestas pendientes (se pierden al reiniciar; duran 1 minuto)
 const pendingProposals = new Map()
 const tiempoPropuesta = 60 * 1000
 
@@ -58,7 +57,6 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
   if (['aceptar', 'rechazar'].includes(command)) {
     const proposal = [...pendingProposals.values()].find(p => p.target === m.sender)
     if (!proposal) {
-      // Si no hay propuesta de pareja, puede ser otra cosa pendiente (un reto de apuesta, una raspadita...)
       const pendiente = pendienteDe(m.sender)
       if (pendiente) {
         return command === 'aceptar' ? pendiente.aceptar(conn, m, usedPrefix) : pendiente.rechazar(conn, m, usedPrefix)

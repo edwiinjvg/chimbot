@@ -1,5 +1,3 @@
-// .crear <descripción>: genera una imagen con IA (FLUX en Cloudflare Workers AI, gratis ~170 al día)
-// La cuenta y el token van en global.ia.cloudflare de config.js
 import { precios } from '../lib/economia.js'
 
 const modeloImagen = '@cf/black-forest-labs/flux-1-schnell'
@@ -12,7 +10,6 @@ const revisar = `Recibes la descripción de una imagen que alguien quiere genera
 - "adulto": true si pide desnudos, contenido sexual o pornográfico.
 - "menores": true si en la imagen sale algún niño, niña o menor de edad.`
 
-// Traduce y revisa el pedido con la IA de texto (Groq primero porque es más rápido; si no, Gemini)
 async function prepararPedido(texto) {
   const ia = global.ia || {}
   const intentos = []
@@ -45,7 +42,6 @@ async function prepararPedido(texto) {
   return { prompt: texto, adulto: false, menores: false, revisado: false }
 }
 
-// Por si la IA de texto no pudo revisar el pedido
 const pareceAdulto = t => /\b(desnud|porn|sex|tetas|culo|pene|verga|vagina|nude|naked|nsfw|hentai|xxx)/i.test(t)
 
 let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
@@ -77,12 +73,10 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
     const pedido = await prepararPedido(texto)
     const adulto = pedido.adulto || (!pedido.revisado && pareceAdulto(texto))
 
-    // Nunca: contenido sexual con menores
     if (adulto && pedido.menores) {
       await m.reply('_Eso no lo voy a hacer._')
       return false
     }
-    // Contenido +18: solo con .on nsfw y para registrados mayores de edad, como los demás comandos +18
     if (adulto && !(m.isGroup && chat?.nsfw)) {
       await m.reply(global.messages.nsfw)
       return false
@@ -101,7 +95,6 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
     const json = await res.json().catch(() => ({}))
     if (!json.result?.image) {
       const error = (json.errors || []).map(e => `${e.code}: ${e.message}`).join(' | ') || `HTTP ${res.status}`
-      // Cloudflare tiene su propio filtro y no genera nada que considere +18 (aunque el grupo tenga nsfw)
       if (/nsfw/i.test(error)) {
         await m.reply('_No puedo generar esa imagen, el generador la bloqueó por contenido +18. Prueba describiéndola de otra forma._ 🚫')
         return false

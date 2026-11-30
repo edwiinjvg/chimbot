@@ -1,7 +1,6 @@
 import { getTarget, isBotJid, tag } from '../lib/simple.js'
 import { isOwnerJid, isParticipantAdmin, isGroupOwnerJid } from '../lib/permissions.js'
 
-// Los silenciados se guardan por grupo: chat.muted[jid]. El handler borra sus mensajes.
 let handler = async (m, { conn, text, command, chat, participants, groupMetadata }) => {
   const isMute = ['mute', 'mutar', 'silenciar'].includes(command)
 

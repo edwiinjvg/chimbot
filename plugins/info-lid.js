@@ -1,7 +1,6 @@
 let handler = async (m, { conn }) => {
   await m.react('🛰️')
 
-  // Id tal cual lo manda WhatsApp (el del citado, o el tuyo)
   const objetivo = m.quoted?.key.participant || m.key.participant || m.key.remoteJid
 
   const esLID = objetivo.endsWith('@lid')

@@ -2,8 +2,6 @@ import { getTarget, tag } from '../lib/simple.js'
 import { leerDatos } from '../lib/helpers/data.js'
 import { categorias, enviarCategoria, compartidos } from '../lib/helpers/nsfw.js'
 
-// +18: solo se usa en grupos con "nsfw" activado (.on nsfw) y por usuarios registrados con 18 años o más.
-// comando(s) -> [clave en storage/data/acciones-nsfw.json, texto]
 const accionesNsfw = [
   [['fuck', 'follar', 'coger'], 'fuck', (a, b) => `- _*${a}* se cogió bien duro a *${b}*_ 🥵`],
   [['anal', 'culiar'], 'anal', (a, b) => `- _*${a}* le partió el culo a *${b}*_ 🍑`],
@@ -19,7 +17,6 @@ const accionesNsfw = [
 let handler = async (m, { conn, usedPrefix, command, user }) => {
   const who = m.pn(getTarget(m, ''))
 
-  // .yuri, .lesbianas y .cum sin mencionar a nadie: se manda una foto de esa categoría (lib/helpers/nsfw.js)
   const categoria = compartidos.includes(command) && categorias()[command]
   if (!who && categoria) {
     if (!(await enviarCategoria(conn, m, categoria, user, usedPrefix))) return false
@@ -34,7 +31,6 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
   const [, key, texto] = accionesNsfw.find(([cmds]) => cmds.includes(command))
   const caption = texto(tag(m.sender), tag(who))
 
-  // Los videos están en storage/data/acciones-nsfw.json (se pueden editar sin reiniciar).
   const videos = leerDatos('acciones-nsfw', {})[key] ?? []
   if (!videos.length) return m.reply(caption, { mentions: [m.sender, who] })
   const videoUrl = videos[Math.floor(Math.random() * videos.length)]

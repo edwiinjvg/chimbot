@@ -3,7 +3,7 @@ import { createRequire } from 'module'
 import { getBuffer, getJson } from '../lib/helpers/http.js'
 
 const sharp = createRequire(import.meta.url)('sharp')
-const api = 'https://www.tikwm.com/api' // API pública y gratis de un tercero (la misma de las fotos de .tiktok)
+const api = 'https://www.tikwm.com/api'
 const maxHistorias = 10
 
 const link = u => (u?.startsWith('/') ? `https://www.tikwm.com${u}` : u)
@@ -14,7 +14,6 @@ async function tikwm(ruta) {
   return res.data
 }
 
-// Manda una historia (video o fotos) tal como la entrega tikwm
 async function mandarHistoria(conn, m, h) {
   if (h.images?.length) {
     for (const foto of h.images) {
@@ -26,7 +25,6 @@ async function mandarHistoria(conn, m, h) {
   }
 }
 
-// .ttstory <usuario>: todas las historias activas de la cuenta | .ttstory <link>: esa historia
 let handler = async (m, { conn, args, usedPrefix, command }) => {
   const entrada = (args[0] || '').trim()
   if (!entrada) {

@@ -2,11 +2,6 @@ import { precios, siHayTexto } from '../lib/economia.js'
 import { getJson, getBuffer } from '../lib/helpers/http.js'
 import { publicacion, avisoPrivado } from '../lib/helpers/ytdlp.js'
 
-// Twitter / X: fotos, videos y GIFs de tweets públicos, en el mismo orden del tweet.
-// Se usa el servicio de los tweets insertados en otras páginas (cdn.syndication.twimg.com), que da todo sin iniciar sesión;
-// yt-dlp no da las fotos, así que solo se usa si ese servicio falla.
-
-// El "token" que pide el servicio se calcula con el id del tweet (igual que el widget oficial)
 const token = id => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '')
 
 async function mediosTweet(id) {
@@ -43,7 +38,6 @@ let handler = async (m, { conn, args }) => {
   } catch (e) {
     console.error('❌ twitter:', e.message)
     if (e.privado) await m.reply(avisoPrivado('X'))
-    // Los tweets +18 también caen aquí: X no los muestra sin iniciar sesión
     else if (/ningún elemento/.test(e.message)) await m.reply('_Ese tweet no tiene fotos ni videos, ya no existe o tiene contenido +18 (X no deja descargarlo sin iniciar sesión)._')
     else await m.reply(global.messages.error)
     return false

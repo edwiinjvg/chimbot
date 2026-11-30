@@ -1,6 +1,5 @@
 import { execSync } from 'child_process'
 
-// git pull: trae lo último de GitHub
 let handler = async (m) => {
   await m.espera()
   try {

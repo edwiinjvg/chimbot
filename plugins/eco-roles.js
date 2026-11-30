@@ -1,7 +1,6 @@
 import { rolesByLevel } from '../lib/level.js'
 import { caja } from '../lib/helpers/caja.js'
 
-// Lista de roles y el nivel que se necesita para cada uno; marca el rol actual del usuario
 let handler = async (m, { user }) => {
   const lineas = rolesByLevel.map(({ level, role }) =>
     ` _*${role}*_ → _nivel ${level}_${user.role === role ? ' 👈' : ''}`)

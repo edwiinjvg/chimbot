@@ -1,7 +1,6 @@
 import { getTarget, tag } from '../lib/simple.js'
 import { leerDatos, elegirSinRepetir } from '../lib/helpers/data.js'
 
-// Las verdades y los retos están en storage/data/verdadreto.json
 let handler = async (m, { conn, text, command }) => {
   let tipo = command === 'verdad' ? 'verdad' : command === 'reto' ? 'reto' : null
   if (!tipo) tipo = Math.random() < 0.5 ? 'verdad' : 'reto'

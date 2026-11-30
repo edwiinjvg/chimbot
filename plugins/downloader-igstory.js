@@ -6,16 +6,9 @@ import { execFile } from 'child_process'
 import { promisify } from 'util'
 import { http } from '../lib/helpers/http.js'
 
-// Historias de Instagram: Instagram exige iniciar sesión para verlas, así que se piden a lolhuman.xyz,
-// que entra con sus propias cuentas. La key va en global.lolhuman de config.js (plan gratis: 10 al día)
 const run = promisify(execFile)
 const maxHistorias = 15
 
-// lolhuman manda varios links por historia:
-//  - fotos: la misma en muchos tamaños y recortes (etiqueta "regular_photo")
-//  - videos: la portada ("video_first_frame_thumbnail") + el mp4
-//  - fotos con música: la portada + un mp4 con la imagen quieta y la música
-// La etiqueta viene escondida en el parámetro efg del link.
 const etiqueta = link => {
   try {
     const efg = new URL(link).searchParams.get('efg')
@@ -27,7 +20,6 @@ const etiqueta = link => {
 const esPortada = link => /first_frame_thumbnail/i.test(etiqueta(link))
 const esVideo = link => /\.mp4(\?|$)/i.test(link)
 
-// De cada foto se deja la versión más grande y sin recortar (se agrupan por ig_cache_key)
 const claveHistoria = link => {
   try {
     const url = new URL(link)
@@ -41,7 +33,7 @@ const calidad = link => {
   try { stp = new URL(link).searchParams.get('stp') || '' } catch {}
   const recortada = /(^|_)c\d/.test(stp) ? -1e8 : 0
   const [, ancho, alto] = stp.match(/(?:^|_)[sp](\d+)x(\d+)/) || []
-  const tamaño = ancho ? Number(ancho) * Number(alto) : 1e7 // sin tamaño en el link = la original
+  const tamaño = ancho ? Number(ancho) * Number(alto) : 1e7
   return recortada + tamaño
 }
 const historias = links => {
@@ -53,8 +45,6 @@ const historias = links => {
   return [...grupos.values()]
 }
 
-// Un mp4 de historia puede ser un video de verdad o una foto con música (imagen quieta todo el tiempo).
-// Si es foto con música, devuelve esa imagen en jpg; si es video, devuelve null.
 async function fotoConMusica(video) {
   const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'igstory-'))
   try {
@@ -62,7 +52,6 @@ async function fotoConMusica(video) {
     await fs.promises.writeFile(entrada, video)
     const { stderr } = await run('ffmpeg', ['-hide_banner', '-nostats', '-i', entrada, '-map', '0:v:0', '-vf', 'freezedetect=n=0.003:d=0.5', '-f', 'null', '-'],
       { timeout: 60_000, maxBuffer: 10 * 1024 * 1024, windowsHide: true })
-    // Quieta desde el principio y nunca vuelve a moverse
     const inicio = Number(stderr.match(/freeze_start: ([\d.]+)/)?.[1])
     if (!(inicio <= 0.5) || /freeze_end/.test(stderr)) return null
 
@@ -74,8 +63,6 @@ async function fotoConMusica(video) {
   }
 }
 
-// Número de la historia a la que pertenece cada link (el mismo de instagram.com/stories/usuario/<número>).
-// Viene en base64 dentro de ig_cache_key; los mp4 no lo traen, pero siempre van justo después de su portada.
 const conNumero = links => {
   let anterior = null
   return links.map(link => {
@@ -90,8 +77,6 @@ const conNumero = links => {
   })
 }
 
-// Usuario (y número de historia, si es el link de una) desde "@usuario", "usuario" o un link:
-// instagram.com/usuario, instagram.com/stories/usuario o instagram.com/stories/usuario/<número>
 const leerPedido = texto => {
   const enlace = texto.match(/instagram\.com\/(?:stories\/)?([\w.]+)(?:\/(\d{10,}))?/i)
   const usuario = (enlace?.[1] || texto).replace(/^@/, '')
@@ -124,7 +109,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
       if (/limit|quota|habis|exceed/i.test(motivo) || res.status === 429) {
         await m.reply('_Se acabaron los pedidos de historias de hoy, inténtalo mañana._ ⏳')
       } else if (/private|privat|not found|tidak|no story|kosong|internal server/i.test(motivo)) {
-        // lolhuman responde "Internal server error" cuando la cuenta no tiene historias activas
         await m.reply(`_*@${usuario}* no tiene historias activas, es privada o no existe._`)
       } else {
         console.error('❌ igstory:', motivo.slice(0, 150))
@@ -134,7 +118,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     }
 
     let todos = (Array.isArray(json.result) ? json.result : []).filter(Boolean)
-    // Con el link de una historia se manda solo esa
     if (numero) {
       todos = conNumero(todos).filter(h => h.numero === numero).map(h => h.link)
       if (!todos.length) {

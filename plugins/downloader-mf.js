@@ -2,8 +2,6 @@ import { precios, siHayTexto } from '../lib/economia.js'
 import path from 'path'
 import { getText, http } from '../lib/helpers/http.js'
 
-// Mediafire: la página del archivo trae el link directo en el botón de descarga (href="https://download…mediafire.com/…")
-// o, en las páginas nuevas, escondido en base64 en data-scrambled-url
 const maxMb = 100
 
 const tipos = {

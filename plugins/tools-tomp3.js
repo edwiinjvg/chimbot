@@ -7,7 +7,6 @@ import { promisify } from 'util'
 const run = promisify(execFile)
 const maxMb = 100
 
-// Video, nota de voz, audio o documento de audio/video (el mensaje mismo o al que se responde)
 const esConvertible = x => x && (
   ['videoMessage', 'audioMessage'].includes(x.mtype) ||
   (x.mtype === 'documentMessage' && /^(audio|video)\//.test(x.mimetype || ''))
@@ -36,7 +35,6 @@ let handler = async (m, { conn }) => {
 
     await conn.sendMessage(m.chat, { audio: await fs.promises.readFile(salida), mimetype: 'audio/mpeg', fileName: 'audio.mp3', ptt: false }, { quoted: m })
   } catch (e) {
-    // Un video sin sonido no tiene nada que convertir
     if (/does not contain any stream|matches no streams|Output file is empty/i.test(e.stderr || e.message)) {
       await m.reply('_Ese video no tiene sonido._')
     } else {

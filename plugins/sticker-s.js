@@ -17,7 +17,6 @@ let handler = async (m, { conn }) => {
     return false
   }
 
-  // Solo el de video tarda (ffmpeg)
   if (isVideo) await m.espera()
 
   try {

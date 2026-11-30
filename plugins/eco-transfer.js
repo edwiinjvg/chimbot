@@ -2,7 +2,6 @@ import { getTarget, tag } from '../lib/simple.js'
 import { economia } from '../lib/economia.js'
 import { caja } from '../lib/helpers/caja.js'
 
-// Solo se pueden transferir monedas (los diamantes no se transfieren)
 const cfg = economia.transferMonedas
 
 let handler = async (m, { user, args, usedPrefix, command }) => {

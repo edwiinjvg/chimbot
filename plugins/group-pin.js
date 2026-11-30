@@ -1,9 +1,6 @@
-// .fijar [24h | 7d | 30d] respondiendo a un mensaje: lo fija en el grupo | .desfijar: lo desfija
-// WhatsApp solo deja fijar por 24 horas, 7 días o 30 días
 const duraciones = { 1: 86400, 7: 604800, 30: 2592000 }
-const porDefecto = 1 // 24 horas
+const porDefecto = 1
 
-// "24h", "1d", "1", "7d", "7", "30d", "30" -> días
 const leerDias = texto => {
   const t = (texto || '').toLowerCase().trim()
   if (!t) return porDefecto

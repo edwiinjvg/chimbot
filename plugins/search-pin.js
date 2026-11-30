@@ -3,8 +3,6 @@ import { sendMedias } from '../lib/helpers/media.js'
 import { descargar } from '../lib/helpers/ytdlp.js'
 import { precios } from '../lib/economia.js'
 
-// Descarga un pin por su link (también los cortos pin.it):
-// las fotos salen de la API de los widgets de Pinterest y los videos, con yt-dlp
 async function downloadPin(url) {
   let id = url.match(/pin\/(\d+)/)?.[1]
   if (!id) {
@@ -17,7 +15,6 @@ async function downloadPin(url) {
   const pin = info?.data?.[0]
   if (pin?.images && !pin.videos) {
     const mejor = Object.values(pin.images).sort((a, b) => b.width * b.height - a.width * a.height)[0].url
-    // Se intenta la imagen original; si no está con esa extensión, la de 564 px
     for (const link of [mejor.replace(/\/\d+x\//, '/originals/'), mejor]) {
       const res = await fetch(link, { signal: AbortSignal.timeout(30_000) })
       if (res.ok) return { video: false, buffer: Buffer.from(await res.arrayBuffer()) }
@@ -28,7 +25,6 @@ async function downloadPin(url) {
   return { video: true, buffer }
 }
 
-// Busca imágenes en Pinterest
 async function searchPins(query) {
   const q = encodeURIComponent(query)
   const data = encodeURIComponent(JSON.stringify({
@@ -65,7 +61,6 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
       return
     }
 
-    // El número del 1 al 5 al final es la cantidad ("gatos 3"); otros números son parte de la búsqueda ("iphone 15")
     const [, busqueda, numero] = text.trim().match(/^(.*?)(?:\s+([1-5]))?$/)
     const cantidad = numero ? Number(numero) : porDefecto
 
@@ -75,7 +70,6 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
       return false
     }
 
-    // Sin texto, para que WhatsApp las junte en un álbum (lo hace desde 4 seguidas)
     const medias = results.slice(0, Math.min(cantidad, maxResultados)).map(url => ({ type: 'image', url }))
     await sendMedias(conn, m.chat, medias, m)
   } catch (e) {
@@ -87,7 +81,6 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
 
 handler.command = ['pinterest', 'pin', 'pins']
 
-// Buscar es gratis; descargar un pin desde su link cuesta como las demás descargas
 handler.diamonds = (m, { text }) => text?.includes('https://') ? precios.descarga : 0
 
 export default handler

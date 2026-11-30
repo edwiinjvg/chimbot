@@ -6,18 +6,15 @@ import { economia } from '../lib/economia.js'
 
 const apuestaMinima = economia.apuestaMinima
 
-// Ventaja de la casa contra el bot (los retos entre usuarios son parejos)
 const ventaja = {
-  cf: 0.40,     // probabilidad de ganar a cara o sello
-  ruleta: 0.15, // si ibas a ganar, probabilidad de que la bola caiga en otro color
-  dado: 0.05,   // si ibas a ganar, probabilidad de que el bot saque el número más alto
-  ppt: 0.20     // si ibas a ganar, probabilidad de que el bot cambie a lo que te gana
+  cf: 0.40,
+  ruleta: 0.15,
+  dado: 0.05,
+  ppt: 0.20
 }
 
-// Segundos que se espera después de la animación antes de mandar el texto (en ms)
 const esperaGif = { cf: 2000, ruleta: 3500, dado: 3000, ppt: 3500 }
 
-// Reacción al mensaje cuando arranca cada juego
 const emojiJuego = { cf: '🪙', ruleta: '🎡', dado: '🎲', ppt: '✊' }
 
 const aliasJuegos = {
@@ -30,14 +27,12 @@ const aliasJuegos = {
 let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   const cmd = aliasJuegos[command]
 
-  // Con una mención (o respondiendo a alguien) se juega contra esa persona; si no, contra el bot.
-  // La ruleta siempre es contra el bot.
   const rival = cmd === 'ruleta' ? null : buscarRival(conn, m)
   const limpios = args.filter(a => !a.startsWith('@'))
   if (rival) {
     return retar(conn, m, { juego: cmd, rival, args: limpios, usedPrefix })
   }
-  args = limpios // si etiquetas al bot, se ignora la mención y se juega contra él
+  args = limpios
 
   const uso = {
     cf: `- _Usa *${usedPrefix}cf <cara|sello> <cantidad>* para apostar monedas._\n- _Contra otro usuario: *${usedPrefix}cf @usuario <cara|sello> <cantidad>*._`,
@@ -65,7 +60,6 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   let titulo, ancho, detalle
   let gif
 
-  // Cara o sello
   if (cmd === 'cf') {
     const gana = Math.random() < ventaja.cf
     const salio = gana ? eleccion : (eleccion === 'cara' ? 'sello' : 'cara')
@@ -77,11 +71,9 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     gif = `cf-${salio}`
   }
 
-  // Ruleta (0 verde, 1-7 rojo, 8-14 negro)
   if (cmd === 'ruleta') {
     const colorDe = n => n === 0 ? 'verde' : n <= 7 ? 'rojo' : 'negro'
     let numero = rand(0, 14)
-    // A veces la bola "se pasa" a otro color
     if (colorDe(numero) === eleccion && Math.random() < ventaja.ruleta) {
       while (colorDe(numero) === eleccion) numero = rand(0, 14)
     }
@@ -95,7 +87,6 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     gif = `ruleta-${numero}`
   }
 
-  // Dados (si empatan gana la casa)
   if (cmd === 'dado') {
     let tu = rand(1, 6)
     let bot = rand(1, 6)
@@ -108,17 +99,15 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     gif = `dado-${tu}-${bot}`
   }
 
-  // Piedra, papel o tijera
   if (cmd === 'ppt') {
     const emojis = { piedra: '🪨', papel: '📄', tijera: '✂️' }
     const leGanaA = { piedra: 'tijera', papel: 'piedra', tijera: 'papel' }
     const pierdeContra = { piedra: 'papel', papel: 'tijera', tijera: 'piedra' }
     let botElige = ['piedra', 'papel', 'tijera'][rand(0, 2)]
-    // A veces el bot "adivina" y cambia a lo que le gana a tu jugada
     if (leGanaA[eleccion] === botElige && Math.random() < ventaja.ppt) botElige = pierdeContra[eleccion]
     const gana = leGanaA[eleccion] === botElige
 
-    if (eleccion === botElige) premio = cantidad // empate: devuelve la apuesta
+    if (eleccion === botElige) premio = cantidad
     else if (gana) premio = cantidad * 2
 
     titulo = '   ✊ *「 PPT 」* ✌️'
