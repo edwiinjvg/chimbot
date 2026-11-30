@@ -2,7 +2,7 @@
   <img src="storage/img/menu.jpg" alt="ChimBot" width="85%">
 </p>
 
-<h1 align="center">𝓒𝓱𝓲𝓶𝓑𝓸𝓽 🪗</h1>
+<h1 align="center">𝓒𝓱𝓲𝓶𝓑𝓸𝓽 🌵</h1>
 
 <p align="center">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&duration=3000&pause=1200&color=CE1126&center=true&vCenter=true&width=600&lines=Bot+de+WhatsApp+multi-dispositivo+hecho+con+Baileys;Econom%C3%ADa%2C+casino+y+juegos;Stickers%2C+descargas+y+moderaci%C3%B3n+de+grupos" alt="Bot de WhatsApp creado con Baileys: economía, casino, juegos, stickers, descargas y moderación de grupos.">
@@ -27,10 +27,10 @@
 
 ---
 
-## Instalación en Windows 💻
+## 𝐈𝐍𝐒𝐓𝐀𝐋𝐀𝐂𝐈𝐎𝐍 𝐃𝐄 𝐖𝐈𝐍𝐃𝐎𝐖𝐒 💻
 
 <details>
-  <summary><b>Requisitos</b></summary>
+  <summary><b>𝑹𝒆𝒒𝒖𝒊𝒔𝒊𝒕𝒐𝒔</b></summary>
 <br>
 
 | Programa | Para qué | Descarga |
@@ -47,7 +47,7 @@
 </details>
 
 <details>
-  <summary><b>Pasos</b></summary>
+  <summary><b>𝑷𝒂𝒔𝒐𝒔</b></summary>
 <br>
 
 ```bash
@@ -62,7 +62,7 @@ cd chimbot
 npm install
 ```
 
-Abre `config.js`, pon el número del bot y el tuyo, y arráncalo:
+Abre `config.js`, pon el número del bot y del owner, y arráncalo:
 
 ```bash
 npm start
@@ -79,7 +79,7 @@ Te pregunta si quieres vincular con **código de 8 dígitos** o con **QR**. En W
 </details>
 
 <details>
-  <summary><b>Mantenerlo encendido con PM2</b></summary>
+  <summary><b>𝑴𝒂𝒏𝒕𝒆𝒏𝒆𝒓 𝒆𝒏𝒄𝒆𝒏𝒅𝒊𝒅𝒐 𝒄𝒐𝒏 𝑷𝑴𝟐</b></summary>
 <br>
 
 PM2 reinicia el bot solo si se cae y lo deja corriendo aunque cierres la terminal.
@@ -104,7 +104,7 @@ pm2 start index.js --name chimbot
 </details>
 
 <details>
-  <summary><b>Vincular otra vez (nuevo QR o código)</b></summary>
+  <summary><b>𝑽𝒊𝒏𝒄𝒖𝒍𝒂𝒓 𝒐𝒕𝒓𝒂 𝒗𝒆𝒛 (𝒏𝒖𝒆𝒗𝒐 𝑸𝑹 𝒐 𝒄ó𝒅𝒊𝒈𝒐)</b></summary>
 <br>
 
 Detén el bot, borra la carpeta `auth/` y arráncalo de nuevo:
@@ -123,13 +123,13 @@ npm start
 
 ---
 
-## Instalación en Android 📱
+## 𝐈𝐍𝐒𝐓𝐀𝐋𝐀𝐂𝐈𝐎𝐍 𝐃𝐄 𝐀𝐍𝐃𝐑𝐎𝐈𝐃 📱
 
 > [!WARNING]
 > **Todavía no está probado en Android.** Debería funcionar, pero `sharp` (stickers) a veces da problemas en Termux. Si algo falla, abre un [issue](https://github.com/edwiinjvg/chimbot/issues/new?labels=bug) con el error.
 
 <details>
-  <summary><b>Requisitos</b></summary>
+  <summary><b>𝑹𝒆𝒒𝒖𝒊𝒔𝒊𝒕𝒐𝒔</b></summary>
 <br>
 
 | Programa | Para qué | Descarga |
@@ -141,7 +141,7 @@ npm start
 </details>
 
 <details>
-  <summary><b>Pasos</b></summary>
+  <summary><b>𝑷𝒂𝒔𝒐𝒔</b></summary>
 <br>
 
 Dale permiso a Termux para usar el almacenamiento:
@@ -187,7 +187,7 @@ npm run pairing
 </details>
 
 <details>
-  <summary><b>Mantenerlo encendido</b></summary>
+  <summary><b>𝑴𝒂𝒏𝒕𝒆𝒏𝒆𝒓 𝒆𝒏𝒄𝒆𝒏𝒅𝒊𝒅𝒐</b></summary>
 <br>
 
 Evita que Android cierre Termux cuando apagas la pantalla:
@@ -207,7 +207,7 @@ cd ~/chimbot && npm start
 </details>
 
 <details>
-  <summary><b>Vincular otra vez (nuevo código)</b></summary>
+  <summary><b>𝑽𝒊𝒏𝒄𝒖𝒍𝒂𝒓 𝒐𝒕𝒓𝒂 𝒗𝒆𝒛 (𝒏𝒖𝒆𝒗𝒐 𝒄ó𝒅𝒊𝒈𝒐)</b></summary>
 <br>
 
 ```bash
@@ -220,6 +220,6 @@ cd ~/chimbot && rm -rf auth && npm run pairing
 
 ---
 
-## *Autor del bot* 
+## 𝐀𝐔𝐓𝐎𝐑 𝐃𝐄𝐋 𝐁𝐎𝐓 
 
 [![Edwin](https://github.com/edwiinjvg.png?size=100)](https://www.instagram.com/edwinnjvg)
