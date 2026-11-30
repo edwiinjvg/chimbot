@@ -30,7 +30,7 @@
 ## 𝐈𝐍𝐒𝐓𝐀𝐋𝐀𝐂𝐈𝐎𝐍 𝐃𝐄 𝐖𝐈𝐍𝐃𝐎𝐖𝐒 💻
 
 <details>
-  <summary><b>𝑹𝒆𝒒𝒖𝒊𝒔𝒊𝒕𝒐𝒔</b></summary>
+  <summary><b>𝐑𝐞𝐪𝐮𝐢𝐬𝐢𝐭𝐨𝐬</b></summary>
 <br>
 
 | Programa | Para qué | Descarga |
@@ -47,7 +47,7 @@
 </details>
 
 <details>
-  <summary><b>𝑷𝒂𝒔𝒐𝒔</b></summary>
+  <summary><b>𝐏𝐚𝐬𝐨𝐬</b></summary>
 <br>
 
 ```bash
@@ -79,7 +79,7 @@ Te pregunta si quieres vincular con **código de 8 dígitos** o con **QR**. En W
 </details>
 
 <details>
-  <summary><b>𝑴𝒂𝒏𝒕𝒆𝒏𝒆𝒓 𝒆𝒏𝒄𝒆𝒏𝒅𝒊𝒅𝒐 𝒄𝒐𝒏 𝑷𝑴𝟐</b></summary>
+  <summary><b>𝐌𝐚𝐧𝐭𝐞𝐧𝐞𝐫 𝐞𝐧𝐜𝐞𝐧𝐝𝐢𝐝𝐨 𝐜𝐨𝐧 𝐏𝐌𝟐</b></summary>
 <br>
 
 PM2 reinicia el bot solo si se cae y lo deja corriendo aunque cierres la terminal.
@@ -104,7 +104,7 @@ pm2 start index.js --name chimbot
 </details>
 
 <details>
-  <summary><b>𝑽𝒊𝒏𝒄𝒖𝒍𝒂𝒓 𝒐𝒕𝒓𝒂 𝒗𝒆𝒛 (𝒏𝒖𝒆𝒗𝒐 𝑸𝑹 𝒐 𝒄ó𝒅𝒊𝒈𝒐)</b></summary>
+  <summary><b>𝐕𝐢𝐧𝐜𝐮𝐥𝐚𝐫 𝐨𝐭𝐫𝐚 𝐯𝐞𝐳 (𝐧𝐮𝐞𝐯𝐨 𝐐𝐑 𝐨 𝐜ó𝐝𝐢𝐠𝐨)</b></summary>
 <br>
 
 Detén el bot, borra la carpeta `auth/` y arráncalo de nuevo:
@@ -129,7 +129,7 @@ npm start
 > **Todavía no está probado en Android.** Debería funcionar, pero `sharp` (stickers) a veces da problemas en Termux. Si algo falla, abre un [issue](https://github.com/edwiinjvg/chimbot/issues/new?labels=bug) con el error.
 
 <details>
-  <summary><b>𝑹𝒆𝒒𝒖𝒊𝒔𝒊𝒕𝒐𝒔</b></summary>
+  <summary><b>𝐑𝐞𝐪𝐮𝐢𝐬𝐢𝐭𝐨𝐬</b></summary>
 <br>
 
 | Programa | Para qué | Descarga |
@@ -141,7 +141,7 @@ npm start
 </details>
 
 <details>
-  <summary><b>𝑷𝒂𝒔𝒐𝒔</b></summary>
+  <summary><b>𝐏𝐚𝐬𝐨𝐬</b></summary>
 <br>
 
 Dale permiso a Termux para usar el almacenamiento:
@@ -187,7 +187,7 @@ npm run pairing
 </details>
 
 <details>
-  <summary><b>𝑴𝒂𝒏𝒕𝒆𝒏𝒆𝒓 𝒆𝒏𝒄𝒆𝒏𝒅𝒊𝒅𝒐</b></summary>
+  <summary><b>𝐌𝐚𝐧𝐭𝐞𝐧𝐞𝐫 𝐞𝐧𝐜𝐞𝐧𝐝𝐢𝐝𝐨</b></summary>
 <br>
 
 Evita que Android cierre Termux cuando apagas la pantalla:
@@ -207,7 +207,7 @@ cd ~/chimbot && npm start
 </details>
 
 <details>
-  <summary><b>𝑽𝒊𝒏𝒄𝒖𝒍𝒂𝒓 𝒐𝒕𝒓𝒂 𝒗𝒆𝒛 (𝒏𝒖𝒆𝒗𝒐 𝒄ó𝒅𝒊𝒈𝒐)</b></summary>
+  <summary><b>𝐕𝐢𝐧𝐜𝐮𝐥𝐚𝐫 𝐨𝐭𝐫𝐚 𝐯𝐞𝐳 (𝐧𝐮𝐞𝐯𝐨 𝐜ó𝐝𝐢𝐠𝐨)</b></summary>
 <br>
 
 ```bash
