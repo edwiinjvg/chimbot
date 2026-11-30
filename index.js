@@ -9,6 +9,7 @@ import makeWASocket, {
 import pino from 'pino'
 import qrcode from 'qrcode-terminal'
 import chalk from 'chalk'
+import cfonts from 'cfonts'
 import readline from 'readline'
 import fs from 'fs'
 
@@ -20,6 +21,23 @@ import { loadPlugins, handler } from './handler.js'
 import welcomeEvent from './lib/events/welcome.js'
 import { detectParticipants, detectGroup, detectStub } from './lib/events/detect.js'
 import { antideleteEvent } from './lib/events/antidelete.js'
+
+const coloresBanner = ['#FCD116', '#2F6FDE', '#CE1126']
+const anchoConsola = process.stdout.columns || 80
+const { string: banner } = cfonts.render('ChimBot', {
+  font: anchoConsola >= 66 ? 'block' : 'chrome',
+  align: 'center',
+  gradient: coloresBanner,
+  transitionGradient: true,
+  space: false
+})
+console.log('\n' + banner.replace(/^\n+|\n+$/g, '') + '\n')
+const lema = `Bot de WhatsApp · v${global.config.bot.version} · By Edwin`
+console.log(' '.repeat(Math.max(0, Math.floor((anchoConsola - lema.length) / 2))) + [
+  chalk.hex(coloresBanner[0])('Bot de WhatsApp'),
+  chalk.hex(coloresBanner[1])(`v${global.config.bot.version}`),
+  chalk.hex(coloresBanner[2])('By Edwin')
+].join(chalk.gray(' · ')) + '\n')
 
 const authDir = './auth'
 const logger = pino({ level: 'silent' })
