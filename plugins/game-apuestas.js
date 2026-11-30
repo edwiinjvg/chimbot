@@ -7,10 +7,11 @@ import { economia } from '../lib/economia.js'
 const apuestaMinima = economia.apuestaMinima
 
 const ventaja = {
-  cf: 0.43,
-  ruleta: 0.05,
+  cf: 0.46,
+  ruleta: 0,
   dado: 0,
-  ppt: 0.10
+  dadoAFavor: 0.08,
+  ppt: 0.05
 }
 
 const esperaGif = { cf: 2000, ruleta: 3500, dado: 3000, ppt: 3500 }
@@ -91,6 +92,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     let tu = rand(1, 6)
     let bot = rand(1, 6)
     if (tu > bot && Math.random() < ventaja.dado) [tu, bot] = [bot, tu]
+    else if (bot > tu && Math.random() < ventaja.dadoAFavor) [tu, bot] = [bot, tu]
     if (tu > bot) premio = cantidad * 2
 
     titulo = '   🎲 *「 DADOS 」* 🎲'
