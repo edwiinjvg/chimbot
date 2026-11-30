@@ -7,11 +7,12 @@ import { economia } from '../lib/economia.js'
 const apuestaMinima = economia.apuestaMinima
 
 const ventaja = {
-  cf: 0.46,
+  cf: 0.49,
   ruleta: 0,
+  ruletaAFavor: 0.05,
   dado: 0,
-  dadoAFavor: 0.08,
-  ppt: 0.05
+  dadoAFavor: 0.18,
+  ppt: 0
 }
 
 const esperaGif = { cf: 2000, ruleta: 3500, dado: 3000, ppt: 3500 }
@@ -77,6 +78,8 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     let numero = rand(0, 14)
     if (colorDe(numero) === eleccion && Math.random() < ventaja.ruleta) {
       while (colorDe(numero) === eleccion) numero = rand(0, 14)
+    } else if (eleccion !== 'verde' && colorDe(numero) !== eleccion && Math.random() < ventaja.ruletaAFavor) {
+      while (colorDe(numero) !== eleccion) numero = rand(1, 14)
     }
     const color = colorDe(numero)
     const emoji = { verde: '🟢', rojo: '🔴', negro: '⚫' }[color]

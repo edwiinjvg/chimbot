@@ -14,10 +14,10 @@ const triples = [
   ['sandia', '🍉', 4, 2.5],
   ['uva', '🍇', 3, 3.5],
   ['limon', '🍋', 2, 4.5],
-  ['cereza', '🍒', 1.5, 7]
+  ['cereza', '🍒', 1.5, 8]
 ]
 const probJackpot = 0.25
-const probPar = 12
+const probPar = 13
 
 const pares = [
   ['🍒', '🍒', '🍋'], ['🍋', '🍇', '🍋'], ['🍉', '🍉', '🔔'], ['⭐', '🍇', '🍇'],
