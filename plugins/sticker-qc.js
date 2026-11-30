@@ -1,12 +1,12 @@
 import { jidNumber } from '../lib/helpers/jid.js'
-import { createSticker } from '../lib/sticker.js'
+import { createSticker, autorSticker } from '../lib/sticker.js'
 
 const fotoPorDefecto = 'https://telegra.ph/file/320b066dc81928b782c7b.png'
 
 const nameOf = (jid, fallback = '') =>
   global.db.data.users[jid]?.name || fallback || jidNumber(jid)
 
-let handler = async (m, { conn, args }) => {
+let handler = async (m, { conn, args, user }) => {
   let texto
   if (args.length >= 1) {
     texto = args.join(' ')
@@ -50,7 +50,7 @@ let handler = async (m, { conn, args }) => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
     const json = await res.json()
-    const sticker = await createSticker(Buffer.from(json.result.image, 'base64'))
+    const sticker = await createSticker(Buffer.from(json.result.image, 'base64'), { ...autorSticker(m, user) })
 
     await conn.sendMessage(m.chat, { sticker }, { quoted: m })
   } catch (e) {

@@ -1,8 +1,8 @@
-import { textToSticker } from '../lib/sticker.js'
+import { textToSticker, autorSticker } from '../lib/sticker.js'
 
 const maxCaracteres = 100
 
-let handler = async (m, { conn, text, usedPrefix, command }) => {
+let handler = async (m, { conn, text, usedPrefix, command, user }) => {
   const texto = (text || m.quoted?.text || '').trim()
 
   if (!texto) {
@@ -15,7 +15,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   }
 
   try {
-    const sticker = await textToSticker(texto, { animado: command.startsWith('attp') })
+    const sticker = await textToSticker(texto, { animado: command.startsWith('attp'), ...autorSticker(m, user) })
     await conn.sendMessage(m.chat, { sticker }, { quoted: m })
   } catch (e) {
     console.error('❌ ttp:', e)

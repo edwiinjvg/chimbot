@@ -1,6 +1,6 @@
-import { addExif } from '../lib/sticker.js'
+import { addExif, cajaSticker, autorSticker } from '../lib/sticker.js'
 
-let handler = async (m, { conn, text }) => {
+let handler = async (m, { conn, text, user }) => {
   const q = m.quoted?.mtype === 'stickerMessage' ? m.quoted : m.mtype === 'stickerMessage' ? m : null
   if (!q) {
     await m.reply('_Responde a un sticker para cambiar el wm._')
@@ -8,8 +8,8 @@ let handler = async (m, { conn, text }) => {
   }
 
   let [packname, author] = text.split('|').map(v => v.trim())
-  if (!packname) packname = global.sticker.packname
-  if (!author) author = global.sticker.author
+  if (!packname) packname = cajaSticker(autorSticker(m, user))
+  if (!author) author = ''
 
   const sticker = addExif(await q.download(), packname, author)
   await conn.sendMessage(m.chat, { sticker }, { quoted: m })

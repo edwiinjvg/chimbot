@@ -1,4 +1,4 @@
-import { createSticker } from '../lib/sticker.js'
+import { createSticker, autorSticker } from '../lib/sticker.js'
 import { enviarStickerAudio, tieneSonido, maxSegundos } from '../lib/helpers/stickerAudio.js'
 
 const tiempoEspera = 60 * 1000
@@ -9,7 +9,7 @@ const esMedia = x => x && (x.mtype === 'stickerMessage' || /^(image|video)\//.te
 
 const avisoSeparado = '_No pude unir el sonido al sticker, así que te los mandé por separado._'
 
-let handler = async (m, { conn, usedPrefix, command }) => {
+let handler = async (m, { conn, usedPrefix, command, user }) => {
   const src = esMedia(m) ? m : esMedia(m.quoted) ? m.quoted : null
   if (!src) {
     await m.reply([
@@ -29,7 +29,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
   await m.espera()
   const buffer = await src.download()
   const esSticker = src.mtype === 'stickerMessage'
-  const webp = esSticker ? buffer : await createSticker(buffer, { isVideo: esVideo })
+  const webp = esSticker ? buffer : await createSticker(buffer, { isVideo: esVideo, ...autorSticker(m, user) })
   const animado = esSticker ? !!src.msg?.isAnimated : esVideo
 
   if (esVideo && !src.msg?.gifPlayback && await tieneSonido(buffer)) {
