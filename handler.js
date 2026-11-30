@@ -140,8 +140,8 @@ export async function handler(sock, raw) {
     if (user.banned && !m.isOwner) return
     if (settings.self && !m.isOwner) return
 
-    // .off bot: en ese grupo el bot no hace nada; solo deja pasar el .on bot del owner
-    if (m.isGroup && chat.bot === false && !(m.isOwner && esOnBot(m.text))) return
+    // .off bot: en ese grupo el bot no hace nada; solo deja pasar el .on bot de admins y owner
+    if (m.isGroup && chat.bot === false && !((m.isOwner || m.isAdmin) && esOnBot(m.text))) return
 
     if (m.isGroup && chat.muted?.[m.sender] && m.isBotAdmin && !m.isAdmin && !m.isOwner) {
       await sock.sendMessage(m.chat, { delete: m.key }).catch(() => {})
