@@ -1,4 +1,8 @@
+import fs from 'fs'
+import { fileURLToPath } from 'url'
 import { getJson } from '../lib/helpers/http.js'
+
+const banner = fileURLToPath(new URL('../storage/img/apk.jpg', import.meta.url))
 
 // Búsquedas pendientes por usuario (duran 1 hora)
 const sessions = new Map()
@@ -91,7 +95,10 @@ _*${i + 1}. ${v.name}*_
 
   const header = `- _Usa *${usedPrefix + command} <número>* para descargar un apk._ 📲\n\n_*Resultados para:* ${text}_\n\n`
 
-  await conn.sendMessage(m.chat, { text: header + caption }, { quoted: m })
+  // La lista va con la imagen de Aptoide (storage/img/apk.jpg); si no existe, solo el texto
+  await conn.sendMessage(m.chat, fs.existsSync(banner)
+    ? { image: fs.readFileSync(banner), caption: header + caption }
+    : { text: header + caption }, { quoted: m })
 
   clearTimeout(session?.timer)
   sessions.set(m.sender, {
