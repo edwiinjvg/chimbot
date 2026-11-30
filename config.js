@@ -2,7 +2,7 @@
 // Pon aquí tus números, con indicativo y sin + (ej. 573001234567).
 global.config = {
   bot: {
-    name: 'Chimbot',
+    name: 'ChimBot',
     version: '3.0.0',
     number: '' // número del bot (se sugiere al vincular con código)
   },
@@ -67,7 +67,7 @@ global.lolhuman = {
 
 // --- STICKERS ---
 global.sticker = {
-  packname: 'Chimbot',
+  packname: 'ChimBot',
   author: 'By Edwin'
 }
 

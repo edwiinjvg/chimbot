@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="storage/img/menu.jpg" alt="Chimbot" width="85%">
+  <img src="storage/img/menu.jpg" alt="ChimBot" width="85%">
 </p>
 
-<h1 align="center">Chimbot</h1>
+<h1 align="center">ChimBot</h1>
 
 <p align="center">
   <b>Bot de WhatsApp multi-dispositivo hecho con Baileys: economía, casino, juegos, stickers, descargas y moderación de grupos.</b>
