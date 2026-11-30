@@ -13,10 +13,7 @@ let handler = async (m, { args, usedPrefix, command }) => {
   const grupos = Object.keys(global.db.data.chats || {}).length
   resetDatabase()
 
-  return m.reply([
-    `- _Base de datos reiniciada: se borraron *${usuarios}* usuarios y *${grupos}* chats._ 🗑️`,
-    '- _Quedó una copia en *lib/database/database-respaldo.json* por si la necesitas._'
-  ].join('\n'))
+  return m.reply(`- _Base de datos reiniciada: se borraron *${usuarios}* usuarios y *${grupos}* chats._ 🗑️`)
 }
 
 handler.command = ['resetdb', 'borrardb']
