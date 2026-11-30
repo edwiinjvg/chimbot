@@ -126,9 +126,7 @@ async function startBot() {
       console.log(chalk.green('Bot conectado correctamente ✅'))
 
       const lids = await cargarLidsOwner(sock)
-      console.log(lids.length
-        ? chalk.green(`Owner reconocido también por su LID: ${lids.join(', ')}`)
-        : chalk.yellow('No se pudo averiguar el LID del owner; si no te reconoce, pon "lid" en config.js'))
+      if (!lids.length) console.log(chalk.yellow('No se pudo averiguar el LID del owner; si no te reconoce, pon "lid" en config.js'))
     }
 
     if (connection === 'close') {
