@@ -17,7 +17,7 @@ const tono = f => `asetrate=${Math.round(hz * f)},aresample=${hz},atempo=${(1 / 
 // Voces: idioma de Google (acento) + efecto de ffmpeg (opcional).
 // Para agregar una, se pone aquí: nombre: { idioma, efecto, desc }
 const vocesDisponibles = {
-  latino: { idioma: 'es', desc: 'Español latino (la normal)' },
+  latino: { idioma: 'es', desc: 'Español latino' },
   espana: { idioma: 'es-ES', desc: 'Español de España' },
   gringo: { idioma: 'en', desc: 'Acento gringo' },
   brasil: { idioma: 'pt', desc: 'Acento brasileño' },

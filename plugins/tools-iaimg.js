@@ -121,6 +121,6 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
   }
 }
 
-handler.command = ['crea', 'crear', 'dibuja', 'dibujar', 'dalle', 'imagina', 'genera', 'generar']
+handler.command = ['iaimg','crea', 'crear', 'dibuja', 'dibujar', 'dalle', 'imagina', 'genera', 'generar']
 
 export default handler

@@ -1,7 +1,7 @@
 let handler = async (m, { conn }) => {
   try {
     const code = await conn.groupInviteCode(m.chat)
-    return m.reply(`- _Enlace de invitación del grupo:_\n- \`\`\`https://chat.whatsapp.com/${code}\`\`\``)
+    return m.reply(`_Enlace de invitación del grupo:_\n\`\`\`https://chat.whatsapp.com/${code}\`\`\``)
   } catch (e) {
     console.error(e)
     return m.reply('_Ocurrió un error al intentar obtener el enlace._')

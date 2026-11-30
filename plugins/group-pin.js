@@ -1,4 +1,4 @@
-// .pin [24h | 7d | 30d] respondiendo a un mensaje: lo fija en el grupo | .unpin: lo desfija
+// .fijar [24h | 7d | 30d] respondiendo a un mensaje: lo fija en el grupo | .desfijar: lo desfija
 // WhatsApp solo deja fijar por 24 horas, 7 días o 30 días
 const duraciones = { 1: 86400, 7: 604800, 30: 2592000 }
 const porDefecto = 1 // 24 horas
@@ -13,7 +13,7 @@ const leerDias = texto => {
 }
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
-  const desfijar = /^un/.test(command)
+  const desfijar = /^(un|des)/.test(command)
 
   if (!m.quoted) {
     await m.reply(`_Responde al mensaje que quieres ${desfijar ? 'desfijar' : 'fijar'}._`)
@@ -38,7 +38,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
   }
 }
 
-handler.command = ['pin', 'fijar', 'unpin', 'desfijar']
+handler.command = ['fijar', 'desfijar']
 handler.group = true
 handler.admin = true
 handler.botAdmin = true

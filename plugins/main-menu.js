@@ -15,7 +15,7 @@ const seccionesMenu = [
   ]],
   [' 👥 *「 GRUPOS 」* 👥', [
     'open | .abrir', 'close | .cerrar', 'admin | .promote', 'unadmin | .demote', 'ban | .kick',
-    'hidetag | .tag', 'delete | .del', 'pin | .fijar', 'unpin | .desfijar', 'mute', 'unmute', 'warn', 'unwarn', 'warnlist',
+    'hidetag | .tag', 'delete | .del', 'fijar', 'desfijar', 'mute', 'unmute', 'warn', 'unwarn', 'warnlist',
     'setname', 'setdesc', 'setpp', 'setwelcome', 'setbye', 'resetlink', 'link', 'on', 'off'
   ]],
   [' 💰 *「 ECONOMÍA 」* 💰', [
@@ -52,10 +52,10 @@ const seccionesMenu = [
   ]],
   [' ⬇️ *「 DESCARGAS 」* ⬇️', [
     'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'igstory *<usuario>*', 'tiktok *<link>*', 'ttstory *<usuario>*', 'x *<link>*',
-    'pinterest *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', 'play2 *<texto>*'
+    'pin *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', 'play2 *<texto>*'
   ]],
   [' 🔎 *「 BUSCADORES 」* 🔎', [
-    'imagen *<texto>*', 'pinterest *<texto>*', 'ytsearch *<texto>*'
+    'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'ytsearch *<texto>*'
   ]]
 ]
 
