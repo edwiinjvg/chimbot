@@ -12,7 +12,6 @@ import { validatePlugin } from './lib/pluginValidator.js'
 import { economia, processEconomy, refund } from './lib/economia.js'
 
 import { storeMessage } from './lib/events/antidelete.js'
-import antiviewonceEvent from './lib/events/antiviewonce.js'
 import antilinkEvent from './lib/events/antilink.js'
 import antispamEvent from './lib/events/antispam.js'
 
@@ -130,7 +129,6 @@ export async function handler(sock, raw) {
 
     if (await antilinkEvent(sock, m)) return
     if (await antispamEvent(sock, m)) return
-    if (m.isGroup) antiviewonceEvent(sock, m)
 
     if (m.isGroup && chat.modoadmin && !m.isAdmin && !m.isOwner) return
 
