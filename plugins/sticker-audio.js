@@ -4,7 +4,7 @@ import { enviarStickerAudio, tieneSonido, maxSegundos } from '../lib/helpers/sti
 // Sticker que suena al tocarlo.
 //   Video con sonido -> usa el sonido del mismo video.
 //   Foto, sticker o video sin sonido -> el bot espera un audio o nota de voz.
-const tiempoEspera = 2 * 60 * 1000
+const tiempoEspera = 60 * 1000
 const pendientes = new Map() // `${chat}|${persona}` -> { webp, animado, timer }
 
 const clave = m => `${m.chat}|${m.sender}`
@@ -44,7 +44,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
   const timer = setTimeout(() => pendientes.delete(clave(m)), tiempoEspera)
   pendientes.set(clave(m), { webp, animado, timer })
 
-  await m.reply(`_Ahora manda un *audio o nota de voz* (máx. ${maxSegundos} s). Tienes 2 minutos._ 🎙️`)
+  await m.reply(`_Ahora manda un *audio o nota de voz* (máx. ${maxSegundos} s). Tienes 1 minuto._ 🎙️`)
 }
 
 // El audio que se estaba esperando (o una respuesta a un audio)
