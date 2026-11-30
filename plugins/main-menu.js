@@ -88,7 +88,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
   const p = usedPrefix
 
   const inicio = caja(null, [
-    ` _¡Hola, @${m.sender.split('@')[0]}! soy *${global.config.bot.name}*._ 🤖`,
+    ` _¡Hola, @${m.sender.split('@')[0]}! soy *${global.config.bot.name}*._`,
     ` ${saludo()}`,
     ` _Owner: ${ownerName()}_ 👑`,
     ` _Version: ${global.config.bot.version}_ ⚙️`,
