@@ -2,7 +2,6 @@ import sharp from 'sharp'
 import { nombreDe } from '../lib/simple.js'
 import { getBuffer } from '../lib/helpers/http.js'
 import { subirArchivo } from '../lib/helpers/upload.js'
-import { defaultProfilePic } from '../lib/helpers/ui.js'
 import { getTarget } from '../lib/simple.js'
 
 const api = 'https://api.some-random-api.com/canvas/'
@@ -35,24 +34,36 @@ const efectosTexto = {
 }
 const aliasTexto = { tuit: 'tweet', comentario: 'ytcomment', stupid: 'estupido', lied: 'mentiroso' }
 
-const esImagen = x => x && /^image\//.test(x.mimetype || '')
-let linkPorDefecto = null
+const esImagen = x => x && (/^image\//.test(x.mimetype || '') || x.mtype === 'stickerMessage')
+const tiempoReciente = 3 * 60_000
+const recientes = new Map()
 
-async function linkFoto(conn, m, who) {
-  const src = esImagen(m) ? m : esImagen(m.quoted) ? m.quoted : null
-  let buffer = null
-  if (src) buffer = await src.download()
-  else {
-    try { buffer = await getBuffer(await conn.profilePictureUrl(who, 'image')) } catch {}
+function guardarReciente(m) {
+  const ahora = Date.now()
+  for (const [clave, r] of recientes) if (ahora - r.hora > tiempoReciente) recientes.delete(clave)
+  recientes.set(`${m.chat}|${m.sender}`, { msg: m, hora: ahora })
+}
+
+function imagenReciente(m) {
+  const r = recientes.get(`${m.chat}|${m.sender}`)
+  return r && Date.now() - r.hora <= tiempoReciente ? r.msg : null
+}
+
+async function fotoPerfil(conn, jids) {
+  for (const jid of [...new Set(jids.filter(Boolean))]) {
+    try { return await getBuffer(await conn.profilePictureUrl(jid, 'image')) } catch {}
   }
-  const porDefecto = !buffer
-  if (porDefecto) {
-    if (linkPorDefecto) return linkPorDefecto
-    buffer = defaultProfilePic()
-  }
+  return null
+}
+
+async function linkFoto(conn, m, objetivo, mencionado) {
+  const src = esImagen(m) ? m : esImagen(m.quoted) ? m.quoted : !mencionado ? imagenReciente(m) : null
+  const buffer = src
+    ? await src.download()
+    : await fotoPerfil(conn, [objetivo, m.pn(objetivo), objetivo === m.sender && m.key.participant, objetivo === m.sender && m.key.participantAlt])
+  if (!buffer) return null
   const png = await sharp(buffer).resize(512, 512, { fit: 'inside', withoutEnlargement: true }).png().toBuffer()
   const { url } = await subirArchivo(png, 'foto.png', 'image/png')
-  if (porDefecto) linkPorDefecto = url
   return url
 }
 
@@ -61,7 +72,9 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
   const foto = aliasFoto[cmd] || (efectosFoto[cmd] ? cmd : null)
   const conTexto = aliasTexto[cmd] || (efectosTexto[cmd] ? cmd : null)
 
-  const who = m.pn(getTarget(m, '') || m.sender)
+  const mencionado = getTarget(m, '')
+  const objetivo = mencionado || m.sender
+  const who = m.pn(objetivo)
   let params = {}
   if (conTexto) {
     const escrito = text.replace(/@\d+/g, '').trim() || (conTexto !== 'mentiroso' && !m.mentionedJid?.length ? (m.quoted?.text || '').trim() : '')
@@ -86,7 +99,13 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
   await m.espera('🎨')
   try {
     const ruta = foto ? efectosFoto[foto] : efectosTexto[conTexto]
-    const query = new URLSearchParams({ ...params, avatar: await linkFoto(conn, m, who) })
+    const avatar = await linkFoto(conn, m, objetivo, !!mencionado)
+    if (!avatar) {
+      const quien = objetivo === m.sender ? 'tu foto de perfil' : `la foto de perfil de *${nombreDe(conn, m, who) || who.split('@')[0]}*`
+      await m.reply(`- _No pude ver ${quien}, puede que esté oculta._ 🙈\n- _Manda una imagen con *${usedPrefix + command}* o responde a una imagen._`)
+      return false
+    }
+    const query = new URLSearchParams({ ...params, avatar })
     const image = await getBuffer(`${api}${ruta}?${query}`, { timeout: 45_000 })
     await conn.sendMessage(m.chat, { image }, { quoted: m })
   } catch (e) {
@@ -97,5 +116,9 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
 }
 
 handler.command = [...Object.keys(efectosFoto), ...Object.keys(aliasFoto), ...Object.keys(efectosTexto), ...Object.keys(aliasTexto)]
+
+handler.before = m => {
+  if (!m.fromMe && esImagen(m)) guardarReciente(m)
+}
 
 export default handler
