@@ -11,7 +11,7 @@ let handler = async (m, { conn }) => {
   await conn.sendMessage(m.chat, { image: png }, { quoted: m })
 }
 
-handler.command = ['toimg', 'tojpg', 'toimage']
+handler.command = ['toimg', 'tojpg', 'toimage', 'jpg']
 handler.registered = true
 
 export default handler
