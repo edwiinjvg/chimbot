@@ -62,8 +62,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     // Las instrucciones van arriba (como en .apk), para que se vean sin bajar hasta el final de la lista
     const caption =
       `- _Usa *${p}yts <número>* para descargar el audio._ 🎵\n` +
-      `- _Usa *${p}yts2 <número>* para descargar el video._ 🎬\n` +
-      `- _Ejemplo: *${p}yts 1* o *${p}yts2 1*_\n\n` +
+      `- _Usa *${p}yts2 <número>* para descargar el video._ 🎬\n\n` +
       `- _*Resultados para:* ${text}_\n\n${lista}`
 
     if (fs.existsSync(banner)) {
