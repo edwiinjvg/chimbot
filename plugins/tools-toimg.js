@@ -12,6 +12,5 @@ let handler = async (m, { conn }) => {
 }
 
 handler.command = ['toimg', 'tojpg', 'toimage', 'jpg']
-handler.registered = true
 
 export default handler

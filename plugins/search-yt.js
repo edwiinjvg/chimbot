@@ -85,7 +85,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 }
 
 handler.command = [...comandosAudio, ...comandosVideo]
-handler.registered = true
 
 handler.diamonds = (m, { text, command }) => {
   const eleccion = leerEleccion(text)

@@ -23,6 +23,5 @@ let handler = async (m, { conn }) => {
 }
 
 handler.command = ['tovideo', 'tomp4', 'tovid', 'mp4']
-handler.registered = true
 
 export default handler
