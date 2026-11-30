@@ -1,10 +1,8 @@
 import { jidNumber } from '../lib/helpers/jid.js'
+import { nombreDe } from '../lib/simple.js'
 import { createSticker, autorSticker } from '../lib/sticker.js'
 
 const fotoPorDefecto = 'https://telegra.ph/file/320b066dc81928b782c7b.png'
-
-const nameOf = (jid, fallback = '') =>
-  global.db.data.users[jid]?.name || fallback || jidNumber(jid)
 
 let handler = async (m, { conn, args, user }) => {
   let texto
@@ -21,7 +19,7 @@ let handler = async (m, { conn, args, user }) => {
   }
 
   const quien = m.quoted ? m.pn(m.quoted.sender) : m.sender
-  const nombre = m.quoted ? nameOf(quien) : nameOf(quien, m.name)
+  const nombre = nombreDe(conn, m, quien) || jidNumber(quien)
   const fotoPerfil = await conn.profilePictureUrl(quien, 'image').catch(() => fotoPorDefecto)
 
   await m.espera()

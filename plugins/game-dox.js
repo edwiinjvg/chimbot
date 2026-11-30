@@ -1,4 +1,4 @@
-import { getTarget, isBotJid, rand, pick } from '../lib/simple.js'
+import { getTarget, nombreDe, rand, pick } from '../lib/simple.js'
 
 const esperar = ms => new Promise(r => setTimeout(r, ms))
 
@@ -58,10 +58,7 @@ let handler = async (m, { conn, text }) => {
   const jid = m.pn(objetivo)
   const numero = String(jid).split('@')[0].split(':')[0]
   const conNumero = /^\d+$/.test(numero) && String(jid).endsWith('@s.whatsapp.net')
-  const cuenta = global.db.data.users[jid] || global.db.data.users[objetivo]
-  const nombre = isBotJid(conn, objetivo)
-    ? global.config.bot.name
-    : (cuenta?.registered && cuenta.name) || cuenta?.pushName || (objetivo === m.sender ? m.pushName : null) || (conNumero ? '+' + numero : 'Desconocido')
+  const nombre = nombreDe(conn, m, objetivo) || (conNumero ? '+' + numero : 'Desconocido')
   const pais = paisDe(conNumero ? numero : '')
   const [telefono, sistema] = pick(telefonos)
   const [latMin, latMax, lonMin, lonMax] = pais.zona

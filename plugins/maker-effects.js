@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import { nombreDe } from '../lib/simple.js'
 import { getBuffer } from '../lib/helpers/http.js'
 import { subirArchivo } from '../lib/helpers/upload.js'
 import { defaultProfilePic } from '../lib/helpers/ui.js'
@@ -55,9 +56,6 @@ async function linkFoto(conn, m, who) {
   return url
 }
 
-const nombreDe = (m, who, user) =>
-  who === m.sender ? (user.name || m.name || who.split('@')[0]) : (global.db.data.users[who]?.name || who.split('@')[0])
-
 let handler = async (m, { conn, text, command, usedPrefix, user }) => {
   const cmd = command.toLowerCase()
   const foto = aliasFoto[cmd] || (efectosFoto[cmd] ? cmd : null)
@@ -75,7 +73,7 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
       await m.reply('_El texto no puede pasar de *150* caracteres._')
       return false
     }
-    const nombre = nombreDe(m, who, user)
+    const nombre = nombreDe(conn, m, who) || who.split('@')[0]
     params = {
       tweet: { displayname: nombre, username: nombre.toLowerCase().replace(/\s+/g, ''), comment: escrito, theme: 'dark' },
       ytcomment: { username: nombre, comment: escrito },
