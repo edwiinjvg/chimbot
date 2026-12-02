@@ -126,7 +126,7 @@ npm start
 ## 𝐈𝐍𝐒𝐓𝐀𝐋𝐀𝐂𝐈𝐎𝐍 𝐃𝐄 𝐀𝐍𝐃𝐑𝐎𝐈𝐃 📱
 
 > [!WARNING]
-> **Todavía no está probado en Android.** Debería funcionar, pero `sharp` (stickers) a veces da problemas en Termux. Si algo falla, abre un [issue](https://github.com/edwiinjvg/chimbot/issues/new?labels=bug) con el error.
+> **Todavía no está probado en un celular real.** El instalador compila `sharp` (stickers) con la librería de Termux; si algo falla, abre un [issue](https://github.com/edwiinjvg/chimbot/issues/new?labels=bug) con el error.
 
 <details>
   <summary><b>𝐑𝐞𝐪𝐮𝐢𝐬𝐢𝐭𝐨𝐬</b></summary>
@@ -135,8 +135,9 @@ npm start
 | Programa | Para qué | Descarga |
 |---|---|---|
 | **Termux** | La terminal donde corre el bot | [F-Droid](https://f-droid.org/packages/com.termux/) o [GitHub](https://github.com/termux/termux-app/releases) |
+| **Termux:Boot** | Prende el bot solo cuando reinicias el celular | [F-Droid](https://f-droid.org/packages/com.termux.boot/) o [GitHub](https://github.com/termux/termux-boot/releases) |
 
-> Instala Termux desde F-Droid o GitHub, **no desde Play Store**: esa versión está desactualizada y falla al instalar paquetes.
+> Instala los dos desde el mismo sitio (los dos de F-Droid o los dos de GitHub), **no desde Play Store**. Abre Termux:Boot una vez después de instalarlo.
 
 </details>
 
@@ -144,45 +145,35 @@ npm start
   <summary><b>𝐏𝐚𝐬𝐨𝐬</b></summary>
 <br>
 
-Dale permiso a Termux para usar el almacenamiento:
+Si el bot ya funciona en tu PC, empaqueta su configuración, la sesión y la base de datos para no tener que vincularlo otra vez. Cierra el bot en la PC y, en PowerShell dentro de la carpeta del bot, corre:
 
-```bash
-termux-setup-storage
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\empaquetar-privado.ps1
 ```
 
-Instala lo que necesita el bot (Git, Node.js, FFmpeg y Python):
+Copia `chimbot-privado.tgz` (queda en tu carpeta Descargas) a la carpeta **Download** del celular con el cable USB.
+
+> No lo mandes por WhatsApp ni lo subas a la nube: trae tus API keys. Desde ese momento no prendas el bot en la PC, porque las dos copias se pelearían por la sesión.
+
+En Termux, instala todo con un solo comando:
 
 ```bash
-pkg update -y && pkg upgrade -y && pkg install -y git nodejs-lts ffmpeg python
+curl -fsSL https://raw.githubusercontent.com/edwiinjvg/chimbot/main/scripts/instalar-termux.sh -o instalar.sh && bash instalar.sh
 ```
 
-Instala yt-dlp para las descargas:
+> Acepta el permiso de almacenamiento cuando lo pida. La primera vez tarda porque compila `sharp` en el celular. Si no copiaste el paquete, al final te dice cómo vincular el número con un código de 8 dígitos.
 
-```bash
-pip install yt-dlp
-```
+</details>
 
-Descarga el bot e instala sus dependencias:
+<details>
+  <summary><b>𝐀𝐣𝐮𝐬𝐭𝐞𝐬 𝐝𝐞𝐥 𝐜𝐞𝐥𝐮𝐥𝐚𝐫</b></summary>
+<br>
 
-```bash
-git clone https://github.com/edwiinjvg/chimbot && cd chimbot && npm install
-```
+Sin esto, Android cierra el bot cuando apagas la pantalla o mientras hace stickers y descargas:
 
-Abre `config.js` y pon el número del bot y el tuyo:
-
-```bash
-nano config.js
-```
-
-> En `nano` se guarda con <kbd>Ctrl</kbd> + <kbd>O</kbd> y <kbd>Enter</kbd>, y se sale con <kbd>Ctrl</kbd> + <kbd>X</kbd>. En Termux la tecla Ctrl está en la barra de arriba del teclado.
-
-Arráncalo:
-
-```bash
-npm run pairing
-```
-
-> En el celular es más fácil vincular con **código de 8 dígitos**, porque el QR no se puede escanear desde el mismo teléfono.
+- **Batería:** Ajustes → Apps → Termux → Ahorro de batería → **Sin restricciones**.
+- **Xiaomi y Redmi:** en la misma pantalla activa **Inicio automático**, y bloquea Termux en las apps recientes con el candado.
+- **Android 14 o más nuevo:** activa las Opciones de desarrollador y enciende **Desactivar restricciones de procesos secundarios** (en inglés, *Disable child process restrictions*). Sin esto, Android corta ffmpeg y yt-dlp con el error `signal 9`.
 
 </details>
 
@@ -190,19 +181,14 @@ npm run pairing
   <summary><b>𝐌𝐚𝐧𝐭𝐞𝐧𝐞𝐫 𝐞𝐧𝐜𝐞𝐧𝐝𝐢𝐝𝐨</b></summary>
 <br>
 
-Evita que Android cierre Termux cuando apagas la pantalla:
+El instalador deja el bot corriendo con PM2 y, con Termux:Boot, se prende solo cuando reinicias el celular.
 
-```bash
-termux-wake-lock
-```
-
-Si cerraste Termux o se reinició el celular, vuelve a arrancarlo así:
-
-```bash
-cd ~/chimbot && npm start
-```
-
-> También puedes usar PM2 igual que en Windows (`npm i -g pm2` y `pm2 start index.js --name chimbot`).
+| Comando | Qué hace |
+|---|---|
+| `pm2 logs chimbot` | Ver lo que hace el bot |
+| `pm2 restart chimbot` | Reiniciarlo |
+| `pm2 stop chimbot` | Apagarlo |
+| `pm2 start chimbot` | Prenderlo otra vez |
 
 </details>
 
@@ -211,8 +197,10 @@ cd ~/chimbot && npm start
 <br>
 
 ```bash
-cd ~/chimbot && rm -rf auth && npm run pairing
+pm2 stop chimbot && cd ~/chimbot && rm -rf auth && npm run pairing
 ```
+
+Cuando diga que se conectó, ciérralo con <kbd>Ctrl</kbd> + <kbd>C</kbd> y vuelve a prenderlo con `pm2 start chimbot`.
 
 > La base de datos no se borra: los usuarios conservan sus monedas y niveles.
 
