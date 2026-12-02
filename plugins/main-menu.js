@@ -29,7 +29,7 @@ const seccionesMenu = [
 'sorteo *<objeto>*', 'top *<texto>*', 'dox *[@user]*', 'meme', 'cr7', 'messi'
 ]],
 [' 📊 *「 PORCENTAJES 」* 📊', [
-'gay', 'lesbiana', 'imbecil', 'gilipollas', 'ship *@user*'
+'gay', 'lesbiana', 'imbecil', 'gilipollas', 'cacorro', 'ship *@user*'
 ]],
 [' 💕 *「 PAREJAS 」* 💕', [
 'pareja', 'aceptar', 'rechazar', 'terminar', 'mipareja', 'parejas (lista)'
