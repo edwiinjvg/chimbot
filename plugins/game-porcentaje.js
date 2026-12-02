@@ -9,8 +9,6 @@ cacorro: ['cacorro', '💅'],
 feo: ['feo', '🤢']
 }
 
-const soloOwner = ['feo']
-
 const frasesShip = [
 [90, 'son almas gemelas', '💞'],
 [70, 'hacen una buena pareja', '💘'],
@@ -36,7 +34,6 @@ mentions: [a, b]
 
 let handler = async (m, { conn, text, command, usedPrefix }) => {
 if (command === 'ship') return ship(m, conn, usedPrefix)
-if (soloOwner.includes(command) && !m.isOwner) return false
 
 const who = getTarget(m, '') || m.sender
 const porcentaje = Math.floor(Math.random() * 1000) + 1
