@@ -1,8 +1,9 @@
 import { economia, azar } from '../lib/economia.js'
+import { conImagen } from '../lib/helpers/ui.js'
 
 const cfg = economia.weekly
 
-let handler = async (m, { user }) => {
+let handler = async (m, { conn, user }) => {
   const recompensa = azar(cfg.monedas)
   const xpRecompensa = azar(cfg.exp)
   const diamantesRecompensa = azar(cfg.diamantes)
@@ -11,8 +12,8 @@ let handler = async (m, { user }) => {
   user.diamonds += diamantesRecompensa
   user.exp += xpRecompensa
 
-  return m.reply(`
-- _Reclamaste tu recompensa semanal, obtienes:_
+  return conImagen(conn, m, 'weekly.jpg', `
+- _Reclamaste tu recompensa semanal, obtienes:_\n
 - _*${recompensa}* monedas._ 🪙
 - _*${xpRecompensa}* XP._ ✨
 - _*${diamantesRecompensa}* diamantes._ 💎`.trim())

@@ -1,9 +1,10 @@
 import { hms } from '../lib/simple.js'
 import { economia, azar } from '../lib/economia.js'
+import { conImagen } from '../lib/helpers/ui.js'
 
 const cfg = economia.hourly
 
-let handler = async (m, { user }) => {
+let handler = async (m, { conn, user }) => {
   const recompensa = azar(cfg.monedas)
   const xpRecompensa = azar(cfg.exp)
   const diamantesRecompensa = azar(cfg.diamantes)
@@ -13,12 +14,12 @@ let handler = async (m, { user }) => {
   user.exp += xpRecompensa
 
   const lineas = [
-    '- _Reclamaste tu recompensa de la hora, obtienes:_',
+    '- _Reclamaste tu recompensa de la hora, obtienes:_\n',
     `- _*${recompensa}* monedas._ 🪙`,
     `- _*${xpRecompensa}* XP._ ✨`
   ]
   if (diamantesRecompensa) lineas.push(`- _*${diamantesRecompensa}* diamante${diamantesRecompensa === 1 ? '' : 's'}._ 💎`)
-  return m.reply(lineas.join('\n'))
+  return conImagen(conn, m, 'hourly.jpg', lineas.join('\n'))
 }
 
 handler.command = ['hourly', 'horario', 'hora']
