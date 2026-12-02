@@ -1,4 +1,4 @@
-import { chatFeatures, botFeatures, ownerChatFeatures, featureAliases, featureMenu } from '../lib/features.js'
+import { chatFeatures, botFeatures, featureAliases, featureMenu } from '../lib/features.js'
 import { caja, separador } from '../lib/helpers/caja.js'
 
 const orden = featureMenu.map(([f]) => f)
@@ -40,7 +40,6 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
 
   if (isChat) {
     if (!m.isGroup) return m.reply(global.messages.group)
-    if (ownerChatFeatures.includes(feature) && !m.isOwner) return m.reply(global.messages.owner)
     if (!(m.isAdmin || m.isOwner)) return m.reply(global.messages.admin)
   }
 
@@ -53,9 +52,6 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
 
   let reply = `_Se ${enable ? 'activó' : 'desactivó'} la opción *"${mostrar(feature)}"* ${isBot ? 'para el bot' : 'para este grupo'}._`
   if (enable && ['antilink', 'antispam'].includes(feature) && !m.isBotAdmin) reply += `\n\n⚠️ ${global.messages.botAdmin}`
-  if (feature === 'reg') reply += enable
-  ? '\n_Vuelve a pedirse registro y se usan las cuentas de siempre._'
-  : '\n_Aquí se puede usar todo sin registrarse. Cada uno tiene una cuenta solo para este grupo, aparte de la normal._'
   if (feature === 'gifs') reply += enable
   ? '\n_Las apuestas volverán a mandarse con animación._'
   : '\n_Las apuestas se mandarán solo con texto._'

@@ -17,7 +17,7 @@ let handler = async (m, { user }) => {
     return false
   }
 
-  const targetUser = cuentaDe(target, m.chat)
+  const targetUser = cuentaDe(target)
   if (!targetUser || !targetUser.registered) {
     await m.reply(`_*${tag(target)}* no está registrado, no puedes robarle._`, { mentions: [target] })
     return false

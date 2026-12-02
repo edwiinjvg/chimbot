@@ -5,7 +5,7 @@ import { caja } from '../lib/helpers/caja.js'
 
 let handler = async (m, { text }) => {
   const targetJid = m.pn(getTarget(m, text)) || m.sender
-  const u = cuentaDe(targetJid, m.chat)
+  const u = cuentaDe(targetJid)
 
   if (!u || !u.registered) {
     return m.reply('_Ese usuario no está registrado, no se puede ver su balance._')

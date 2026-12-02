@@ -26,7 +26,7 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
     return m.reply('_No puedes transferirte monedas a ti mismo, idiota._')
   }
 
-  const targetUser = cuentaDe(target, m.chat)
+  const targetUser = cuentaDe(target)
   if (!targetUser || !targetUser.registered) {
     return m.reply(`_*${tag(target)}* no está registrado, no puedes transferirle._`, { mentions: [target] })
   }

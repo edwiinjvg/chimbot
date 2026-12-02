@@ -1,7 +1,6 @@
 import { tag, leerDatos, elegirSinRepetir } from '../lib/simple.js'
 import { caja } from '../lib/helpers/caja.js'
 import { economia } from '../lib/economia.js'
-import { initUser, cuentaDeGrupo } from '../lib/database.js'
 
 const tiempoLimite = 60 * 1000
 const premioBase = economia.acertijo.monedas
@@ -57,7 +56,7 @@ handler.before = async (m, { conn, user }) => {
   activos.delete(m.chat)
 
   const monedas = juego.pista ? Math.floor(premioBase / 2) : premioBase
-  const ganador = cuentaDeGrupo(m.chat) ? initUser(m.sender, m.chat) : user
+  const ganador = user
   let premio
   if (ganador.registered) {
     ganador.coins += monedas

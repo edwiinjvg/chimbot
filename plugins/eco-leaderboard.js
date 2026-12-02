@@ -1,5 +1,4 @@
 import { tag, isBotJid } from '../lib/simple.js'
-import { cuentas } from '../lib/database.js'
 
 const maximo = 10
 const medallas = ['🥇', '🥈', '🥉']
@@ -7,7 +6,7 @@ const medallas = ['🥇', '🥈', '🥉']
 let handler = async (m, { conn }) => {
   if (!m.isGroup) return m.reply(global.messages.group)
 
-  const users = cuentas(m.chat)
+  const users = global.db.data.users
   const miembros = new Set((m.participants || []).flatMap(p => [p.id, p.jid, p.phoneNumber]).filter(Boolean).map(j => m.pn(j)))
 
   const ranking = [...miembros]

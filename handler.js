@@ -3,7 +3,7 @@ import path from 'path'
 import chalk from 'chalk'
 import { fileURLToPath, pathToFileURL } from 'url'
 
-import { initUser, initChat, initSettings, cuentaDeGrupo, cuentas, cuentaVacia, guardarNombre } from './lib/database.js'
+import { initUser, initChat, initSettings, cuentaVacia, guardarNombre } from './lib/database.js'
 import { smsg, formatTime } from './lib/simple.js'
 import { logMessage } from './lib/consola.js'
 import { addExp, mensajeNivel } from './lib/level.js'
@@ -95,16 +95,6 @@ function maybeReact(m, chat) {
   m.react(reacciones[Math.floor(Math.random() * reacciones.length)])
 }
 
-function cuentaDelChat(m, crear) {
-  const principal = crear ? initUser(m.sender) : global.db.data.users[m.sender]
-  if (!cuentaDeGrupo(m.chat)) return principal || cuentaVacia()
-  const local = crear ? initUser(m.sender, m.chat) : cuentas(m.chat)[m.sender]
-  if (!local) return cuentaVacia()
-  local.name = principal?.registered ? principal.name : (local.name || m.pushName || null)
-  local.age = principal?.registered ? principal.age : null
-  return local
-}
-
 export async function handler(sock, raw) {
   try {
     if (!raw?.message || raw.key?.remoteJid === 'status@broadcast') return
@@ -116,7 +106,7 @@ export async function handler(sock, raw) {
     const settings = initSettings(botJid)
     const chat = initChat(m.chat)
     if (m.pushName && !m.fromMe) guardarNombre(m.sender, m.pushName)
-    let user = cuentaDelChat(m, false)
+    let user = global.db.data.users[m.sender] || cuentaVacia()
 
     storeMessage(raw)
     if (settings.autoread && !m.fromMe) {
@@ -167,7 +157,7 @@ export async function handler(sock, raw) {
 
     const plugin = Object.values(global.plugins).find(p => matchCommand(p, command))
     if (!plugin) return
-    user = cuentaDelChat(m, true)
+    user = initUser(m.sender)
 
     const error = validatePlugin({ plugin, m, user, chat, settings, usedPrefix })
     if (error) return m.reply(error)

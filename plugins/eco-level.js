@@ -5,7 +5,7 @@ import { caja } from '../lib/helpers/caja.js'
 
 let handler = async (m, { text }) => {
   const targetJid = m.pn(getTarget(m, text)) || m.sender
-  const data = cuentaDe(targetJid, m.chat)
+  const data = cuentaDe(targetJid)
 
   if (!data?.registered) {
     return m.reply(`_*${tag(targetJid)}* no está registrado, no se puede mostrar su nivel._`, { mentions: [targetJid] })

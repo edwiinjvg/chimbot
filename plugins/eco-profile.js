@@ -5,7 +5,7 @@ import { caja, profileImage } from '../lib/helpers/caja.js'
 
 let handler = async (m, { conn, text }) => {
   const targetJid = m.pn(getTarget(m, text)) || m.sender
-  const u = cuentaDe(targetJid, m.chat)
+  const u = cuentaDe(targetJid)
 
   if (!u) {
     return m.reply('_Usuario no registrado, no se puede mostrar su perfil._')
