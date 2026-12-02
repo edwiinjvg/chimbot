@@ -1,3 +1,4 @@
+import './lib/consola.js'
 import './config.js'
 import makeWASocket, {
   useMultiFileAuthState,
