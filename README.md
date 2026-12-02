@@ -175,15 +175,15 @@ npm install
 
 Si el bot ya funcionaba en tu PC, trae su configuración, la sesión y la base de datos para no vincular otra vez:
 
-1. Cierra el bot en la PC y, en PowerShell dentro de su carpeta, corre `powershell -ExecutionPolicy Bypass -File .\scripts\empaquetar-privado.ps1`.
-2. Copia `chimbot-privado.tgz` (queda en tu carpeta Descargas) a la carpeta **Download** del celular con el cable USB.
+1. Cierra el bot en la PC.
+2. Copia `config.js`, la carpeta `auth` y `lib/database/database.json` a la carpeta **Download** del celular con el cable USB.
 3. En Termux, dentro de la carpeta del bot:
 
 ```bash
-tar -xzf ~/storage/downloads/chimbot-privado.tgz && rm ~/storage/downloads/chimbot-privado.tgz
+cp ~/storage/downloads/config.js . && cp -r ~/storage/downloads/auth . && mkdir -p lib/database && cp ~/storage/downloads/database.json lib/database/
 ```
 
-> No mandes ese archivo por WhatsApp ni lo subas a la nube: trae tus API keys. Y desde ese momento no prendas el bot en la PC, porque las dos copias se pelearían por la sesión. Si es tu primera vez, en cambio, pon tus números y keys con `nano config.js`.
+> No mandes esos archivos por WhatsApp ni los subas a la nube: traen tus API keys. Y desde ese momento no prendas el bot en la PC, porque las dos copias se pelearían por la sesión. Si es tu primera vez, en cambio, pon tus números y keys con `nano config.js`.
 
 Arráncalo:
 
@@ -229,8 +229,6 @@ mkdir -p ~/.termux/boot && printf '#!/data/data/com.termux/files/usr/bin/sh\nter
 | `pm2 restart chimbot` | Reiniciarlo |
 | `pm2 stop chimbot` | Apagarlo |
 | `pm2 start chimbot` | Prenderlo otra vez |
-
-> ¿Prefieres que todo esto lo haga un script? Dentro de la carpeta del bot corre `bash scripts/instalar-termux.sh`.
 
 </details>
 
