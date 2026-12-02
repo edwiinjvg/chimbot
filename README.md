@@ -173,18 +173,6 @@ npm install
 
 > La primera vez `npm install` tarda unos minutos porque compila `sharp` (stickers) en el celular. La línea de `GYP_DEFINES` es para que esa compilación no falle en Android.
 
-Si el bot ya funcionaba en tu PC, trae su configuración, la sesión y la base de datos para no vincular otra vez:
-
-1. Cierra el bot en la PC.
-2. Copia `config.js`, la carpeta `auth` y `lib/database/database.json` a la carpeta **Download** del celular con el cable USB.
-3. En Termux, dentro de la carpeta del bot:
-
-```bash
-cp ~/storage/downloads/config.js . && cp -r ~/storage/downloads/auth . && mkdir -p lib/database && cp ~/storage/downloads/database.json lib/database/
-```
-
-> No mandes esos archivos por WhatsApp ni los subas a la nube: traen tus API keys. Y desde ese momento no prendas el bot en la PC, porque las dos copias se pelearían por la sesión. Si es tu primera vez, en cambio, pon tus números y keys con `nano config.js`.
-
 Arráncalo:
 
 ```bash
@@ -192,18 +180,6 @@ npm start
 ```
 
 > Si te pide vincular, elige **1** (código de 8 dígitos): el QR no se puede escanear desde el mismo celular.
-
-</details>
-
-<details>
-  <summary><b>𝐀𝐣𝐮𝐬𝐭𝐞𝐬 𝐝𝐞𝐥 𝐜𝐞𝐥𝐮𝐥𝐚𝐫</b></summary>
-<br>
-
-Sin esto, Android cierra el bot cuando apagas la pantalla o mientras hace stickers y descargas:
-
-- **Batería:** Ajustes → Apps → Termux → Ahorro de batería → **Sin restricciones**.
-- **Xiaomi y Redmi:** en la misma pantalla activa **Inicio automático**, y bloquea Termux en las apps recientes con el candado.
-- **Android 14 o más nuevo:** activa las Opciones de desarrollador y enciende **Desactivar restricciones de procesos secundarios** (en inglés, *Disable child process restrictions*). Sin esto, Android corta ffmpeg y yt-dlp con el error `signal 9`.
 
 </details>
 
