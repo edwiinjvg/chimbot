@@ -170,14 +170,22 @@ async function startBot() {
     }
   })
 
+  const llamadasRespondidas = new Set()
+
   sock.ev.on('call', async calls => {
     const settings = global.db.data.settings[normalizeJid(sock.user?.id)]
     if (!settings?.anticall) return
 
     for (const call of calls) {
       if (call.status !== 'offer') continue
+      if (call.offline || call.isGroup || call.groupJid) continue
+      if (Date.now() - new Date(call.date).getTime() > 60_000) continue
+      if (llamadasRespondidas.has(call.id)) continue
+      llamadasRespondidas.add(call.id)
+      if (llamadasRespondidas.size > 200) llamadasRespondidas.delete(llamadasRespondidas.values().next().value)
+
       await sock.rejectCall(call.id, call.from).catch(() => {})
-      await sock.sendMessage(call.from, { text: '_No respondo llamadas._' }).catch(() => {})
+      await sock.sendMessage(call.callerPn || call.from, { text: '_No respondo llamadas._' }).catch(() => {})
     }
   })
 }
