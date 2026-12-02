@@ -2,8 +2,6 @@ import './lib/consola.js'
 import './config.js'
 import makeWASocket, {
   useMultiFileAuthState,
-  DisconnectReason,
-  fetchLatestBaileysVersion,
   makeCacheableSignalKeyStore,
   Browsers
 } from '@whiskeysockets/baileys'
@@ -18,6 +16,8 @@ import { loadDatabase, initSettings } from './lib/database.js'
 import { cachedGroupMetadata, updateGroupParticipants, updateGroupInfo, cargarLidsOwner } from './lib/permissions.js'
 import { normalizeJid } from './lib/helpers/jid.js'
 import { loadPlugins, handler } from './handler.js'
+import { versionWhatsApp, alConectar, alCerrar, siguienteEspera } from './lib/conexion.js'
+import { getMessage, contadorReintentos, guardarLoQueEnvia } from './lib/reenvio.js'
 
 import welcomeEvent from './lib/events/welcome.js'
 import { detectParticipants, detectGroup, detectStub } from './lib/events/detect.js'
@@ -65,7 +65,7 @@ await loadPlugins()
 
 async function startBot() {
   const { state, saveCreds } = await useMultiFileAuthState(authDir)
-  const { version } = await fetchLatestBaileysVersion()
+  const version = await versionWhatsApp()
 
   if (!state.creds.registered && !state.creds.me) {
     if (!mode) {
@@ -88,6 +88,8 @@ async function startBot() {
   sock = makeWASocket({
     version,
     cachedGroupMetadata: cachedGroupMetadata(() => sock),
+    getMessage,
+    msgRetryCounterCache: contadorReintentos,
     logger,
     auth: {
       creds: state.creds,
@@ -97,6 +99,7 @@ async function startBot() {
     markOnlineOnConnect: false,
     syncFullHistory: false
   })
+  guardarLoQueEnvia(sock)
 
   let pairingRequested = false
 
@@ -123,6 +126,7 @@ async function startBot() {
     }
 
     if (connection === 'open') {
+      alConectar()
       initSettings(normalizeJid(sock.user.id))
       console.log(chalk.green('Bot conectado correctamente ✅'))
 
@@ -131,18 +135,17 @@ async function startBot() {
     }
 
     if (connection === 'close') {
-      const code = lastDisconnect?.error?.output?.statusCode
+      const vinculado = Boolean(state.creds.registered || state.creds.me)
+      const cierre = alCerrar(lastDisconnect?.error?.output?.statusCode, vinculado)
+      if (cierre.mensaje) console.log(cierre.mensaje)
 
-      if (code === DisconnectReason.loggedOut) {
-        console.log(chalk.red('Sesión cerrada desde el celular. Se borra ./auth y hay que vincular otra vez. 🔒'))
+      if (cierre.borrarSesion) {
         fs.rmSync(authDir, { recursive: true, force: true })
         mode = argMode
         phone = null
-      } else {
-        console.log(chalk.yellow(`Conexión cerrada (${code ?? 'desconocido'}), reconectando... 🔄`))
       }
 
-      setTimeout(() => startBot().catch(e => console.error(e)), 3000)
+      if (cierre.espera !== null) reconectar(cierre.espera)
     }
   })
 
@@ -190,6 +193,15 @@ async function startBot() {
       await sock.sendMessage(call.callerPn || call.from, { text: '_No respondo llamadas._' }).catch(() => {})
     }
   })
+}
+
+function reconectar(espera) {
+  setTimeout(() => {
+    startBot().catch(e => {
+      console.error(chalk.red('❌ No se pudo reconectar:'), e)
+      reconectar(siguienteEspera())
+    })
+  }, espera)
 }
 
 startBot().catch(e => {
