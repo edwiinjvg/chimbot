@@ -150,6 +150,8 @@ async function startBot() {
     if (type !== 'notify') return
 
     for (const raw of messages) {
+      const hora = Number(raw.messageTimestamp?.toNumber?.() ?? raw.messageTimestamp) * 1000
+      if (hora && Date.now() - hora > 60_000) continue
       if (raw.messageStubType) detectStub(sock, raw)
       handler(sock, raw).catch(e => console.error(chalk.red('❌ handler:'), e))
     }
