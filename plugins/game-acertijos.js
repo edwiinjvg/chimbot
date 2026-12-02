@@ -1,6 +1,5 @@
-import { tag } from '../lib/simple.js'
+import { tag, leerDatos, elegirSinRepetir } from '../lib/simple.js'
 import { caja } from '../lib/helpers/caja.js'
-import { leerDatos, elegirSinRepetir } from '../lib/helpers/data.js'
 import { economia } from '../lib/economia.js'
 import { initUser, cuentaDeGrupo } from '../lib/database.js'
 

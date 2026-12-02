@@ -1,5 +1,5 @@
 import yts from 'yt-search'
-import { enviarYoutube, confirmarReaccion } from '../lib/helpers/youtube.js'
+import { enviarYoutube, confirmarReaccion } from '../lib/helpers/ytdlp.js'
 import { precios, mensajeSinDiamantes } from '../lib/economia.js'
 
 const comandosAudio = ['play', 'ytmp3', 'yt']

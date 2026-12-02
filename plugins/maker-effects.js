@@ -1,7 +1,6 @@
 import sharp from 'sharp'
 import { nombreDe } from '../lib/simple.js'
-import { getBuffer } from '../lib/helpers/http.js'
-import { subirArchivo } from '../lib/helpers/upload.js'
+import { getBuffer, subirArchivo } from '../lib/helpers/http.js'
 import { getTarget } from '../lib/simple.js'
 
 const api = 'https://api.some-random-api.com/canvas/'

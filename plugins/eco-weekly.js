@@ -1,5 +1,5 @@
 import { economia, azar } from '../lib/economia.js'
-import { conImagen } from '../lib/helpers/ui.js'
+import { conImagen } from '../lib/helpers/caja.js'
 
 const cfg = economia.weekly
 

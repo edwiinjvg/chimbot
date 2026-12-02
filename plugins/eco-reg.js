@@ -1,8 +1,7 @@
 import crypto from 'crypto'
-import { profileImage } from '../lib/helpers/ui.js'
 import { economia } from '../lib/economia.js'
 import { initUser } from '../lib/database.js'
-import { caja } from '../lib/helpers/caja.js'
+import { caja, profileImage } from '../lib/helpers/caja.js'
 
 const bono = economia.registro
 

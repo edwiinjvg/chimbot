@@ -1,4 +1,4 @@
-import { leerDatos, elegirSinRepetir } from '../lib/helpers/data.js'
+import { leerDatos, elegirSinRepetir } from '../lib/simple.js'
 
 let handler = async (m) => {
   const chiste = elegirSinRepetir(`chiste:${m.chat}`, leerDatos('chistes'))

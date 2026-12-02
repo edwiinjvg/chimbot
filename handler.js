@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'url'
 
 import { initUser, initChat, initSettings, cuentaDeGrupo, cuentas, cuentaVacia, guardarNombre } from './lib/database.js'
 import { smsg, formatTime } from './lib/simple.js'
-import { logMessage } from './lib/logMessage.js'
+import { logMessage } from './lib/consola.js'
 import { addExp, mensajeNivel } from './lib/level.js'
 import { normalizeJid } from './lib/helpers/jid.js'
 import { validatePlugin } from './lib/pluginValidator.js'

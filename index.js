@@ -1,4 +1,3 @@
-import './lib/cabeceras.js'
 import './lib/consola.js'
 import './config.js'
 import makeWASocket, {
@@ -17,8 +16,7 @@ import { loadDatabase, initSettings } from './lib/database.js'
 import { cachedGroupMetadata, updateGroupParticipants, updateGroupInfo, cargarLidsOwner } from './lib/permissions.js'
 import { normalizeJid } from './lib/helpers/jid.js'
 import { loadPlugins, handler } from './handler.js'
-import { versionWhatsApp, alConectar, alCerrar, siguienteEspera } from './lib/conexion.js'
-import { getMessage, contadorReintentos, guardarLoQueEnvia } from './lib/reenvio.js'
+import { versionWhatsApp, alConectar, alCerrar, siguienteEspera, getMessage, contadorReintentos, guardarLoQueEnvia } from './lib/conexion.js'
 
 import welcomeEvent from './lib/events/welcome.js'
 import { detectParticipants, detectGroup, detectStub } from './lib/events/detect.js'

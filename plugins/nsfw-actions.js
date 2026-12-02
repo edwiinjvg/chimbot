@@ -1,5 +1,4 @@
-import { getTarget, tag } from '../lib/simple.js'
-import { leerDatos } from '../lib/helpers/data.js'
+import { getTarget, tag, leerDatos } from '../lib/simple.js'
 import { categorias, enviarCategoria, compartidos } from '../lib/helpers/nsfw.js'
 
 const accionesNsfw = [

@@ -1,8 +1,7 @@
 import { getTarget, tag } from '../lib/simple.js'
 import { cuentaDe } from '../lib/database.js'
 import { getNeedExp } from '../lib/level.js'
-import { profileImage } from '../lib/helpers/ui.js'
-import { caja } from '../lib/helpers/caja.js'
+import { caja, profileImage } from '../lib/helpers/caja.js'
 
 let handler = async (m, { conn, text }) => {
   const targetJid = m.pn(getTarget(m, text)) || m.sender

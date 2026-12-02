@@ -1,6 +1,5 @@
-import { getTarget, tag } from '../lib/simple.js'
+import { getTarget, tag, pendienteDe } from '../lib/simple.js'
 import { initUser, cuentas, cuentaDe } from '../lib/database.js'
-import { pendienteDe } from '../lib/pendientes.js'
 import { caja } from '../lib/helpers/caja.js'
 
 const pendingProposals = new Map()

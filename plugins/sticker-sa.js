@@ -1,5 +1,4 @@
-import { createSticker, autorSticker } from '../lib/sticker.js'
-import { enviarStickerAudio, tieneSonido, maxSegundos } from '../lib/helpers/stickerAudio.js'
+import { createSticker, autorSticker, enviarStickerAudio, tieneSonido, maxSegundos } from '../lib/sticker.js'
 
 const tiempoEspera = 60 * 1000
 const pendientes = new Map()

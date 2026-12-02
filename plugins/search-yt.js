@@ -1,7 +1,7 @@
 import fs from 'fs'
 import yts from 'yt-search'
 import { fileURLToPath } from 'url'
-import { enviarYoutube } from '../lib/helpers/youtube.js'
+import { enviarYoutube } from '../lib/helpers/ytdlp.js'
 import { precios } from '../lib/economia.js'
 
 const banner = fileURLToPath(new URL('../storage/img/ytsearch.jpg', import.meta.url))

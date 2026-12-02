@@ -1,4 +1,4 @@
-import { subirArchivo } from '../lib/helpers/upload.js'
+import { subirArchivo } from '../lib/helpers/http.js'
 
 const maxMb = 100
 
