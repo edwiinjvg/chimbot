@@ -1,3 +1,4 @@
+import './lib/cabeceras.js'
 import './lib/consola.js'
 import './config.js'
 import makeWASocket, {
