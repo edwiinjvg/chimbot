@@ -126,7 +126,7 @@ npm start
 ## 𝐈𝐍𝐒𝐓𝐀𝐋𝐀𝐂𝐈𝐎𝐍 𝐃𝐄 𝐀𝐍𝐃𝐑𝐎𝐈𝐃 📱
 
 > [!WARNING]
-> **Todavía no está probado en un celular real.** El instalador compila `sharp` (stickers) con la librería de Termux; si algo falla, abre un [issue](https://github.com/edwiinjvg/chimbot/issues/new?labels=bug) con el error.
+> **Todavía no está probado en un celular real.** `npm install` compila `sharp` (stickers) con la librería de Termux; si algo falla, abre un [issue](https://github.com/edwiinjvg/chimbot/issues/new?labels=bug) con el error.
 
 <details>
   <summary><b>𝐑𝐞𝐪𝐮𝐢𝐬𝐢𝐭𝐨𝐬</b></summary>
@@ -135,9 +135,9 @@ npm start
 | Programa | Para qué | Descarga |
 |---|---|---|
 | **Termux** | La terminal donde corre el bot | [F-Droid](https://f-droid.org/packages/com.termux/) o [GitHub](https://github.com/termux/termux-app/releases) |
-| **Termux:Boot** | Prende el bot solo cuando reinicias el celular | [F-Droid](https://f-droid.org/packages/com.termux.boot/) o [GitHub](https://github.com/termux/termux-boot/releases) |
+| **Termux:Boot** (opcional) | Prende el bot solo cuando reinicias el celular | [F-Droid](https://f-droid.org/packages/com.termux.boot/) o [GitHub](https://github.com/termux/termux-boot/releases) |
 
-> Instala los dos desde el mismo sitio (los dos de F-Droid o los dos de GitHub), **no desde Play Store**. Abre Termux:Boot una vez después de instalarlo.
+> Instala los dos desde el mismo sitio (los dos de F-Droid o los dos de GitHub), **no desde Play Store**.
 
 </details>
 
@@ -145,23 +145,53 @@ npm start
   <summary><b>𝐏𝐚𝐬𝐨𝐬</b></summary>
 <br>
 
-Si el bot ya funciona en tu PC, empaqueta su configuración, la sesión y la base de datos para no tener que vincularlo otra vez. Cierra el bot en la PC y, en PowerShell dentro de la carpeta del bot, corre:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\empaquetar-privado.ps1
-```
-
-Copia `chimbot-privado.tgz` (queda en tu carpeta Descargas) a la carpeta **Download** del celular con el cable USB.
-
-> No lo mandes por WhatsApp ni lo subas a la nube: trae tus API keys. Desde ese momento no prendas el bot en la PC, porque las dos copias se pelearían por la sesión.
-
-En Termux, instala todo con un solo comando:
+Dale permiso a Termux para leer tus archivos:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/edwiinjvg/chimbot/main/scripts/instalar-termux.sh -o instalar.sh && bash instalar.sh
+termux-setup-storage
 ```
 
-> Acepta el permiso de almacenamiento cuando lo pida. La primera vez tarda porque compila `sharp` en el celular. Si no copiaste el paquete, al final te dice cómo vincular el número con un código de 8 dígitos.
+Instala lo que necesita el bot:
+
+```bash
+pkg update -y && pkg upgrade -y && pkg install -y git nodejs-lts ffmpeg python libvips clang make pkg-config
+```
+
+Instala yt-dlp para las descargas:
+
+```bash
+pip install yt-dlp yt-dlp-ejs
+```
+
+Descarga el bot e instala sus dependencias:
+
+```bash
+git clone https://github.com/edwiinjvg/chimbot && cd chimbot
+export GYP_DEFINES="android_ndk_path=''"
+npm install
+```
+
+> La primera vez `npm install` tarda unos minutos porque compila `sharp` (stickers) en el celular. La línea de `GYP_DEFINES` es para que esa compilación no falle en Android.
+
+Si el bot ya funcionaba en tu PC, trae su configuración, la sesión y la base de datos para no vincular otra vez:
+
+1. Cierra el bot en la PC y, en PowerShell dentro de su carpeta, corre `powershell -ExecutionPolicy Bypass -File .\scripts\empaquetar-privado.ps1`.
+2. Copia `chimbot-privado.tgz` (queda en tu carpeta Descargas) a la carpeta **Download** del celular con el cable USB.
+3. En Termux, dentro de la carpeta del bot:
+
+```bash
+tar -xzf ~/storage/downloads/chimbot-privado.tgz && rm ~/storage/downloads/chimbot-privado.tgz
+```
+
+> No mandes ese archivo por WhatsApp ni lo subas a la nube: trae tus API keys. Y desde ese momento no prendas el bot en la PC, porque las dos copias se pelearían por la sesión. Si es tu primera vez, en cambio, pon tus números y keys con `nano config.js`.
+
+Arráncalo:
+
+```bash
+npm start
+```
+
+> Si te pide vincular, elige **1** (código de 8 dígitos): el QR no se puede escanear desde el mismo celular.
 
 </details>
 
@@ -181,7 +211,17 @@ Sin esto, Android cierra el bot cuando apagas la pantalla o mientras hace sticke
   <summary><b>𝐌𝐚𝐧𝐭𝐞𝐧𝐞𝐫 𝐞𝐧𝐜𝐞𝐧𝐝𝐢𝐝𝐨</b></summary>
 <br>
 
-El instalador deja el bot corriendo con PM2 y, con Termux:Boot, se prende solo cuando reinicias el celular.
+Cuando veas que responde, ciérralo con <kbd>Ctrl</kbd> + <kbd>C</kbd> y déjalo corriendo con PM2, que lo revive si se cae:
+
+```bash
+termux-wake-lock && npm i -g pm2 && pm2 start index.js --name chimbot && pm2 save
+```
+
+Para que se prenda solo al reiniciar el celular, instala Termux:Boot, ábrelo una vez y corre:
+
+```bash
+mkdir -p ~/.termux/boot && printf '#!/data/data/com.termux/files/usr/bin/sh\ntermux-wake-lock\ncd ~/chimbot && pm2 resurrect\n' > ~/.termux/boot/chimbot && chmod 700 ~/.termux/boot/chimbot
+```
 
 | Comando | Qué hace |
 |---|---|
@@ -189,6 +229,8 @@ El instalador deja el bot corriendo con PM2 y, con Termux:Boot, se prende solo c
 | `pm2 restart chimbot` | Reiniciarlo |
 | `pm2 stop chimbot` | Apagarlo |
 | `pm2 start chimbot` | Prenderlo otra vez |
+
+> ¿Prefieres que todo esto lo haga un script? Dentro de la carpeta del bot corre `bash scripts/instalar-termux.sh`.
 
 </details>
 
