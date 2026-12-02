@@ -1,16 +1,19 @@
 import { getTarget, tag, pendienteDe } from '../lib/simple.js'
-import { initUser, cuentas, cuentaDe } from '../lib/database.js'
+import { parejasDe } from '../lib/database.js'
 import { caja } from '../lib/helpers/caja.js'
 
 const pendingProposals = new Map()
 const tiempoPropuesta = 60 * 1000
 
-let handler = async (m, { conn, text, usedPrefix, command, user }) => {
+let handler = async (m, { conn, usedPrefix, command }) => {
+  const parejas = parejasDe(m)
+  const miPareja = parejas[m.sender]
+
   if (['pareja', 'proponer'].includes(command)) {
     if (!m.isGroup) return m.reply(global.messages.group)
 
-    if (user.marry) {
-      return m.reply(`_Ya tienes pareja, infiel de mierda._ 💔\n_*${tag(user.marry)}* date cuenta._`, { mentions: [user.marry] })
+    if (miPareja) {
+      return m.reply(`_Ya tienes pareja, infiel de mierda._ 💔\n_*${tag(miPareja)}* date cuenta._`, { mentions: [miPareja] })
     }
 
     const target = m.pn(getTarget(m, ''))
@@ -18,13 +21,12 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
 
     if (target === m.sender) return m.reply('_No puedes hacerte pareja de ti mismo, rarito_ 💀')
 
-    const targetUser = initUser(target, m.chat)
-    if (targetUser.marry) {
-      return m.reply(`_Esa persona ya tiene pareja. Te quieren robar la pareja ${tag(targetUser.marry)}._ 💔`, { mentions: [target, targetUser.marry] })
+    if (parejas[target]) {
+      return m.reply(`_Esa persona ya tiene pareja. Te quieren robar la pareja ${tag(parejas[target])}._ 💔`, { mentions: [target, parejas[target]] })
     }
 
     const existing = [...pendingProposals.values()].find(p =>
-      [p.proposer, p.target].some(j => j === m.sender || j === target)
+      p.chat === m.chat && [p.proposer, p.target].some(j => j === m.sender || j === target)
     )
 
     if (existing) {
@@ -35,14 +37,15 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
       return m.reply(`_Ya hay una propuesta pendiente entre ${proposer} y ${targetTag}._`, { mentions: [existing.proposer, existing.target] })
     }
 
-    pendingProposals.set(m.sender, { proposer: m.sender, target, timestamp: Date.now() })
+    const clave = `${m.chat}:${m.sender}`
+    pendingProposals.set(clave, { proposer: m.sender, target, chat: m.chat, timestamp: Date.now() })
 
     const proposer = tag(m.sender)
     const targetTag = tag(target)
 
     setTimeout(() => {
-      if (pendingProposals.get(m.sender)?.target === target) {
-        pendingProposals.delete(m.sender)
+      if (pendingProposals.get(clave)?.target === target) {
+        pendingProposals.delete(clave)
         m.reply(`_La propuesta de ${proposer} a ${targetTag} ha caducado porque no respondió a tiempo._ ⏰`, { mentions: [m.sender, target] })
       }
     }, tiempoPropuesta)
@@ -54,7 +57,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
   }
 
   if (['aceptar', 'rechazar'].includes(command)) {
-    const proposal = [...pendingProposals.values()].find(p => p.target === m.sender)
+    const proposal = [...pendingProposals.values()].find(p => p.target === m.sender && p.chat === m.chat)
     if (!proposal) {
       const pendiente = pendienteDe(m.sender)
       if (pendiente) {
@@ -63,12 +66,13 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
       return m.reply('_No tienes ninguna propuesta de pareja pendiente._ 🥺')
     }
 
+    const clave = `${proposal.chat}:${proposal.proposer}`
+    pendingProposals.delete(clave)
+
     if (Date.now() - proposal.timestamp > tiempoPropuesta) {
-      pendingProposals.delete(proposal.proposer)
       return m.reply('_La propuesta de pareja ha caducado._ ⏰')
     }
 
-    pendingProposals.delete(proposal.proposer)
     const proposer = tag(proposal.proposer)
     const targetTag = tag(m.sender)
 
@@ -76,8 +80,12 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
       return m.reply(`_*${targetTag}* rechazó la propuesta de *${proposer}*._ 💔`, { mentions: [proposal.proposer, m.sender] })
     }
 
-    user.marry = proposal.proposer
-    initUser(proposal.proposer, m.chat).marry = m.sender
+    if (miPareja || parejas[proposal.proposer]) {
+      return m.reply('_Uno de los dos ya tiene pareja en este grupo._ 💔')
+    }
+
+    parejas[m.sender] = proposal.proposer
+    parejas[proposal.proposer] = m.sender
 
     return m.reply(
       `_¡Felicidades!_ 🎉\n_*${targetTag}* aceptó la propuesta de *${proposer}*. Ahora son pareja._ 💕`,
@@ -86,39 +94,35 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
   }
 
   if (['terminar', 'romper'].includes(command)) {
-    if (!user.marry) return m.reply('_No tienes a quien terminarle, perdedor._ 😹')
+    if (!miPareja) return m.reply('_No tienes a quien terminarle, perdedor._ 😹')
 
-    const partner = user.marry
-    const partnerUser = cuentaDe(partner, m.chat)
-    if (partnerUser) partnerUser.marry = null
-    user.marry = null
+    delete parejas[m.sender]
+    if (parejas[miPareja] === m.sender) delete parejas[miPareja]
 
-    return m.reply(`_*${tag(m.sender)}* terminó con *${tag(partner)}*._ 💔`, { mentions: [m.sender, partner] })
+    return m.reply(`_*${tag(m.sender)}* terminó con *${tag(miPareja)}*._ 💔`, { mentions: [m.sender, miPareja] })
   }
 
   if (['parejas', 'listaparejas'].includes(command)) {
-    const users = cuentas(m.chat)
     const vistos = new Set()
-    const parejas = []
+    const lista = []
 
-    for (const [jid, u] of Object.entries(users)) {
-      const otro = u.marry
-      if (!otro || vistos.has(jid) || users[otro]?.marry !== jid) continue
+    for (const [jid, otro] of Object.entries(parejas)) {
+      if (vistos.has(jid) || parejas[otro] !== jid) continue
       vistos.add(jid)
       vistos.add(otro)
-      parejas.push([jid, otro])
+      lista.push([jid, otro])
     }
 
-    if (!parejas.length) return m.reply('_Todavía no hay ninguna pareja, puro soltero aquí._ 😹')
+    if (!lista.length) return m.reply('_Todavía no hay ninguna pareja en este grupo, puro soltero aquí._ 😹')
 
-    const lineas = parejas.map(([a, b], i) => ` _${i + 1}. *${tag(a)}* 💕 *${tag(b)}*_`)
-    return m.reply(caja(' 💕 *「 PAREJAS 」* 💕', lineas), { mentions: parejas.flat() })
+    const lineas = lista.map(([a, b], i) => ` _${i + 1}. *${tag(a)}* 💕 *${tag(b)}*_`)
+    return m.reply(caja(' 💕 *「 PAREJAS 」* 💕', lineas), { mentions: lista.flat() })
   }
 
-  if (user.marry) {
-    return m.reply(`_Tu pareja es ${tag(user.marry)}._ 💕`, { mentions: [user.marry] })
+  if (miPareja) {
+    return m.reply(`_Tu pareja en este grupo es ${tag(miPareja)}._ 💕`, { mentions: [miPareja] })
   }
-  return m.reply('_No tienes pareja, perdedor._ 😹')
+  return m.reply('_No tienes pareja en este grupo, perdedor._ 😹')
 }
 
 handler.command = ['pareja', 'proponer', 'aceptar', 'rechazar', 'terminar', 'romper', 'mipareja', 'parejas', 'listaparejas']

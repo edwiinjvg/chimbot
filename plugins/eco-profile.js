@@ -1,5 +1,5 @@
 import { getTarget, tag } from '../lib/simple.js'
-import { cuentaDe } from '../lib/database.js'
+import { cuentaDe, parejasDe } from '../lib/database.js'
 import { getNeedExp } from '../lib/level.js'
 import { caja, profileImage } from '../lib/helpers/caja.js'
 
@@ -13,9 +13,10 @@ let handler = async (m, { conn, text }) => {
 
   const mentions = [targetJid]
   let pareja = '_Pareja: *Sin pareja*_'
-  if (u.marry && cuentaDe(u.marry, m.chat)) {
-    pareja = `_Pareja: *${tag(u.marry)}*_ 💕`
-    mentions.push(u.marry)
+  const suPareja = parejasDe(m)[targetJid]
+  if (suPareja) {
+    pareja = `_Pareja: *${tag(suPareja)}*_ 💕`
+    mentions.push(suPareja)
   }
 
   const caption = caja(' 👤 *「 PERFIL 」* 👤', [
