@@ -1,6 +1,5 @@
 import { getTarget, tag, pendienteDe } from '../lib/simple.js'
 import { parejasDe } from '../lib/database.js'
-import { caja } from '../lib/helpers/caja.js'
 
 const pendingProposals = new Map()
 const tiempoPropuesta = 60 * 1000
@@ -115,8 +114,8 @@ let handler = async (m, { conn, usedPrefix, command }) => {
 
     if (!lista.length) return m.reply('_Todavía no hay ninguna pareja en este grupo, puro soltero aquí._ 😹')
 
-    const lineas = lista.map(([a, b], i) => ` _${i + 1}. *${tag(a)}* 💕 *${tag(b)}*_`)
-    return m.reply(caja(' 💕 *「 PAREJAS 」* 💕', lineas), { mentions: lista.flat() })
+    const lineas = lista.map(([a, b], i) => `- _${i + 1}. *${tag(a)}* 💕 *${tag(b)}*_`)
+    return m.reply(`_Parejas del grupo 💕 :_\n\n${lineas.join('\n')}`, { mentions: lista.flat() })
   }
 
   if (miPareja) {
