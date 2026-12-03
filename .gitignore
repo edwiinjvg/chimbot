@@ -2,3 +2,4 @@ node_modules/
 auth/
 lib/database/
 tmp/
+youtube-cookies.txt

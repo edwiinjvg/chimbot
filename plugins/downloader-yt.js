@@ -1,5 +1,5 @@
 import yts from 'yt-search'
-import { enviarYoutube, confirmarReaccion } from '../lib/helpers/ytdlp.js'
+import { enviarYoutube, confirmarReaccion, bloqueoYoutube, avisoBloqueo } from '../lib/helpers/ytdlp.js'
 import { precios, mensajeSinDiamantes } from '../lib/economia.js'
 import { lolhuman, hayLolhuman } from '../lib/helpers/http.js'
 
@@ -150,7 +150,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
     })
   } catch (e) {
     console.error('❌ youtube:', e.message)
-    await m.reply(global.messages.error)
+    await m.reply(e.bloqueo || bloqueoYoutube(e.message) ? avisoBloqueo : global.messages.error)
     return false
   }
 }
