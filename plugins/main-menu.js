@@ -25,7 +25,7 @@ const seccionesMenu = [
 'cf *@user*', 'dados *@user*', 'ppt *@user*', 'elegir (ppt por privado)'
 ]],
 [' 🎮 *「 JUEGOS 」* 🎮', [
-'acertijo', 'cancion | .adivinalacancion', 'ttt (opciones)', 'ttt bot *[nivel]*', 'ttt *@user [apuesta]*', 'chiste', 'poema', 'verdad *[@user]*', 'reto *[@user]*', 'vor *[@user]*',
+'acertijo', 'cancion | .adivinalacancion', 'ttt (opciones)', 'ttt bot *[nivel]*', 'ttt *@user [apuesta]*', 'chiste', 'poema', 'frase', 'verdad *[@user]*', 'reto *[@user]*', 'vor *[@user]*',
 'sorteo *<objeto>*', 'top *<texto>*', 'dox *[@user]*', 'meme', 'cr7', 'messi'
 ]],
 [' 📊 *「 PORCENTAJES 」* 📊', [
