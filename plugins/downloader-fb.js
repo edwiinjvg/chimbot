@@ -1,5 +1,17 @@
 import { precios, siHayTexto } from '../lib/economia.js'
 import { descargar, avisoPrivado } from '../lib/helpers/ytdlp.js'
+import { getBuffer, lolhuman, hayLolhuman } from '../lib/helpers/http.js'
+
+async function videoLolhuman(url) {
+  if (!hayLolhuman()) return null
+  const links = [].concat(await lolhuman('facebook', { url }, { timeout: 60_000 })).filter(Boolean)
+  for (const link of links) {
+    try {
+      return await getBuffer(link, { timeout: 120_000 })
+    } catch {}
+  }
+  return null
+}
 
 let handler = async (m, { conn, args }) => {
   if (!/^https?:\/\/\S*(facebook\.com|fb\.watch|fb\.com)\//i.test(args[0] || '')) {
@@ -9,8 +21,15 @@ let handler = async (m, { conn, args }) => {
 
   await m.espera()
   try {
-    const [{ buffer }] = await descargar(args[0], 'video')
-    await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4' }, { quoted: m })
+    let video
+    try {
+      video = (await descargar(args[0], 'video'))[0].buffer
+    } catch (e) {
+      if (e.privado) throw e
+      video = await videoLolhuman(args[0]).catch(() => null)
+      if (!video?.length) throw e
+    }
+    await conn.sendMessage(m.chat, { video, mimetype: 'video/mp4' }, { quoted: m })
   } catch (e) {
     console.error('❌ facebook:', e.message)
     await m.reply(e.privado ? avisoPrivado('Facebook') : global.messages.error)
