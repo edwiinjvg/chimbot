@@ -7,7 +7,7 @@ let handler = async (m, { command }) => {
     return m.reply(`${poema.map(l => `_${l}_`).join('\n')} 📜`)
   }
 
-  if (/^(frase|quote)/.test(command)) {
+  if (/^frase/.test(command)) {
     const cita = elegirSinRepetir(`frase:${m.chat}`, leerDatos('frases'))
     if (!cita) return m.reply('_No hay frases guardadas._')
     return m.reply(`_“${cita.frase}”_ 🕯️\n\n- _*${cita.autor}*_`)
@@ -19,6 +19,6 @@ let handler = async (m, { command }) => {
   return m.reply(chiste.map(l => `_${l}_`).join('\n'))
 }
 
-handler.command = ['chiste', 'chistes', 'joke', 'poema', 'poemas', 'poem', 'frase', 'frases', 'quote']
+handler.command = ['chiste', 'chistes', 'joke', 'poema', 'poemas', 'poem', 'frase', 'frases']
 
 export default handler
