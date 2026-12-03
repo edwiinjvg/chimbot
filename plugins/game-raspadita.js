@@ -23,7 +23,7 @@ const sinPremio = [
   ['👑', '🍋', '💎']
 ]
 
-const emojiComprar = '🪙'
+const emojiComprar = '👍'
 const esperaReaccion = 60_000
 const pendientes = new Map()
 
@@ -52,7 +52,7 @@ handler.before = async (m, { conn, user }) => {
   const p = pendientes.get(id)
   if (!p) return false
   if (m.sender !== p.sender && m.pn?.(m.sender) !== p.senderPn) return true
-  if (m.msg.text !== emojiComprar) return true
+  if (!m.msg.text?.startsWith(emojiComprar)) return true
 
   clearTimeout(p.timer)
   pendientes.delete(id)

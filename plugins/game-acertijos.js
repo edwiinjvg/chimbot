@@ -10,7 +10,7 @@ const limpiar = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 const activos = new Map()
 
-const emojiPista = '💡'
+const emojiPista = '👍'
 
 async function enviar(m, texto, juego) {
   const enviado = await m.reply(texto)
@@ -47,7 +47,7 @@ handler.before = async (m, { conn, user }) => {
   if (!juego || m.fromMe) return false
 
   if (m.mtype === 'reactionMessage') {
-    if (!juego.mensajes.has(m.msg?.key?.id) || m.msg?.text !== emojiPista || juego.pista) return false
+    if (!juego.mensajes.has(m.msg?.key?.id) || !m.msg?.text?.startsWith(emojiPista) || juego.pista) return false
     const r = juego.respuesta
     juego.pista = `${r[0].toUpperCase()}${' _'.repeat(r.length - 1)} (${r.length} letras)`
     await conn.sendMessage(m.chat, { text: `- _Pista: *${juego.pista}*_ 💡\n- _Ahora el premio es de *${Math.floor(premioBase / 2)}* monedas._ 🪙` })

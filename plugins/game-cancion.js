@@ -5,7 +5,7 @@ import { economia } from '../lib/economia.js'
 
 const tiempoLimite = 60 * 1000
 const segundosClip = 15
-const emojiPista = '💡'
+const emojiPista = '👍'
 
 const limpiar = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -18,20 +18,28 @@ let handler = async (m, { conn }) => {
   if (activos.has(m.chat)) return m.reply('_Ya hay una canción en juego, ¡adivinen!_ 🎵')
   if (preparando.has(m.chat)) return m.reply('_Ya estoy buscando una canción, espera._ ⏳')
 
-  const cancion = elegirSinRepetir(`cancion:${m.chat}`, leerDatos('canciones'))
-  if (!cancion) return m.reply('_No hay canciones guardadas._')
+  const lista = leerDatos('canciones')
+  if (!lista.length) return m.reply('_No hay canciones guardadas._')
 
   preparando.add(m.chat)
   await m.espera()
-  let clip
+  let cancion, clip
   try {
-    const video = (await yts(`${cancion.artista} ${cancion.titulo}`)).videos.find(v => v.seconds >= 90 && v.seconds <= 600)
-    if (!video) throw new Error(`no encontré ${cancion.titulo} en YouTube`)
-    clip = await fragmentoAudio(video.url, segundosClip)
-  } catch (e) {
-    console.error('❌ cancion:', e.message)
-    await m.reply(global.messages.error)
-    return false
+    for (let intento = 0; intento < 3 && !clip; intento++) {
+      cancion = elegirSinRepetir(`cancion:${m.chat}`, lista)
+      try {
+        const videos = (await yts(`${cancion.artista} ${cancion.titulo}`)).videos
+        const video = videos.find(v => v.seconds >= 90 && v.seconds <= 600) || videos.find(v => v.seconds >= 60 && v.seconds <= 1200)
+        if (!video) throw new Error(`no encontré ${cancion.titulo} en YouTube`)
+        clip = await fragmentoAudio(video.url, segundosClip)
+      } catch (e) {
+        console.error('❌ cancion:', e.message)
+      }
+    }
+    if (!clip) {
+      await m.reply(global.messages.error)
+      return false
+    }
   } finally {
     preparando.delete(m.chat)
   }
@@ -56,7 +64,7 @@ handler.before = async (m, { conn, user }) => {
   if (!juego || m.fromMe) return false
 
   if (m.mtype === 'reactionMessage') {
-    if (!juego.mensajes.has(m.msg?.key?.id) || m.msg?.text !== emojiPista || juego.pista) return false
+    if (!juego.mensajes.has(m.msg?.key?.id) || !m.msg?.text?.startsWith(emojiPista) || juego.pista) return false
     juego.pista = true
     await conn.sendMessage(m.chat, { text: `- _Pista: es de *${juego.cancion.artista}*._ 💡\n- _Ahora el premio es de *${Math.floor(economia.cancion.monedas / 2)}* monedas._ 🪙` })
     return true
