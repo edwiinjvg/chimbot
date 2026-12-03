@@ -38,5 +38,19 @@
   ["Eres mi estrella fugaz,", "mi deseo más profundo,", "pasaste tan rápido", "que no te alcancé a pedir nada en este mundo."],
   ["Las rosas son rojas,", "los girasoles amarillos,", "si lees este poema", "me debes un helado y dos buñuelos sencillos."],
   ["Quisiera ser tu sombra", "para seguirte a todos lados,", "pero de noche desaparezco,", "así que solo de día, cuidado."],
-  ["Mi amor es como el internet de mi casa:", "a veces llega con fuerza,", "a veces se va sin avisar,", "y casi siempre toca apagarlo y volverlo a prender pa' que vuelva a funcionar."]
+  ["Mi amor es como el internet de mi casa:", "a veces llega con fuerza,", "a veces se va sin avisar,", "y casi siempre toca apagarlo y volverlo a prender pa' que vuelva a funcionar."],
+  { "versos": ["¿Qué es poesía?, dices mientras clavas", "en mi pupila tu pupila azul.", "¿Qué es poesía? ¿Y tú me lo preguntas?", "Poesía... eres tú."], "autor": "Gustavo Adolfo Bécquer" },
+  { "versos": ["Por una mirada, un mundo;", "por una sonrisa, un cielo;", "por un beso... ¡yo no sé", "qué te diera por un beso!"], "autor": "Gustavo Adolfo Bécquer" },
+  { "versos": ["Asomaba a sus ojos una lágrima", "y a mi labio una frase de perdón;", "habló el orgullo y se enjugó su llanto,", "y la frase en mis labios expiró.", "", "Yo voy por un camino, ella por otro;", "pero, al pensar en nuestro mutuo amor,", "yo digo aún: ¿por qué callé aquel día?", "Y ella dirá: ¿por qué no lloré yo?"], "autor": "Gustavo Adolfo Bécquer" },
+  { "versos": ["Cultivo una rosa blanca", "en junio como en enero,", "para el amigo sincero", "que me da su mano franca.", "", "Y para el cruel que me arranca", "el corazón con que vivo,", "cardo ni ortiga cultivo:", "cultivo una rosa blanca."], "autor": "José Martí" },
+  { "versos": ["Amé, fui amado, el sol acarició mi faz.", "¡Vida, nada me debes!", "¡Vida, estamos en paz!"], "autor": "Amado Nervo" },
+  { "versos": ["Caminante, son tus huellas", "el camino y nada más;", "caminante, no hay camino,", "se hace camino al andar.", "", "Al andar se hace el camino,", "y al volver la vista atrás", "se ve la senda que nunca", "se ha de volver a pisar.", "", "Caminante, no hay camino,", "sino estelas en la mar."], "autor": "Antonio Machado" },
+  { "versos": ["Juventud, divino tesoro,", "¡ya te vas para no volver!", "Cuando quiero llorar, no lloro...", "y a veces lloro sin querer."], "autor": "Rubén Darío" },
+  { "versos": ["Alma a quien todo un dios prisión ha sido,", "venas que humor a tanto fuego han dado,", "médulas que han gloriosamente ardido:", "", "su cuerpo dejará, no su cuidado;", "serán ceniza, mas tendrá sentido;", "polvo serán, mas polvo enamorado."], "autor": "Francisco de Quevedo" },
+  { "versos": ["Huir el rostro al claro desengaño,", "beber veneno por licor süave,", "olvidar el provecho, amar el daño;", "", "creer que un cielo en un infierno cabe,", "dar la vida y el alma a un desengaño:", "esto es amor; quien lo probó lo sabe."], "autor": "Lope de Vega" },
+  { "versos": ["No te prometo el cielo ni la luna,", "que ni son míos ni los sé alcanzar;", "te prometo un café cada mañana", "y un hombro quieto donde descansar."] },
+  { "versos": ["Si un día te pesa el mundo", "y no te alcanza la voz,", "recuerda que hay alguien lejos", "pensando en ti con el corazón."] },
+  { "versos": ["Te quise como se quiere", "lo que no se puede tener:", "en silencio, desde lejos,", "y sin dejar de creer."] },
+  { "versos": ["La lluvia sabe tu nombre,", "lo escribe en cada ventana;", "yo lo borro por la noche", "y vuelve en la mañana."] },
+  { "versos": ["No sé si fue tu risa", "o la forma de mirar,", "pero desde aquel día", "aprendí a respirar."] }
 ]

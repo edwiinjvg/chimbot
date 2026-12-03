@@ -4,7 +4,8 @@ let handler = async (m, { command }) => {
   if (/^poem/.test(command)) {
     const poema = elegirSinRepetir(`poema:${m.chat}`, leerDatos('poemas'))
     if (!poema) return m.reply('_No hay poemas guardados._')
-    return m.reply(`${poema.map(l => `_${l}_`).join('\n')} 📜`)
+    const versos = (poema.versos || poema).map(l => l ? `_${l}_` : '').join('\n')
+    return m.reply(`${versos} 📜${poema.autor ? `\n\n_—${poema.autor}_` : ''}`)
   }
 
   if (/^frase/.test(command)) {
