@@ -73,7 +73,9 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   const tipo = tipoDe(command)
   const texto = (text || '').trim()
   if (!texto) {
-    await m.reply(`_Escribe qué buscar, por ejemplo: *${usedPrefix + command} ${ejemplos[tipo]}*_`)
+    await m.reply(tipo === 'wiki'
+      ? '_Escribe el tema que quieres buscar en Wikipedia._ 📚'
+      : `_Escribe qué buscar, por ejemplo: *${usedPrefix + command} ${ejemplos[tipo]}*_`)
     return false
   }
 

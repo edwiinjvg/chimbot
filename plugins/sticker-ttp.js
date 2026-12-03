@@ -6,7 +6,9 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
   const texto = (text || m.quoted?.text || '').trim()
 
   if (!texto) {
-    await m.reply(`_Escribe el texto para el sticker o responde a un mensaje._\n_Ejemplo: *${usedPrefix + command} Hola grupo*_`)
+    await m.reply(command === 'brat'
+      ? '_Escribe el texto para el sticker o responde a un mensaje._'
+      : `_Escribe el texto para el sticker o responde a un mensaje._\n_Ejemplo: *${usedPrefix + command} Hola grupo*_`)
     return false
   }
   if (texto.length > maxCaracteres) {
