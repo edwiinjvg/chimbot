@@ -10,7 +10,7 @@ let handler = async (m, { command }) => {
   if (/^frase/.test(command)) {
     const cita = elegirSinRepetir(`frase:${m.chat}`, leerDatos('frases'))
     if (!cita) return m.reply('_No hay frases guardadas._')
-    return m.reply(`_“${cita.frase}”_ 🕯️\n\n- _*${cita.autor}*_`)
+    return m.reply(`_“${cita.frase}”_ 🕯️\n\n_—${cita.autor}_`)
   }
 
   const chiste = elegirSinRepetir(`chiste:${m.chat}`, leerDatos('chistes'))
