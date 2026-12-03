@@ -26,7 +26,7 @@ const seccionesMenu = [
 ]],
 [' 🎮 *「 JUEGOS 」* 🎮', [
 'acertijo', 'cancion | .adivinalacancion', 'akinator | .aki', 'ttt (opciones)', 'ttt bot *[nivel]*', 'ttt *@user [apuesta]*', 'chiste', 'poema', 'frase', 'verdad *[@user]*', 'reto *[@user]*', 'vor *[@user]*',
-'sorteo *<objeto>*', 'top *<texto>*', 'dox *[@user]*', 'meme', 'cr7', 'messi'
+'sorteo *<objeto>*', 'top *<texto>*', 'dox *[@user]*', 'meme', 'ppcouple', 'cr7', 'messi'
 ]],
 [' 📊 *「 PORCENTAJES 」* 📊', [
 'gay', 'lesbiana', 'imbecil', 'gilipollas', 'ship *@user*'
@@ -40,20 +40,24 @@ const seccionesMenu = [
 [' 🎨 *「 EFECTOS 」* 🎨', [
 'simp *[@user]*', 'horny *[@user]*', 'wasted *[@user]*', 'carcel *[@user]*', 'passed *[@user]*', 'comunista *[@user]*',
 'triggered *[@user]*', 'corazon', 'arcoiris', 'vidrio', 'byn', 'invertir', 'sepia', 'pixelar', 'borroso',
-'tweet *<texto>*', 'ytcomment *<texto>*', 'oogway *<texto>*', 'estupido *<texto>*', 'mentiroso *[@user]*'
+'tweet *<texto>*', 'ytcomment *<texto>*', 'oogway *<texto>*', 'estupido *<texto>*', 'mentiroso *[@user]*',
+'toanime *[@user]*', 'zombie *[@user]*', 'deepfry *[@user]*', 'sebusca *[@user]*', 'rip *[@user]*', 'lapiz *[@user]*',
+'edad *[@user]*', 'cachetada *@user*', 'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*', 'smeme *<texto>*'
 ]],
 [' 🧩 *「 STICKERS 」* 🧩', [
-'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'brat *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*'
+'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'brat *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*', 'stickers *<búsqueda>*'
 ]],
 [' 🛠️ *「 HERRAMIENTAS 」* 🛠️', [
-'ia *<pregunta>*', 'iavoz *<pregunta>*', 'simi *<texto>*', 'resumen | .quemeperdi', `crear *<descripción>* (💎 ${precios.iaImagen})`, 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
+'ia *<pregunta>*', 'iavoz *<pregunta>*', 'simi *<texto>*', 'resumen | .quemeperdi', `crear *<descripción>* (💎 ${precios.iaImagen})`, 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*', 'tts (lista de voces)',
+'quecancion (responde a un audio o video)', 'ssweb *<link>*', 'acortar *<link>*', 'qr *<texto>*'
 ]],
 [` ⬇️ *「 DESCARGAS 」* (💎 ${precios.descarga})`, [
 'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'igstory *<usuario>*', 'tiktok *<link>*', 'ttstory *<usuario>*', 'x *<link>*',
-'pin *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', `play2 *<texto>* (💎 ${precios.videoYoutube})`
+'pin *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', `play2 *<texto>* (💎 ${precios.videoYoutube})`, 'spotify *<canción o link>*'
 ]],
 [' 🔎 *「 BUSCADORES 」* 🔎', [
-'letra *<canción>*', 'wiki *<tema>*', 'clima *<ciudad>*', 'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'yts | .ytsearch *<texto>*', `yts *<número>* (audio, 💎 ${precios.descarga})`, `yts2 *<número>* (video, 💎 ${precios.videoYoutube})`
+'letra *<canción>*', 'acordes *<canción>*', 'wiki *<tema>*', 'google *<texto>*', 'clima *<ciudad>*', 'celular *<modelo>*',
+'anime *<nombre>*', 'personaje *<nombre>*', 'stalk *<red> <usuario>*', 'ff *<id>*', 'ml *<id> <servidor>*', 'mc *<ip>*', 'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'yts | .ytsearch *<texto>*', `yts *<número>* (audio, 💎 ${precios.descarga})`, `yts2 *<número>* (video, 💎 ${precios.videoYoutube})`
 ]]
 ]
 
