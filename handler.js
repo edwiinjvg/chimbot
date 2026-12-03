@@ -4,7 +4,7 @@ import chalk from 'chalk'
 import { fileURLToPath, pathToFileURL } from 'url'
 
 import { initUser, initChat, initSettings, cuentaVacia, guardarNombre } from './lib/database.js'
-import { smsg, formatTime } from './lib/simple.js'
+import { smsg, formatTime, descargando, mensajeDescargando } from './lib/simple.js'
 import { logMessage } from './lib/consola.js'
 import { addExp, mensajeNivel } from './lib/level.js'
 import { normalizeJid } from './lib/helpers/jid.js'
@@ -162,6 +162,8 @@ export async function handler(sock, raw) {
     const error = validatePlugin({ plugin, m, user, chat, settings, usedPrefix })
     if (error) return m.reply(error)
 
+    if (plugin.descarga && descargando.has(m.sender)) return m.reply(mensajeDescargando)
+
     const cd = plugin.cooldown
     const prevStamp = cd ? user[cd.key] || 0 : 0
     if (cd) {
@@ -183,6 +185,7 @@ export async function handler(sock, raw) {
     }
 
     let result
+    if (plugin.descarga) descargando.add(m.sender)
     try {
       result = await plugin.call(sock, m, {
         conn: sock,
@@ -204,6 +207,8 @@ export async function handler(sock, raw) {
       if (m.reaccionando) m.react(global.reacciones?.error ?? '❌')
       console.error(chalk.red(`❌ Error en ${usedPrefix}${command}:`), e)
       return m.reply(global.messages.error).catch(() => {})
+    } finally {
+      if (plugin.descarga) descargando.delete(m.sender)
     }
 
     if (m.reaccionando) {

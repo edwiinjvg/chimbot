@@ -45,7 +45,7 @@ let handler = async (m, { conn }) => {
   }
 
   const premio = economia.cancion.monedas
-  const juego = { cancion, respuestas: [cancion.titulo, ...(cancion.acepta || [])].map(limpiar), pista: false, mensajes: new Set() }
+  const juego = { cancion, respuestas: [cancion.titulo, ...(cancion.acepta || [])].map(limpiar), pista: false, mensajes: new Set(), origen: m }
   activos.set(m.chat, juego)
 
   juego.timer = setTimeout(() => {
@@ -55,7 +55,7 @@ let handler = async (m, { conn }) => {
   }, tiempoLimite)
 
   const audio = await conn.sendMessage(m.chat, { audio: clip, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
-  const texto = await m.reply(`- _¿Qué canción es? Tienen *${tiempoLimite / 1000}* segundos._ 🎵\n- _Premio: *${premio}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`)
+  const texto = await m.reply(`_¿Qué canción es?_ 🎵\n\n- _Tienen *${tiempoLimite / 1000}* segundos._ ⏳\n- _Premio: *${premio}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`)
   for (const enviado of [audio, texto]) if (enviado?.key?.id) juego.mensajes.add(enviado.key.id)
 }
 
@@ -66,7 +66,7 @@ handler.before = async (m, { conn, user }) => {
   if (m.mtype === 'reactionMessage') {
     if (!juego.mensajes.has(m.msg?.key?.id) || !m.msg?.text?.startsWith(emojiPista) || juego.pista) return false
     juego.pista = true
-    await conn.sendMessage(m.chat, { text: `- _Pista: es de *${juego.cancion.artista}*._ 💡\n- _Ahora el premio es de *${Math.floor(economia.cancion.monedas / 2)}* monedas._ 🪙` })
+    await conn.sendMessage(m.chat, { text: `- _Pista: es de *${juego.cancion.artista}*._ 💡\n- _Ahora el premio es de *${Math.floor(economia.cancion.monedas / 2)}* monedas._ 🪙` }, { quoted: juego.origen })
     return true
   }
 

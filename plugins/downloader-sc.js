@@ -33,6 +33,7 @@ let handler = async (m, { conn, text }) => {
 }
 
 handler.command = ['soundcloud', 'sc']
+handler.descarga = true
 handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

@@ -45,6 +45,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
 }
 
 handler.command = [...comandosAudio, ...comandosVideo]
+handler.descarga = true
 
 handler.diamonds = (m, { args, command }) => esLink(args[0]) ? precio(command) : 0
 

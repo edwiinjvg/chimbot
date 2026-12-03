@@ -19,6 +19,7 @@ let handler = async (m, { conn, args }) => {
 }
 
 handler.command = ['facebook', 'fb', 'fbvideo']
+handler.descarga = true
 handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

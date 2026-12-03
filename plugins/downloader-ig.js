@@ -21,6 +21,7 @@ let handler = async (m, { conn, args }) => {
 }
 
 handler.command = ['ig', 'instagram']
+handler.descarga = true
 handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

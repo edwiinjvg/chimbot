@@ -151,6 +151,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 }
 
 handler.command = ['igstory', 'ighistoria', 'ighistorias', 'igstories']
+handler.descarga = true
 handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler
