@@ -46,7 +46,7 @@ const seccionesMenu = [
 'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'brat *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*'
 ]],
 [' 🛠️ *「 HERRAMIENTAS 」* 🛠️', [
-'ia *<pregunta>*', 'iavoz *<pregunta>*', 'resumen | .quemeperdi', `crear *<descripción>* (💎 ${precios.iaImagen})`, 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
+'ia *<pregunta>*', 'iavoz *<pregunta>*', 'simi *<texto>*', 'resumen | .quemeperdi', `crear *<descripción>* (💎 ${precios.iaImagen})`, 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
 ]],
 [` ⬇️ *「 DESCARGAS 」* (💎 ${precios.descarga})`, [
 'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'igstory *<usuario>*', 'tiktok *<link>*', 'ttstory *<usuario>*', 'x *<link>*',

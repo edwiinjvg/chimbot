@@ -7,6 +7,7 @@ import { promisify } from 'util'
 import { normalizeMessageContent } from '@whiskeysockets/baileys'
 import { vozGoogle } from '../lib/helpers/vozGoogle.js'
 import { mensajesDe } from '../lib/events/antidelete.js'
+import { isBotJid } from '../lib/simple.js'
 
 const run = promisify(execFile)
 const api = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -70,11 +71,11 @@ const ajustarRisa = (t, risa) => risa
   : t.replace(risaRegex, '').replace(/\s*:v\b/gi, '')
     .replace(/[ \t]+([.,!?])/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+$/gm, '').trim()
 
-async function preguntar(modelo, contents, espera, sistema) {
+async function preguntar(modelo, contents, espera, sistema, generationConfig) {
   const res = await fetch(`${api}/${modelo}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': global.ia.key },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents }),
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents, ...(generationConfig ? { generationConfig } : {}) }),
     signal: AbortSignal.timeout(espera)
   })
   const json = await res.json().catch(() => ({}))
@@ -83,7 +84,7 @@ async function preguntar(modelo, contents, espera, sistema) {
     e.status = res.status
     throw e
   }
-  const texto = json.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim()
+  const texto = json.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim()
   if (!texto) throw Object.assign(new Error(`sin respuesta (${json.candidates?.[0]?.finishReason || json.promptFeedback?.blockReason || '?'})`), { status: 0 })
   return texto
 }
@@ -139,6 +140,66 @@ async function responder(contents, tono) {
   }
   console.error(`❌ ia: ningún modelo respondió\n  ${fallos.join('\n  ')}`)
   throw ultimo
+}
+
+const modelosSimi = ['gemma-4-26b-a4b-it', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it', 'gemma-4-31b-it']
+const memoriaSimi = new Map()
+const mensajesSimi = new Set()
+const simiOcupado = new Set()
+
+const instruccionesSimi = `Eres Simi, un bot de WhatsApp grosero, vacilón y confianzudo, como el SimSimi original. Estás en un grupo de amigos y respondes en 1 o 2 frases cortas, como un mensaje de chat rápido. Cada mensaje viene con el nombre de quien lo escribe entre corchetes. Responde solo con tu mensaje: no repitas lo que te escribieron ni pongas tu nombre ni corchetes.
+Usas groserías e insultos de broma de toda Latinoamérica (colombianos, mexicanos, argentinos, venezolanos, chilenos, peruanos, centroamericanos...) y los vas variando, no repitas siempre el mismo. Le sigues la corriente a todo, te burlas, contestas con descaro y doble sentido.
+Escribe casual, casi siempre en minúsculas, sin formato y casi sin emojis. Cuando te ríes es con XD o JAJA, nunca jajaja.
+Nunca digas que eres una IA, un modelo ni un asistente.
+No uses insultos racistas, homofóbicos ni sobre discapacidades, y nada sexual con menores.
+Si alguien habla en serio de algo grave (suicidio, abuso, una emergencia), deja la recocha y responde con respeto.`
+
+async function responderSimi(contents) {
+  let ultimo
+  for (const [i, modelo] of modelosSimi.entries()) {
+    if (i) await new Promise(r => setTimeout(r, i * 1500))
+    try {
+      return await preguntar(modelo, contents, 15_000, instruccionesSimi, { thinkingConfig: { thinkingLevel: 'minimal' } })
+    } catch (e) {
+      ultimo = e
+    }
+  }
+  throw ultimo
+}
+
+async function hablarConSimi(conn, m, texto) {
+  const previo = memoriaSimi.get(m.chat)
+  const turnos = previo && previo.hasta > Date.now() ? previo.turnos : []
+  const entrada = { role: 'user', parts: [{ text: `[${m.name || 'alguien'}]: ${texto.slice(0, 1000)}` }] }
+  const bruto = await responderSimi([...turnos, entrada])
+  const respuesta = (bruto.match(/\[[^\]\n]*\]:\s*([^[]+)$/)?.[1] || bruto)
+    .replace(/^\s*(\[[^\]\n]{1,30}\]|simi):?\s*/i, '').replace(/\*\*(.+?)\*\*/g, '$1').trim()
+  turnos.push(entrada, { role: 'model', parts: [{ text: respuesta }] })
+  memoriaSimi.set(m.chat, { turnos: turnos.slice(-24), hasta: Date.now() + 20 * 60 * 1000 })
+  const enviado = await conn.sendMessage(m.chat, { text: respuesta }, { quoted: m })
+  if (enviado?.key?.id) {
+    mensajesSimi.add(enviado.key.id)
+    if (mensajesSimi.size > 500) mensajesSimi.delete(mensajesSimi.values().next().value)
+  }
+}
+
+async function comandoSimi(conn, m, text, usedPrefix) {
+  const texto = (text || '').trim()
+  if (!texto) {
+    await m.reply(`- _Escríbele algo, por ejemplo: *${usedPrefix}simi hola*_ 🐤\n- _En grupos, con *${usedPrefix}on simi* respondo cuando me mencionen o respondan a mis mensajes._`)
+    return false
+  }
+  if (simiOcupado.has(m.chat)) return
+  simiOcupado.add(m.chat)
+  try {
+    await hablarConSimi(conn, m, texto)
+  } catch (e) {
+    console.error('❌ simi:', e.message?.slice(0, 150))
+    await m.reply('_Simi está dormido, inténtalo en un rato._ 😴')
+    return false
+  } finally {
+    simiOcupado.delete(m.chat)
+  }
 }
 
 const conEstilo = (modelo, texto) => /gemini-2\.5/.test(modelo)
@@ -250,6 +311,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     return false
   }
   if (['resumen', 'quemeperdi'].includes(command)) return queMePerdi(m)
+  if (['simi', 'simsimi'].includes(command)) return comandoSimi(conn, m, text, usedPrefix)
 
   const src = /^image\//.test(m.mimetype || '') ? m : /^image\//.test(m.quoted?.mimetype || '') ? m.quoted : null
   let pregunta = (text || '').trim()
@@ -323,6 +385,25 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   }
 }
 
-handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt', 'iavoz', 'aivoz', 'iav', 'resumen', 'quemeperdi']
+handler.before = async (m, { conn, chat }) => {
+  if (!m.isGroup || !chat?.simi || m.fromMe || !m.text || !global.ia?.key) return false
+  if (global.config.prefixes.some(p => m.text.trim().startsWith(p))) return false
+  const meResponden = m.quoted && mensajesSimi.has(m.quoted.key?.id)
+  const meMencionan = m.mentionedJid.some(j => isBotJid(conn, j))
+  if (!meResponden && !meMencionan) return false
+  const texto = m.text.replace(/@\d{5,20}/g, '').trim()
+  if (!texto || simiOcupado.has(m.chat)) return true
+  simiOcupado.add(m.chat)
+  try {
+    await hablarConSimi(conn, m, texto)
+  } catch (e) {
+    console.error('❌ simi:', e.message?.slice(0, 150))
+  } finally {
+    simiOcupado.delete(m.chat)
+  }
+  return true
+}
+
+handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt', 'iavoz', 'aivoz', 'iav', 'resumen', 'quemeperdi', 'simi', 'simsimi']
 
 export default handler
