@@ -1,0 +1,90 @@
+import yts from 'yt-search'
+import { tag, leerDatos, elegirSinRepetir } from '../lib/simple.js'
+import { fragmentoAudio } from '../lib/helpers/ytdlp.js'
+import { economia } from '../lib/economia.js'
+
+const tiempoLimite = 60 * 1000
+const segundosClip = 15
+
+const limpiar = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
+
+const activos = new Map()
+const preparando = new Set()
+
+let handler = async (m, { conn }) => {
+  if (!m.isGroup) return m.reply(global.messages.group)
+  if (activos.has(m.chat)) return m.reply('_Ya hay una canción en juego, ¡adivinen!_ 🎵')
+  if (preparando.has(m.chat)) return m.reply('_Ya estoy buscando una canción, espera._ ⏳')
+
+  const cancion = elegirSinRepetir(`cancion:${m.chat}`, leerDatos('canciones'))
+  if (!cancion) return m.reply('_No hay canciones guardadas._')
+
+  preparando.add(m.chat)
+  await m.espera()
+  let clip
+  try {
+    const video = (await yts(`${cancion.artista} ${cancion.titulo}`)).videos.find(v => v.seconds >= 90 && v.seconds <= 600)
+    if (!video) throw new Error(`no encontré ${cancion.titulo} en YouTube`)
+    clip = await fragmentoAudio(video.url, segundosClip)
+  } catch (e) {
+    console.error('❌ cancion:', e.message)
+    await m.reply(global.messages.error)
+    return false
+  } finally {
+    preparando.delete(m.chat)
+  }
+
+  const premio = economia.cancion.monedas
+  const juego = { cancion, respuestas: [cancion.titulo, ...(cancion.acepta || [])].map(limpiar), pista: false }
+  activos.set(m.chat, juego)
+
+  juego.pistaTimer = setTimeout(() => {
+    if (activos.get(m.chat) !== juego) return
+    juego.pista = true
+    m.reply(`- _Pista: es de *${cancion.artista}*._ 💡\n- _Ahora el premio es de *${Math.floor(premio / 2)}* monedas._ 🪙`)
+  }, tiempoLimite / 2)
+
+  juego.timer = setTimeout(() => {
+    if (activos.get(m.chat) !== juego) return
+    activos.delete(m.chat)
+    m.reply(`- _¡Se acabó el tiempo! Nadie la adivinó._ ⏰\n- _Era *${cancion.titulo}* de *${cancion.artista}*._ 🎵`)
+  }, tiempoLimite)
+
+  await conn.sendMessage(m.chat, { audio: clip, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
+  return m.reply(`- _¿Qué canción es? Tienen *${tiempoLimite / 1000}* segundos._ 🎵\n- _Premio: *${premio}* monedas._ 🪙`)
+}
+
+handler.before = async (m, { conn, user }) => {
+  const juego = activos.get(m.chat)
+  if (!juego || m.fromMe || !m.text) return false
+  if (global.config.prefixes.some(p => m.text.trim().startsWith(p))) return false
+
+  const intento = ` ${limpiar(m.text)} `
+  if (intento.length > 80) return false
+  if (!juego.respuestas.some(r => intento.includes(` ${r} `))) return false
+
+  clearTimeout(juego.timer)
+  clearTimeout(juego.pistaTimer)
+  activos.delete(m.chat)
+
+  const monedas = juego.pista ? Math.floor(economia.cancion.monedas / 2) : economia.cancion.monedas
+  let premio
+  if (user.registered) {
+    user.coins += monedas
+    premio = `- _Gana *${monedas}* monedas._ 🪙`
+  } else {
+    premio = '- _No está registrado, no recibe premio._'
+  }
+
+  await conn.sendMessage(m.chat, {
+    text: `- _¡*${tag(m.sender)}* adivinó! Era *${juego.cancion.titulo}* de *${juego.cancion.artista}*._ 🎉\n${premio}`,
+    mentions: [m.sender]
+  }, { quoted: m })
+  return true
+}
+
+handler.command = ['cancion', 'adivinalacancion']
+handler.exp = 0
+
+export default handler

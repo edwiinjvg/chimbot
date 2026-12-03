@@ -25,7 +25,7 @@ const seccionesMenu = [
 'cf *@user*', 'dados *@user*', 'ppt *@user*', 'elegir (ppt por privado)'
 ]],
 [' 🎮 *「 JUEGOS 」* 🎮', [
-'acertijo', 'pista', 'ttt (opciones)', 'ttt bot *[nivel]*', 'ttt *@user [apuesta]*', 'chiste', 'verdad *[@user]*', 'reto *[@user]*', 'vor *[@user]*',
+'acertijo', 'pista', 'cancion | .adivinalacancion', 'ttt (opciones)', 'ttt bot *[nivel]*', 'ttt *@user [apuesta]*', 'chiste', 'verdad *[@user]*', 'reto *[@user]*', 'vor *[@user]*',
 'sorteo *<objeto>*', 'top *<texto>*', 'dox *[@user]*', 'meme', 'cr7', 'messi'
 ]],
 [' 📊 *「 PORCENTAJES 」* 📊', [
@@ -43,17 +43,17 @@ const seccionesMenu = [
 'tweet *<texto>*', 'ytcomment *<texto>*', 'oogway *<texto>*', 'estupido *<texto>*', 'mentiroso *[@user]*'
 ]],
 [' 🧩 *「 STICKERS 」* 🧩', [
-'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*'
+'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'brat *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*'
 ]],
 [' 🛠️ *「 HERRAMIENTAS 」* 🛠️', [
-'ia *<pregunta>*', 'iavoz *<pregunta>*', `crear *<descripción>* (💎 ${precios.iaImagen})`, 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
+'ia *<pregunta>*', 'iavoz *<pregunta>*', 'resumen | .quemeperdi', `crear *<descripción>* (💎 ${precios.iaImagen})`, 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*', 'tts (lista de voces)'
 ]],
 [` ⬇️ *「 DESCARGAS 」* (💎 ${precios.descarga})`, [
 'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'igstory *<usuario>*', 'tiktok *<link>*', 'ttstory *<usuario>*', 'x *<link>*',
 'pin *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', `play2 *<texto>* (💎 ${precios.videoYoutube})`
 ]],
 [' 🔎 *「 BUSCADORES 」* 🔎', [
-'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'yts | .ytsearch *<texto>*', `yts *<número>* (audio, 💎 ${precios.descarga})`, `yts2 *<número>* (video, 💎 ${precios.videoYoutube})`
+'letra *<canción>*', 'wiki *<tema>*', 'clima *<ciudad>*', 'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'yts | .ytsearch *<texto>*', `yts *<número>* (audio, 💎 ${precios.descarga})`, `yts2 *<número>* (video, 💎 ${precios.videoYoutube})`
 ]]
 ]
 
