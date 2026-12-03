@@ -63,19 +63,21 @@ async function clima(m, texto) {
     `- _Hoy: mínima *${r(hoy.temperature_2m_min[0])}°C*, máxima *${r(hoy.temperature_2m_max[0])}°C*._ 📈`,
     `- _Probabilidad de lluvia: *${hoy.precipitation_probability_max[0] ?? 0}%*._ 🌧️`,
     `- _Humedad: *${ahora.relative_humidity_2m}%*, viento: *${r(ahora.wind_speed_10m)} km/h*._ 💨`
-  ].join('\n'))
+  ].join('\n\n'))
 }
 
-const ejemplos = { letra: 'despacito', wiki: 'Colombia', clima: 'Barranquilla' }
+const sinTexto = {
+  letra: (p, c) => `_Escribe qué buscar, por ejemplo: *${p + c} despacito*_`,
+  wiki: () => '_Escribe el tema que quieres buscar en Wikipedia._ 📚',
+  clima: () => '_Escribe la ciudad de la que quieres ver el clima._ 🌦️'
+}
 const tipoDe = command => ({ lyrics: 'letra', wikipedia: 'wiki', tiempo: 'clima' })[command] || command
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   const tipo = tipoDe(command)
   const texto = (text || '').trim()
   if (!texto) {
-    await m.reply(tipo === 'wiki'
-      ? '_Escribe el tema que quieres buscar en Wikipedia._ 📚'
-      : `_Escribe qué buscar, por ejemplo: *${usedPrefix + command} ${ejemplos[tipo]}*_`)
+    await m.reply(sinTexto[tipo](usedPrefix, command))
     return false
   }
 
