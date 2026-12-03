@@ -12,7 +12,7 @@ import { validatePlugin } from './lib/pluginValidator.js'
 import { economia, processEconomy, refund, precioDe, mensajeCobro, mensajeCobroMonedas } from './lib/economia.js'
 
 import { storeMessage } from './lib/events/antidelete.js'
-import antilinkEvent from './lib/events/antilink.js'
+import antilinkEvent, { antipornoEvent } from './lib/events/antilink.js'
 import antispamEvent from './lib/events/antispam.js'
 
 const escapar = s => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
@@ -129,6 +129,7 @@ export async function handler(sock, raw) {
     if (desconocido) return
 
     if (await antilinkEvent(sock, m)) return
+    if (await antipornoEvent(sock, m)) return
     if (await antispamEvent(sock, m)) return
 
     if (m.isGroup && chat.modoadmin && !m.isAdmin && !m.isOwner) return
