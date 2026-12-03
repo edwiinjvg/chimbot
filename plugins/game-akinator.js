@@ -153,7 +153,7 @@ async function siguiente(conn, m, p, r, { previo = '', sinIntento = false } = {}
   p.numero++
   if (p.numero > maxPreguntas) {
     terminar(p)
-    return m.reply('_Me rindo, no sé quién es. Me ganaste._ 😤🧞')
+    return m.reply('_Me rindo, no sé quién es. Me ganaste._ 😤')
   }
   p.pregunta = await traducir(r.question)
   if (!sinIntento && await intentarAdivinar(conn, m, p, r.progression, previo)) return
@@ -169,7 +169,7 @@ async function jugar(conn, m, p, accion) {
   if (p.adivinando) {
     if (accion === 0) {
       terminar(p)
-      return m.reply('_¡Lo sabía! Nadie le gana a Akinator._ 😎🧞')
+      return m.reply('_¡Lo sabía! Nadie le gana a Akinator._ 😎')
     }
     if (accion !== 1) return m.reply('_Responde *sí* o *no*: ¿acerté?_ 🧞')
     const intento = p.adivinando
@@ -177,7 +177,7 @@ async function jugar(conn, m, p, accion) {
     p.descartados.push(intento.nombre)
     if (p.intentos >= maxIntentos || p.numero >= maxPreguntas) {
       terminar(p)
-      return m.reply('_Me ganaste, no sé quién es._ 😤🧞')
+      return m.reply('_Me ganaste, no sé quién es._ 😤')
     }
     if (!intento.deAkinator) return conn.sendMessage(p.chat, { text: `_Uy, casi. Sigamos..._ 🧞\n\n${textoPregunta(p)}` }, { quoted: m })
     const r = await llamar('answer', { server: p.server, session: p.session, step: p.step, answer: 2 })

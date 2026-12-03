@@ -1,49 +1,6 @@
-import { addExif, cajaSticker, autorSticker, createSticker } from '../lib/sticker.js'
-import { getBuffer, lolhuman, hayLolhuman } from '../lib/helpers/http.js'
+import { addExif, cajaSticker, autorSticker } from '../lib/sticker.js'
 
-const maxStickers = 6
-
-async function buscarStickers(conn, m, text, user, usedPrefix, command) {
-  const busqueda = (text || '').trim()
-  if (!busqueda) {
-    await m.reply('_Escribe qué stickers buscar._ 🧩')
-    return false
-  }
-  if (!hayLolhuman()) {
-    await m.reply('_Este comando todavía no está configurado._')
-    return false
-  }
-  await m.espera('🧩')
-  const packs = (await lolhuman('stickerwa', { query: busqueda }, { timeout: 30_000 }).catch(() => [])).filter(p => p.stickers?.length)
-  if (!packs.length) {
-    await m.reply('_No encontré stickers de eso._ 🧩')
-    return false
-  }
-  const pack = packs[Math.floor(Math.random() * Math.min(3, packs.length))]
-  const opciones = autorSticker(m, user)
-  let enviados = 0
-  for (const url of pack.stickers.slice(0, maxStickers + 4)) {
-    if (enviados >= maxStickers) break
-    try {
-      const sticker = await createSticker(await getBuffer(url, { timeout: 20_000 }), opciones)
-      await conn.sendMessage(m.chat, { sticker }, { quoted: m })
-      enviados++
-    } catch {}
-  }
-  if (!enviados) throw new Error('ningún sticker se pudo convertir')
-}
-
-let handler = async (m, { conn, text, user, usedPrefix, command }) => {
-  if (['stickers', 'stickerpack', 'buscarsticker', 'buscarstickers'].includes(command)) {
-    try {
-      return await buscarStickers(conn, m, text, user, usedPrefix, command)
-    } catch (e) {
-      console.error('❌ stickers:', e.message)
-      await m.reply(global.messages.error)
-      return false
-    }
-  }
-
+let handler = async (m, { conn, text, user }) => {
   const q = m.quoted?.mtype === 'stickerMessage' ? m.quoted : m.mtype === 'stickerMessage' ? m : null
   if (!q) {
     await m.reply('_Responde a un sticker para cambiar el wm._')
@@ -58,6 +15,6 @@ let handler = async (m, { conn, text, user, usedPrefix, command }) => {
   await conn.sendMessage(m.chat, { sticker }, { quoted: m })
 }
 
-handler.command = ['wm', 'take', 'robarsticker', 'stickers', 'stickerpack', 'buscarsticker', 'buscarstickers']
+handler.command = ['wm', 'take', 'robarsticker']
 
 export default handler

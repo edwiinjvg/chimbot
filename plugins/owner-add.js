@@ -25,9 +25,9 @@ let handler = async (m, { args, usedPrefix, command, chat }) => {
   if (command === 'add' || command === 'remove') {
     const [cmd, verbo] = command === 'add' ? ['add', 'agregar'] : ['remove', 'quitar']
     return m.reply([
-      `- _Usa *${p}${cmd}1 <cantidad> [@usuario]* para ${verbo} monedas._ 🪙`,
-      `- _Usa *${p}${cmd}2 <cantidad> [@usuario]* para ${verbo} diamantes._ 💎`,
-      `- _Usa *${p}${cmd}3 <cantidad> [@usuario]* para ${verbo} XP._ ✨`
+      `- _Usa *${p}${cmd}1 <cantidad> @usuario* para ${verbo} monedas._ 🪙`,
+      `- _Usa *${p}${cmd}2 <cantidad> @usuario* para ${verbo} diamantes._ 💎`,
+      `- _Usa *${p}${cmd}3 <cantidad> @usuario* para ${verbo} XP._ ✨`
     ].join('\n'))
   }
 

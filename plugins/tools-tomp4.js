@@ -1,6 +1,6 @@
 import { webpToMp4 } from '../lib/sticker.js'
 
-let handler = async (m, { conn }) => {
+let handler = async (m, { conn, usedPrefix }) => {
   if (m.quoted?.mtype !== 'stickerMessage') {
     await m.reply('_Responde a un sticker para convertirlo en un video._')
     return false
@@ -13,7 +13,7 @@ let handler = async (m, { conn }) => {
     await conn.sendMessage(m.chat, { video }, { quoted: m })
   } catch (e) {
     if (e.message === 'static') {
-      await m.reply('_Ese sticker no tiene movimiento, usa *.toimg* para convertirlo en imagen._')
+      await m.reply(`_Ese sticker no tiene movimiento, usa *${usedPrefix}toimg* para convertirlo en imagen._`)
     } else {
       console.error('❌ tomp4:', e.code === 'ENOENT' ? 'ffmpeg no está instalado' : e)
       await m.reply(global.messages.error)

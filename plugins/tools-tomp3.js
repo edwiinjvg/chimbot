@@ -24,7 +24,7 @@ let handler = async (m, { conn }) => {
   try {
     const archivo = await q.download()
     if (archivo.length > maxMb * 1024 * 1024) {
-      await m.reply(`_El archivo pesa más de *${maxMb} MB*._`)
+      await m.reply(`_El archivo no puede pesar más de *${maxMb} MB*._`)
       return false
     }
 
