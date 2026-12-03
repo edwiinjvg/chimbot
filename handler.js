@@ -107,13 +107,15 @@ export async function handler(sock, raw) {
     const chat = initChat(m.chat)
     if (m.pushName && !m.fromMe) guardarNombre(m.sender, m.pushName)
     let user = global.db.data.users[m.sender] || cuentaVacia()
+    const desconocido = m.mtype === 'desconocido'
 
-    storeMessage(raw)
-    if (settings.autoread && !m.fromMe) {
-      await sock.readMessages([m.key]).catch(() => {})
+    if (!desconocido) {
+      storeMessage(raw)
+      if (settings.autoread && !m.fromMe) {
+        await sock.readMessages([m.key]).catch(() => {})
+      }
+      await logMessage(m)
     }
-
-    await logMessage(m)
 
     if (global.db.data.users[m.sender]?.banned && !m.isOwner) return
     if (settings.self && !m.isOwner) return
@@ -124,6 +126,7 @@ export async function handler(sock, raw) {
       await sock.sendMessage(m.chat, { delete: m.key }).catch(() => {})
       return
     }
+    if (desconocido) return
 
     if (await antilinkEvent(sock, m)) return
     if (await antispamEvent(sock, m)) return
