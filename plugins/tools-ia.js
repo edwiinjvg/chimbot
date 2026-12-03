@@ -8,6 +8,7 @@ import { normalizeMessageContent } from '@whiskeysockets/baileys'
 import { vozGoogle } from '../lib/helpers/vozGoogle.js'
 import { mensajesDe } from '../lib/events/antidelete.js'
 import { isBotJid } from '../lib/simple.js'
+import { lolhuman, hayLolhuman } from '../lib/helpers/http.js'
 
 const run = promisify(execFile)
 const api = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -136,6 +137,18 @@ async function responder(contents, tono) {
         descartados.add(proveedor)
       }
       if (i === 0) await new Promise(r => setTimeout(r, 1000))
+    }
+  }
+  if (!conImagen && hayLolhuman()) {
+    try {
+      const textoDe = c => c.parts.map(p => p.text || '').join('')
+      const antes = contents.slice(-7, -1).map(c => `${c.role === 'model' ? 'Tú' : 'Usuario'}: ${textoDe(c)}`).join('\n')
+      const nuevo = textoDe(contents.at(-1))
+      const texto = antes ? `Conversación anterior:\n${antes.slice(-2500)}\n\nMensaje nuevo: ${nuevo}` : nuevo
+      const respuesta = await lolhuman('openai-turbo', { text: texto.slice(-3500), system: sistema.slice(0, 3000) }, { timeout: 60_000 })
+      if (typeof respuesta === 'string' && respuesta.trim()) return respuesta.trim()
+    } catch (e) {
+      fallos.push(`chatgpt (lolhuman): ${e.message.slice(0, 100)}`)
     }
   }
   console.error(`❌ ia: ningún modelo respondió\n  ${fallos.join('\n  ')}`)

@@ -1,4 +1,6 @@
+import sharp from 'sharp'
 import { precios } from '../lib/economia.js'
+import { lolhumanArchivo, hayLolhuman } from '../lib/helpers/http.js'
 
 const modeloImagen = '@cf/black-forest-labs/flux-1-schnell'
 const maxTexto = 500
@@ -46,7 +48,8 @@ const pareceAdulto = t => /\b(desnud|porn|sex|tetas|culo|pene|verga|vagina|nude|
 
 let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
   const cf = global.ia?.cloudflare
-  if (!cf?.cuenta || !cf?.token) {
+  const hayCloudflare = Boolean(cf?.cuenta && cf?.token)
+  if (!hayCloudflare && !hayLolhuman()) {
     await m.reply(m.isOwner
       ? '_Faltan los datos de Cloudflare: ponlos en *global.ia.cloudflare* de config.js y reinicia el bot._'
       : '_La creación de imágenes todavía no está configurada._')
@@ -86,27 +89,56 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
       return false
     }
 
-    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${cf.cuenta}/ai/run/${modeloImagen}`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${cf.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: pedido.prompt, steps: 6 }),
-      signal: AbortSignal.timeout(60_000)
-    })
-    const json = await res.json().catch(() => ({}))
-    if (!json.result?.image) {
-      const error = (json.errors || []).map(e => `${e.code}: ${e.message}`).join(' | ') || `HTTP ${res.status}`
-      if (/nsfw/i.test(error)) {
-        await m.reply('_No puedo generar esa imagen, el generador la bloqueó por contenido +18. Prueba describiéndola de otra forma._ 🚫')
-        return false
+    let imagen = null
+    let error = ''
+    let sinCupo = false
+    if (hayCloudflare) {
+      const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${cf.cuenta}/ai/run/${modeloImagen}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${cf.token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: pedido.prompt, steps: 6 }),
+        signal: AbortSignal.timeout(60_000)
+      }).catch(e => ({ status: 0, json: async () => ({ errors: [{ code: 0, message: e.message }] }) }))
+      const json = await res.json().catch(() => ({}))
+      if (json.result?.image) {
+        imagen = Buffer.from(json.result.image, 'base64')
+      } else {
+        error = (json.errors || []).map(e => `${e.code}: ${e.message}`).join(' | ') || `HTTP ${res.status}`
+        if (/nsfw/i.test(error)) {
+          await m.reply('_No puedo generar esa imagen, el generador la bloqueó por contenido +18. Prueba describiéndola de otra forma._ 🚫')
+          return false
+        }
+        sinCupo = res.status === 429 || /allocation|limit|quota/i.test(error)
       }
-      console.error('❌ crear:', error.slice(0, 200))
-      await m.reply(res.status === 429 || /allocation|limit|quota/i.test(error)
+    }
+
+    for (let intento = 0; !imagen && !adulto && hayLolhuman() && intento < 2; intento++) {
+      if (intento) await new Promise(r => setTimeout(r, 2000))
+      try {
+        imagen = await lolhumanArchivo('dall-e', { text: pedido.prompt.slice(0, 900) }, { timeout: 90_000 })
+      } catch (e) {
+        error = `${error} | dall-e: ${e.message}`
+      }
+    }
+
+    if (!imagen && !adulto && hayLolhuman()) {
+      try {
+        const pequeña = await lolhumanArchivo('diffusion-prompt', { prompt: pedido.prompt.slice(0, 900) }, { timeout: 120_000 })
+        imagen = await sharp(pequeña).resize(768, 768, { kernel: 'lanczos3' }).png().toBuffer()
+      } catch (e) {
+        error = `${error} | diffusion: ${e.message}`
+      }
+    }
+
+    if (!imagen) {
+      console.error('❌ crear:', error.slice(0, 250))
+      await m.reply(sinCupo
         ? '_Se acabaron las imágenes gratis de hoy, inténtalo mañana._ ⏳'
         : global.messages.error)
       return false
     }
 
-    await conn.sendMessage(m.chat, { image: Buffer.from(json.result.image, 'base64') }, { quoted: m })
+    await conn.sendMessage(m.chat, { image: imagen }, { quoted: m })
   } catch (e) {
     console.error('❌ crear:', e.message)
     await m.reply(global.messages.error)
