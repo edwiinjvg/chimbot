@@ -21,11 +21,11 @@ const seccionesMenu = [
 'mine2 | .minar2', 'mine3 | .minar3', 'rob | .robar', 'work | .trabajar', 'leaderboard | .lb'
 ]],
 [' 🎰 *「 CASINO 」* 🎰', [
-'jackpot | .slot', 'raspadita', 'raspar', 'ruleta', 'dados', 'cf', 'ppt',
+'jackpot | .slot', 'raspadita', 'ruleta', 'dados', 'cf', 'ppt',
 'cf *@user*', 'dados *@user*', 'ppt *@user*', 'elegir (ppt por privado)'
 ]],
 [' 🎮 *「 JUEGOS 」* 🎮', [
-'acertijo', 'pista', 'cancion | .adivinalacancion', 'ttt (opciones)', 'ttt bot *[nivel]*', 'ttt *@user [apuesta]*', 'chiste', 'verdad *[@user]*', 'reto *[@user]*', 'vor *[@user]*',
+'acertijo', 'cancion | .adivinalacancion', 'ttt (opciones)', 'ttt bot *[nivel]*', 'ttt *@user [apuesta]*', 'chiste', 'verdad *[@user]*', 'reto *[@user]*', 'vor *[@user]*',
 'sorteo *<objeto>*', 'top *<texto>*', 'dox *[@user]*', 'meme', 'cr7', 'messi'
 ]],
 [' 📊 *「 PORCENTAJES 」* 📊', [

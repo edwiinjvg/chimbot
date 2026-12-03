@@ -23,14 +23,44 @@ const sinPremio = [
   ['👑', '🍋', '💎']
 ]
 
-let handler = async (m, { conn, user, usedPrefix, command }) => {
+const emojiComprar = '🪙'
+const esperaReaccion = 60_000
+const pendientes = new Map()
+
+let handler = async (m, { conn, user, command }) => {
   if (command !== 'raspar') {
     const premios = [...tablaPremios].reverse().map(([mult, e]) => ` ${e}${e}${e} → _x${mult}_`)
-    return m.reply(
-      `${caja(' 🎟️ *「 RASPADITA 」* 🎟️', premios)}\n- _Cada raspadita cuesta *${precioRaspadita}* monedas._ 🪙\n- _Para comprar una raspadita escribe *${usedPrefix}raspar*._`
+    const enviado = await m.reply(
+      `${caja(' 🎟️ *「 RASPADITA 」* 🎟️', premios)}\n- _Cada raspadita cuesta *${precioRaspadita}* monedas._ 🪙\n- _Reacciona con ${emojiComprar} para comprar una._`
     )
+    const id = enviado?.key?.id
+    if (id) {
+      pendientes.set(id, {
+        sender: m.sender, senderPn: m.pn?.(m.sender), mensaje: m,
+        timer: setTimeout(() => pendientes.delete(id), esperaReaccion).unref()
+      })
+    }
+    return
   }
 
+  return raspar(conn, m, user)
+}
+
+handler.before = async (m, { conn, user }) => {
+  if (m.mtype !== 'reactionMessage' || m.fromMe) return false
+  const id = m.msg?.key?.id
+  const p = pendientes.get(id)
+  if (!p) return false
+  if (m.sender !== p.sender && m.pn?.(m.sender) !== p.senderPn) return true
+  if (m.msg.text !== emojiComprar) return true
+
+  clearTimeout(p.timer)
+  pendientes.delete(id)
+  await raspar(conn, p.mensaje, user)
+  return true
+}
+
+async function raspar(conn, m, user) {
   if (user.coins < precioRaspadita) {
     return m.reply(`_No tienes suficientes monedas para comprar una raspadita de *${precioRaspadita}*._ 🪙\n\n_Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
   }

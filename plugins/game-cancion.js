@@ -5,6 +5,7 @@ import { economia } from '../lib/economia.js'
 
 const tiempoLimite = 60 * 1000
 const segundosClip = 15
+const emojiPista = '💡'
 
 const limpiar = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -36,14 +37,8 @@ let handler = async (m, { conn }) => {
   }
 
   const premio = economia.cancion.monedas
-  const juego = { cancion, respuestas: [cancion.titulo, ...(cancion.acepta || [])].map(limpiar), pista: false }
+  const juego = { cancion, respuestas: [cancion.titulo, ...(cancion.acepta || [])].map(limpiar), pista: false, mensajes: new Set() }
   activos.set(m.chat, juego)
-
-  juego.pistaTimer = setTimeout(() => {
-    if (activos.get(m.chat) !== juego) return
-    juego.pista = true
-    m.reply(`- _Pista: es de *${cancion.artista}*._ 💡\n- _Ahora el premio es de *${Math.floor(premio / 2)}* monedas._ 🪙`)
-  }, tiempoLimite / 2)
 
   juego.timer = setTimeout(() => {
     if (activos.get(m.chat) !== juego) return
@@ -51,13 +46,23 @@ let handler = async (m, { conn }) => {
     m.reply(`- _¡Se acabó el tiempo! Nadie la adivinó._ ⏰\n- _Era *${cancion.titulo}* de *${cancion.artista}*._ 🎵`)
   }, tiempoLimite)
 
-  await conn.sendMessage(m.chat, { audio: clip, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
-  return m.reply(`- _¿Qué canción es? Tienen *${tiempoLimite / 1000}* segundos._ 🎵\n- _Premio: *${premio}* monedas._ 🪙`)
+  const audio = await conn.sendMessage(m.chat, { audio: clip, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
+  const texto = await m.reply(`- _¿Qué canción es? Tienen *${tiempoLimite / 1000}* segundos._ 🎵\n- _Premio: *${premio}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`)
+  for (const enviado of [audio, texto]) if (enviado?.key?.id) juego.mensajes.add(enviado.key.id)
 }
 
 handler.before = async (m, { conn, user }) => {
   const juego = activos.get(m.chat)
-  if (!juego || m.fromMe || !m.text) return false
+  if (!juego || m.fromMe) return false
+
+  if (m.mtype === 'reactionMessage') {
+    if (!juego.mensajes.has(m.msg?.key?.id) || m.msg?.text !== emojiPista || juego.pista) return false
+    juego.pista = true
+    await conn.sendMessage(m.chat, { text: `- _Pista: es de *${juego.cancion.artista}*._ 💡\n- _Ahora el premio es de *${Math.floor(economia.cancion.monedas / 2)}* monedas._ 🪙` })
+    return true
+  }
+
+  if (!m.text) return false
   if (global.config.prefixes.some(p => m.text.trim().startsWith(p))) return false
 
   const intento = ` ${limpiar(m.text)} `
@@ -65,7 +70,6 @@ handler.before = async (m, { conn, user }) => {
   if (!juego.respuestas.some(r => intento.includes(` ${r} `))) return false
 
   clearTimeout(juego.timer)
-  clearTimeout(juego.pistaTimer)
   activos.delete(m.chat)
 
   const monedas = juego.pista ? Math.floor(economia.cancion.monedas / 2) : economia.cancion.monedas

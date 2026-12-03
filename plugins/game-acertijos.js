@@ -10,27 +10,25 @@ const limpiar = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 const activos = new Map()
 
-let handler = async (m, { usedPrefix, command }) => {
+const emojiPista = '💡'
+
+async function enviar(m, texto, juego) {
+  const enviado = await m.reply(texto)
+  if (enviado?.key?.id) juego.mensajes.add(enviado.key.id)
+}
+
+let handler = async (m) => {
   const actual = activos.get(m.chat)
 
-  if (command === 'pista') {
-    if (!actual) return m.reply(`_No hay ningún acertijo en curso. Escribe *${usedPrefix}acertijo* para empezar uno._ 🧩`)
-    if (actual.pista) return m.reply(`_Ya se dio la pista: *${actual.pista}*_ 💡`)
-
-    const r = actual.respuesta
-    actual.pista = `${r[0].toUpperCase()}${' _'.repeat(r.length - 1)} (${r.length} letras)`
-    return m.reply(`- _Pista: *${actual.pista}*_ 💡\n- _Ahora el premio es de *${Math.floor(premioBase / 2)}* monedas._ 🪙`)
-  }
-
   if (actual) {
-    return m.reply(`${caja(' 🧩 *「 ACERTIJO 」* 🧩', [` _${actual.pregunta}_`])}\n- _Todavía nadie lo ha adivinado, ¡respondan!_ ⏳`)
+    return enviar(m, `${caja(' 🧩 *「 ACERTIJO 」* 🧩', [` _${actual.pregunta}_`])}\n- _Todavía nadie lo ha adivinado, ¡respondan!_ ⏳${actual.pista ? '' : `\n- _Reacciona con ${emojiPista} para ver una pista._`}`, actual)
   }
 
   const acertijo = elegirSinRepetir(`acertijo:${m.chat}`, leerDatos('acertijos'))
   if (!acertijo?.respuestas?.length) return m.reply('_No hay acertijos guardados._')
 
   const { pregunta, respuestas } = acertijo
-  const juego = { pregunta, respuesta: respuestas[0], respuestas: respuestas.map(limpiar), pista: null }
+  const juego = { pregunta, respuesta: respuestas[0], respuestas: respuestas.map(limpiar), pista: null, mensajes: new Set() }
   juego.timer = setTimeout(() => {
     if (activos.get(m.chat) !== juego) return
     activos.delete(m.chat)
@@ -38,14 +36,25 @@ let handler = async (m, { usedPrefix, command }) => {
   }, tiempoLimite)
   activos.set(m.chat, juego)
 
-  return m.reply(
-    `${caja(' 🧩 *「 ACERTIJO 」* 🧩', [` _${pregunta}_`])}\n- _Tienen *${tiempoLimite / 1000}* segundos para responder._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Escribe *${usedPrefix}pista* si se atascan._ 💡`
+  return enviar(m,
+    `${caja(' 🧩 *「 ACERTIJO 」* 🧩', [` _${pregunta}_`])}\n- _Tienen *${tiempoLimite / 1000}* segundos para responder._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`,
+    juego
   )
 }
 
 handler.before = async (m, { conn, user }) => {
   const juego = activos.get(m.chat)
-  if (!juego || m.fromMe || !m.text) return false
+  if (!juego || m.fromMe) return false
+
+  if (m.mtype === 'reactionMessage') {
+    if (!juego.mensajes.has(m.msg?.key?.id) || m.msg?.text !== emojiPista || juego.pista) return false
+    const r = juego.respuesta
+    juego.pista = `${r[0].toUpperCase()}${' _'.repeat(r.length - 1)} (${r.length} letras)`
+    await conn.sendMessage(m.chat, { text: `- _Pista: *${juego.pista}*_ 💡\n- _Ahora el premio es de *${Math.floor(premioBase / 2)}* monedas._ 🪙` })
+    return true
+  }
+
+  if (!m.text) return false
   if (global.config.prefixes.some(p => m.text.trim().startsWith(p))) return false
 
   const intento = ` ${limpiar(m.text)} `
@@ -72,7 +81,7 @@ handler.before = async (m, { conn, user }) => {
   return true
 }
 
-handler.command = ['acertijo', 'acertijos', 'adivinanza', 'pista']
+handler.command = ['acertijo', 'acertijos', 'adivinanza']
 handler.exp = 0
 
 export default handler
