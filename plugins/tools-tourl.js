@@ -75,7 +75,7 @@ async function acortar(m, texto, usedPrefix, command) {
 async function codigoQr(conn, m, texto, usedPrefix, command) {
   const contenido = (texto || m.quoted?.text || '').trim()
   if (!contenido) {
-    await m.reply(`_Escribe el texto o link para el QR, por ejemplo: *${usedPrefix + command} https://github.com*_ 🔳`)
+    await m.reply('_Escribe el texto o link para el QR._ 🔳')
     return false
   }
   if (contenido.length > maxQr) {
