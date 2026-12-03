@@ -1,5 +1,5 @@
 import { rand } from '../lib/simple.js'
-import { sendResult } from '../lib/helpers/media.js'
+import { sendResult, enEspera } from '../lib/helpers/media.js'
 import { caja, lineaResultado, lineaSaldo } from '../lib/helpers/caja.js'
 import { buscarRival, retar } from '../lib/pvp.js'
 import { economia } from '../lib/economia.js'
@@ -56,6 +56,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   if (user.coins < cantidad) {
     return m.reply(`- _No tienes suficientes monedas para apostar *${cantidad}*._ 🪙\n- _Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
   }
+  if (await enEspera(m, user)) return
 
   user.coins -= cantidad
   let premio = 0

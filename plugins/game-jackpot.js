@@ -1,12 +1,11 @@
 import { economia } from '../lib/economia.js'
 import { rand } from '../lib/simple.js'
-import { sendResult } from '../lib/helpers/media.js'
+import { sendResult, enEspera } from '../lib/helpers/media.js'
 import { caja, lineaResultado, lineaSaldo } from '../lib/helpers/caja.js'
 
 const apuestaMinima = economia.apuestaMinima
 const semilla = 5000
 const aporte = 0.10
-const espera = 5000
 
 const triples = [
   ['diamante', '💎', 20, 0.4],
@@ -51,9 +50,7 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
     return m.reply(`_No tienes suficientes monedas para apostar *${apuesta}*._ 🪙\n\n_Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
   }
 
-  const falta = espera - (Date.now() - (user.lastJackpot || 0))
-  if (falta > 0) return m.reply(`_Espera *${Math.ceil(falta / 1000)}s* para volver a jugar._ ⏳`)
-  user.lastJackpot = Date.now()
+  if (await enEspera(m, user)) return
 
   user.coins -= apuesta
   user.exp += economia.expApuesta
