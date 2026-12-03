@@ -85,15 +85,6 @@ async function google(m, texto) {
   return m.reply(`- _Resultados de *${texto}*_ 🔎\n\n${items.join('\n\n')}`)
 }
 
-async function acordes(m, texto) {
-  const r = await lolhuman('chord', { query: texto }, { timeout: 30_000 })
-  if (!r?.chord) {
-    await m.reply('_No encontré los acordes de esa canción._ 🎸')
-    return false
-  }
-  return m.reply(`- _*${r.title}*_ 🎸${r.key ? `\n- _Tono: *${r.key}*_` : ''}\n\n\`\`\`${cortar(r.chord.trim(), 3200)}\`\`\``)
-}
-
 const anilist = (query, variables) => getJson('https://graphql.anilist.co', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -215,82 +206,23 @@ async function stalk(m, conn, red, usuario, usedPrefix) {
   }
 }
 
-async function freeFire(m, texto, usedPrefix) {
-  const id = texto.replace(/\D/g, '')
-  if (!id) {
-    await m.reply(`_Escribe el ID de Free Fire, por ejemplo: *${usedPrefix}ff 570098876*_ 🔥`)
-    return false
-  }
-  try {
-    const nombre = await lolhuman(`freefire/${id}`)
-    return m.reply(`- _*ID:* ${id}_\n- _*Jugador:* ${nombre}_ 🔥`)
-  } catch {
-    await m.reply('_No encontré ningún jugador con ese ID._ 🔥')
-    return false
-  }
-}
-
-async function mobileLegends(m, texto, usedPrefix) {
-  const [id, servidor] = texto.match(/\d+/g) || []
-  if (!id || !servidor) {
-    await m.reply(`_Escribe el ID y el servidor de Mobile Legends, por ejemplo: *${usedPrefix}ml 84830127 2169*_ ⚔️`)
-    return false
-  }
-  try {
-    const nombre = await lolhuman(`mobilelegend/${id}/${servidor}`)
-    return m.reply(`- _*ID:* ${id} (${servidor})_\n- _*Jugador:* ${nombre}_ ⚔️`)
-  } catch {
-    await m.reply('_No encontré ningún jugador con ese ID y servidor._ ⚔️')
-    return false
-  }
-}
-
-async function minecraft(m, conn, texto) {
-  const ip = texto.split(/\s+/)[0].replace(/^https?:\/\//, '')
-  let s = await getJson(`https://api.mcsrvstat.us/3/${encodeURIComponent(ip)}`, { headers: identidad, timeout: 20_000 })
-  let bedrock = false
-  if (!s.online) {
-    const b = await getJson(`https://api.mcsrvstat.us/bedrock/3/${encodeURIComponent(ip)}`, { headers: identidad, timeout: 20_000 }).catch(() => ({}))
-    if (b.online) [s, bedrock] = [b, true]
-  }
-  if (!s.online) {
-    await m.reply(`_El servidor *${ip}* está apagado o no existe._ ⛏️`)
-    return false
-  }
-  const texto2 = lineas([
-    `- _*${ip}*${bedrock ? ' (Bedrock)' : ''} está en línea_ 🟢`,
-    s.version && `- _Versión: *${cortar(String(s.version), 60)}*_`,
-    s.players && `- _Jugadores: *${s.players.online}/${s.players.max}*_ 👥`,
-    s.motd?.clean?.length && `- _${s.motd.clean.map(l => l.trim()).filter(Boolean).join(' · ')}_`
-  ])
-  const icono = s.icon?.startsWith('data:image') ? Buffer.from(s.icon.split(',')[1], 'base64') : null
-  if (icono) return conn.sendMessage(m.chat, { image: icono, caption: texto2 }, { quoted: m })
-  return m.reply(texto2)
-}
-
 const sinTexto = {
   letra: (p, c) => `_Escribe qué buscar, por ejemplo: *${p + c} despacito*_`,
   wiki: () => '_Escribe el tema que quieres buscar en Wikipedia._ 📚',
   clima: () => '_Escribe la ciudad de la que quieres ver el clima._ 🌦️',
   google: () => '_Escribe lo que quieres buscar en Google._ 🔎',
-  acordes: (p, c) => `_Escribe la canción, por ejemplo: *${p + c} despacito*_ 🎸`,
   anime: () => '_Escribe el nombre del anime._ 🍥',
-  personaje: () => '_Escribe el nombre del personaje._ 🍥',
-  mc: (p, c) => `_Escribe la IP del servidor, por ejemplo: *${p + c} mc.hypixel.net*_ ⛏️`
+  personaje: () => '_Escribe el nombre del personaje._ 🍥'
 }
 const tipos = {
   lyrics: 'letra', wikipedia: 'wiki', tiempo: 'clima',
   buscar: 'google',
-  chord: 'acordes', chords: 'acordes',
   animeinfo: 'anime',
   character: 'personaje',
-  igstalk: 'stalk', ttstalk: 'stalk', tiktokstalk: 'stalk', ghstalk: 'stalk', ytstalk: 'stalk',
-  freefire: 'ff', ffstalk: 'ff',
-  mlstalk: 'ml', mobilelegends: 'ml',
-  mcserver: 'mc', minecraft: 'mc'
+  igstalk: 'stalk', ttstalk: 'stalk', tiktokstalk: 'stalk', ghstalk: 'stalk', ytstalk: 'stalk'
 }
 const tipoDe = command => tipos[command] || command
-const necesitaLolhuman = ['google', 'acordes', 'ff', 'ml']
+const necesitaLolhuman = ['google']
 
 let handler = async (m, { conn, text, args, usedPrefix, command }) => {
   const tipo = tipoDe(command)
@@ -308,15 +240,6 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
     return stalk(m, conn, red, usuario, usedPrefix)
   }
 
-  if (tipo === 'ff' || tipo === 'ml') {
-    if (!hayLolhuman()) {
-      await m.reply('_Este comando todavía no está configurado._')
-      return false
-    }
-    await m.espera('🎮')
-    return tipo === 'ff' ? freeFire(m, texto, usedPrefix) : mobileLegends(m, texto, usedPrefix)
-  }
-
   if (!texto) {
     await m.reply(sinTexto[tipo](usedPrefix, command))
     return false
@@ -331,10 +254,8 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
     if (tipo === 'letra') return await letra(m, texto)
     if (tipo === 'wiki') return await wiki(m, conn, texto)
     if (tipo === 'google') return await google(m, texto)
-    if (tipo === 'acordes') return await acordes(m, texto)
     if (tipo === 'anime') return await animeInfo(m, conn, texto)
     if (tipo === 'personaje') return await personaje(m, conn, texto)
-    if (tipo === 'mc') return await minecraft(m, conn, texto)
     return await clima(m, texto)
   } catch (e) {
     console.error(`❌ ${tipo}:`, e.message)
@@ -345,10 +266,9 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
 
 handler.command = [
   'letra', 'lyrics', 'wiki', 'wikipedia', 'clima', 'tiempo',
-  'google', 'buscar', 'acordes', 'chord', 'chords',
+  'google', 'buscar',
   'anime', 'animeinfo', 'personaje', 'character',
-  'stalk', 'igstalk', 'ttstalk', 'tiktokstalk', 'ghstalk', 'ytstalk',
-  'ff', 'freefire', 'ffstalk', 'ml', 'mlstalk', 'mobilelegends', 'mc', 'mcserver', 'minecraft'
+  'stalk', 'igstalk', 'ttstalk', 'tiktokstalk', 'ghstalk', 'ytstalk'
 ]
 
 export default handler

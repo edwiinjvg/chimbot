@@ -77,8 +77,8 @@ async function parejaDePerfil(conn, m) {
     return false
   }
   const { male, female } = await lolhuman('random/ppcouple')
-  await conn.sendMessage(m.chat, { image: { url: male }, caption: '_Para él_ 👦' }, { quoted: m })
-  await conn.sendMessage(m.chat, { image: { url: female }, caption: '_Para ella_ 👧' }, { quoted: m })
+  await conn.sendMessage(m.chat, { image: { url: male } }, { quoted: m })
+  await conn.sendMessage(m.chat, { image: { url: female } }, { quoted: m })
 }
 
 let handler = async (m, { conn, command, text, usedPrefix, user }) => {

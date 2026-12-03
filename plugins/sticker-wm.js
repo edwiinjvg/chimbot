@@ -6,7 +6,7 @@ const maxStickers = 6
 async function buscarStickers(conn, m, text, user, usedPrefix, command) {
   const busqueda = (text || '').trim()
   if (!busqueda) {
-    await m.reply(`_Escribe qué stickers buscar, por ejemplo: *${usedPrefix + command} gatos*_ 🧩`)
+    await m.reply('_Escribe qué stickers buscar._ 🧩')
     return false
   }
   if (!hayLolhuman()) {

@@ -47,7 +47,7 @@ async function aUrl(m, usedPrefix, command) {
 async function captura(conn, m, texto, usedPrefix, command) {
   const link = leerLink(texto)
   if (!link) {
-    await m.reply(`_Escribe el link de la página, por ejemplo: *${usedPrefix + command} google.com*_ 🖥️`)
+    await m.reply('_Escribe el link de la página._ 🖥️')
     return false
   }
   if (!hayLolhuman()) {
@@ -94,7 +94,7 @@ async function codigoQr(conn, m, texto, usedPrefix, command) {
   }
   const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${lado} ${lado}" width="800" height="800" shape-rendering="crispEdges"><rect width="${lado}" height="${lado}" fill="#ffffff"/><g fill="#000000">${cuadros}</g></svg>`)
   const image = await sharp(svg).png().toBuffer()
-  await conn.sendMessage(m.chat, { image, caption: '_Tu código QR_ 🔳' }, { quoted: m })
+  await conn.sendMessage(m.chat, { image }, { quoted: m })
 }
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
