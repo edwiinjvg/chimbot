@@ -133,8 +133,8 @@ export async function handler(sock, raw) {
 
     if (m.isGroup && chat.modoadmin && !m.isAdmin && !m.isOwner) return
 
-    for (const plugin of Object.values(global.plugins)) {
-      if (typeof plugin.before !== 'function') continue
+    const conBefore = Object.values(global.plugins).filter(p => typeof p.before === 'function')
+    for (const plugin of [...conBefore.filter(p => !p.alFinal), ...conBefore.filter(p => p.alFinal)]) {
       try {
         if (await plugin.before.call(sock, m, { conn: sock, user, chat, settings })) return
       } catch (e) {

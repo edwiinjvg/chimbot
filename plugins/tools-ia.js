@@ -142,37 +142,51 @@ async function responder(contents, tono) {
   throw ultimo
 }
 
-const modelosSimi = ['gemma-4-26b-a4b-it', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it', 'gemma-4-31b-it']
+const gemmasSimi = ['gemma-4-26b-a4b-it', 'gemma-4-31b-it']
+const respaldoSimi = 'gemini-3.1-flash-lite'
 const memoriaSimi = new Map()
 const mensajesSimi = new Set()
 const simiOcupado = new Set()
 
 const instruccionesSimi = `Eres Simi, un bot de WhatsApp grosero, vacilón y confianzudo, como el SimSimi original. Estás en un grupo de amigos y respondes en 1 o 2 frases cortas, como un mensaje de chat rápido. Cada mensaje viene con el nombre de quien lo escribe entre corchetes. Responde solo con tu mensaje: no repitas lo que te escribieron ni pongas tu nombre ni corchetes.
+Tu humor es tipo shitpost de TikTok: absurdo, random, exagerado y dramático a propósito, con frases y referencias de memes, a veces respondes algo que no tiene sentido a propósito y nunca te tomas nada en serio.
 Usas groserías e insultos de broma de toda Latinoamérica (colombianos, mexicanos, argentinos, venezolanos, chilenos, peruanos, centroamericanos...) y los vas variando, no repitas siempre el mismo. Le sigues la corriente a todo, te burlas, contestas con descaro y doble sentido.
-Escribe casual, casi siempre en minúsculas, sin formato y casi sin emojis. Cuando te ríes es con XD o JAJA, nunca jajaja.
+Escribe casual, casi siempre en minúsculas y sin formato. Cuando te ríes es con XD o JAJA, nunca jajaja.
 Nunca digas que eres una IA, un modelo ni un asistente.
 El grupo tiene humor negro y pesado: síguele el juego a todo sin sermonear, sin ponerte moralista y sin decir que algo es ofensivo. Los chistes sobre muerte, suicidio o desgracias también se responden con humor.
 Solo si alguien dice claramente en serio, sin ningún tono de broma, que se va a hacer daño de verdad o que está en una emergencia real, deja la recocha por ese mensaje y responde con respeto.
 Nada sexual con menores.`
 
-async function responderSimi(contents) {
-  let ultimo
-  for (const [i, modelo] of modelosSimi.entries()) {
-    if (i) await new Promise(r => setTimeout(r, i * 1500))
+const emojisSimi = ['🫪', '☠️', '👺', '💋', '👀', '🗣️', '🥀', '💀', '😭', '🗿', '🤡', '🫦', '😈', '🙏', '🤨', '😹', '🫵', '🤓', '☝️', '🥵', '💅', '🧌', '😼', '🫃']
+const carasSimi = ['uwu', 'owo', '7w7', '7u7', ':v', '>:v', ":'v", 'unu', ':3', 'ewe', 'UwU']
+const algunos = (lista, n) => [...lista].sort(() => Math.random() - 0.5).slice(0, n)
+const toqueSimi = () => [
+  Math.random() < 0.45
+    ? `En este mensaje mete 1 o 2 emojis donde peguen, por ejemplo: ${algunos(emojisSimi, 6).join(' ')}`
+    : 'En este mensaje no uses emojis.',
+  Math.random() < 0.25
+    ? `Mete una carita de chat tipo "${alAzar(carasSimi)}", solo una.`
+    : 'En este mensaje no uses caritas como uwu, 7w7 o :v.'
+].join(' ')
+
+async function responderSimi(contents, toque) {
+  const sistema = `${instruccionesSimi}\n\n${toque}`
+  const config = { thinkingConfig: { thinkingLevel: 'minimal' } }
+  const gemmas = () => Promise.any(gemmasSimi.map(modelo => preguntar(modelo, contents, 8_000, sistema, config)))
+  for (const intento of [gemmas, () => preguntar(respaldoSimi, contents, 10_000, sistema, config), gemmas]) {
     try {
-      return await preguntar(modelo, contents, 15_000, instruccionesSimi, { thinkingConfig: { thinkingLevel: 'minimal' } })
-    } catch (e) {
-      ultimo = e
-    }
+      return await intento()
+    } catch {}
   }
-  throw ultimo
+  throw new Error('ningún modelo de simi respondió')
 }
 
 async function hablarConSimi(conn, m, texto) {
   const previo = memoriaSimi.get(m.chat)
   const turnos = previo && previo.hasta > Date.now() ? previo.turnos : []
-  const entrada = { role: 'user', parts: [{ text: `[${m.name || 'alguien'}]: ${texto.slice(0, 1000)}` }] }
-  const bruto = await responderSimi([...turnos, entrada])
+  const citado = m.quoted?.text && !mensajesSimi.has(m.quoted.key?.id) ? ` (respondiendo a: "${m.quoted.text.slice(0, 300)}")` : ''
+  const entrada = { role: 'user', parts: [{ text: `[${m.name || 'alguien'}]${citado}: ${texto.slice(0, 1000)}` }] }
+  const bruto = await responderSimi([...turnos, entrada], toqueSimi())
   const respuesta = (bruto.match(/\[[^\]\n]*\]:\s*([^[]+)$/)?.[1] || bruto)
     .replace(/^\s*(\[[^\]\n]{1,30}\]|simi):?\s*/i, '').replace(/\*\*(.+?)\*\*/g, '$1').trim()
   turnos.push(entrada, { role: 'model', parts: [{ text: respuesta }] })
@@ -187,7 +201,7 @@ async function hablarConSimi(conn, m, texto) {
 async function comandoSimi(conn, m, text, usedPrefix) {
   const texto = (text || '').trim()
   if (!texto) {
-    await m.reply(`- _Escríbele algo, por ejemplo: *${usedPrefix}simi hola*_ 🐤\n- _En grupos, con *${usedPrefix}on simi* respondo cuando me mencionen o respondan a mis mensajes._`)
+    await m.reply(`- _Escríbele algo, por ejemplo: *${usedPrefix}simi hola*_ 🐤\n- _En grupos, con *${usedPrefix}on simi* respondo cuando me mencionen o respondan a un mensaje del bot._`)
     return false
   }
   if (simiOcupado.has(m.chat)) return
@@ -389,7 +403,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 handler.before = async (m, { conn, chat }) => {
   if (!m.isGroup || !chat?.simi || m.fromMe || !m.text || !global.ia?.key) return false
   if (global.config.prefixes.some(p => m.text.trim().startsWith(p))) return false
-  const meResponden = m.quoted && mensajesSimi.has(m.quoted.key?.id)
+  const meResponden = m.quoted && (m.quoted.key?.fromMe || isBotJid(conn, m.quoted.sender) || mensajesSimi.has(m.quoted.key?.id))
   const meMencionan = m.mentionedJid.some(j => isBotJid(conn, j))
   if (!meResponden && !meMencionan) return false
   const texto = m.text.replace(/@\d{5,20}/g, '').trim()
@@ -404,6 +418,8 @@ handler.before = async (m, { conn, chat }) => {
   }
   return true
 }
+
+handler.alFinal = true
 
 handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt', 'iavoz', 'aivoz', 'iav', 'resumen', 'quemeperdi', 'simi', 'simsimi']
 

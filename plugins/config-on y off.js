@@ -55,7 +55,7 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
   if (feature === 'gifs') reply += enable
   ? '\n_Las apuestas volverán a mandarse con animación._'
   : '\n_Las apuestas se mandarán solo con texto._'
-  if (feature === 'simi' && enable) reply += '\n_Simi responde cuando lo mencionen o le respondan a sus mensajes._ 🐤'
+  if (feature === 'simi' && enable) reply += '\n_Simi responde cuando lo mencionen o le respondan a un mensaje del bot._ 🐤'
   return m.reply(reply)
 }
 
