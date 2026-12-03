@@ -42,7 +42,7 @@ const seccionesMenu = [
 'triggered *[@user]*', 'corazon', 'arcoiris', 'vidrio', 'byn', 'invertir', 'sepia', 'pixelar', 'borroso',
 'tweet *<texto>*', 'ytcomment *<texto>*', 'oogway *<texto>*', 'estupido *<texto>*', 'mentiroso *[@user]*',
 'toanime *[@user]*', 'zombie *[@user]*', 'deepfry *[@user]*', 'sebusca *[@user]*', 'rip *[@user]*', 'lapiz *[@user]*',
-'edad *[@user]*', 'cachetada *@user*', 'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*', 'smeme *<texto>*'
+'cachetada *@user*', 'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*', 'smeme *<texto>*'
 ]],
 [' 🧩 *「 STICKERS 」* 🧩', [
 'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'brat *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*', 'stickers *<búsqueda>*'
@@ -56,7 +56,7 @@ const seccionesMenu = [
 'pin *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', `play2 *<texto>* (💎 ${precios.videoYoutube})`, 'spotify *<canción o link>*'
 ]],
 [' 🔎 *「 BUSCADORES 」* 🔎', [
-'letra *<canción>*', 'acordes *<canción>*', 'wiki *<tema>*', 'google *<texto>*', 'clima *<ciudad>*', 'celular *<modelo>*',
+'letra *<canción>*', 'acordes *<canción>*', 'wiki *<tema>*', 'google *<texto>*', 'clima *<ciudad>*',
 'anime *<nombre>*', 'personaje *<nombre>*', 'stalk *<red> <usuario>*', 'ff *<id>*', 'ml *<id> <servidor>*', 'mc *<ip>*', 'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'yts | .ytsearch *<texto>*', `yts *<número>* (audio, 💎 ${precios.descarga})`, `yts2 *<número>* (video, 💎 ${precios.videoYoutube})`
 ]]
 ]

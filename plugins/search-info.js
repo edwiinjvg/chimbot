@@ -85,65 +85,6 @@ async function google(m, texto) {
   return m.reply(`- _Resultados de *${texto}*_ 🔎\n\n${items.join('\n\n')}`)
 }
 
-async function preguntarIA(texto) {
-  if (!global.ia?.key) throw new Error('sin key de IA')
-  const pedir = async modelo => {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': global.ia.key },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: texto }] }], generationConfig: { thinkingConfig: { thinkingLevel: 'minimal' } } }),
-      signal: AbortSignal.timeout(20_000)
-    })
-    const json = await res.json()
-    const salida = (json.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim()
-    if (!salida) throw new Error('sin respuesta')
-    return salida
-  }
-  try {
-    return await Promise.any(['gemma-4-31b-it', 'gemma-4-26b-a4b-it'].map(pedir))
-  } catch {
-    return pedir('gemini-3.1-flash-lite')
-  }
-}
-
-const camposCelular = ['Lanzamiento', 'Pantalla', 'Procesador', 'RAM', 'Almacenamiento', 'Cámara trasera', 'Cámara frontal', 'Batería', 'Carga', 'Sistema', 'Precio de lanzamiento']
-
-async function celularLolhuman(m, conn, texto) {
-  const d = await lolhuman('gsmarena', { query: texto }, { timeout: 60_000 })
-  const filas = Object.values(d.specification || {}).flatMap(seccion => Object.entries(seccion || {}))
-    .filter(([, v]) => v && typeof v !== 'object').slice(0, 22)
-    .map(([k, v]) => `- _*${k.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase())}:* ${cortar(String(v), 120)}_`)
-  const ficha = `- _*${d.phone_name || texto}*_ 📱\n\n${filas.join('\n')}`
-  if (d.phone_image) {
-    try {
-      return await conn.sendMessage(m.chat, { image: { url: d.phone_image }, caption: ficha }, { quoted: m })
-    } catch {}
-  }
-  return m.reply(ficha)
-}
-
-async function celular(m, conn, texto) {
-  let salida
-  try {
-    salida = await preguntarIA(`Dame la ficha técnica del celular "${texto}". Responde en español solo con estas líneas, sin introducción ni formato:\nNombre:\n${camposCelular.map(c => `${c}:`).join('\n')}\nSi ese celular no existe, responde solo: noexiste`)
-  } catch (e) {
-    console.error('❌ celular (IA):', e.message)
-    if (hayLolhuman()) return celularLolhuman(m, conn, texto)
-    throw e
-  }
-  if (/noexiste/i.test(salida)) {
-    await m.reply('_No encontré ese celular, revisa el nombre del modelo._ 📱')
-    return false
-  }
-  const filas = salida.split('\n').map(l => l.replace(/[*_]/g, '').trim()).filter(l => /^[^:]{2,30}:\s*\S/.test(l))
-  const nombre = filas.find(l => /^nombre:/i.test(l))?.split(':').slice(1).join(':').trim() || texto
-  const resto = filas.filter(l => !/^nombre:/i.test(l)).map(l => {
-    const [k, ...v] = l.split(':')
-    return `- _*${k.trim()}:* ${v.join(':').trim()}_`
-  })
-  return m.reply(`- _*${nombre}*_ 📱\n\n${resto.join('\n')}\n\n_Datos de la IA, pueden tener errores o no incluir los modelos más nuevos._ ⚠️`)
-}
-
 async function acordes(m, texto) {
   const r = await lolhuman('chord', { query: texto }, { timeout: 30_000 })
   if (!r?.chord) {
@@ -332,7 +273,6 @@ const sinTexto = {
   wiki: () => '_Escribe el tema que quieres buscar en Wikipedia._ 📚',
   clima: () => '_Escribe la ciudad de la que quieres ver el clima._ 🌦️',
   google: () => '_Escribe lo que quieres buscar en Google._ 🔎',
-  celular: (p, c) => `_Escribe el modelo del celular, por ejemplo: *${p + c} redmi note 14*_ 📱`,
   acordes: (p, c) => `_Escribe la canción, por ejemplo: *${p + c} despacito*_ 🎸`,
   anime: () => '_Escribe el nombre del anime._ 🍥',
   personaje: () => '_Escribe el nombre del personaje._ 🍥',
@@ -341,7 +281,6 @@ const sinTexto = {
 const tipos = {
   lyrics: 'letra', wikipedia: 'wiki', tiempo: 'clima',
   buscar: 'google',
-  cel: 'celular', specs: 'celular',
   chord: 'acordes', chords: 'acordes',
   animeinfo: 'anime',
   character: 'personaje',
@@ -392,7 +331,6 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
     if (tipo === 'letra') return await letra(m, texto)
     if (tipo === 'wiki') return await wiki(m, conn, texto)
     if (tipo === 'google') return await google(m, texto)
-    if (tipo === 'celular') return await celular(m, conn, texto)
     if (tipo === 'acordes') return await acordes(m, texto)
     if (tipo === 'anime') return await animeInfo(m, conn, texto)
     if (tipo === 'personaje') return await personaje(m, conn, texto)
@@ -407,7 +345,7 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
 
 handler.command = [
   'letra', 'lyrics', 'wiki', 'wikipedia', 'clima', 'tiempo',
-  'google', 'buscar', 'celular', 'cel', 'specs', 'acordes', 'chord', 'chords',
+  'google', 'buscar', 'acordes', 'chord', 'chords',
   'anime', 'animeinfo', 'personaje', 'character',
   'stalk', 'igstalk', 'ttstalk', 'tiktokstalk', 'ghstalk', 'ytstalk',
   'ff', 'freefire', 'ffstalk', 'ml', 'mlstalk', 'mobilelegends', 'mc', 'mcserver', 'minecraft'

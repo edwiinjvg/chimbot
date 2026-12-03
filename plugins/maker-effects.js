@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { nombreDe, getTarget, tag } from '../lib/simple.js'
-import { getBuffer, subirArchivo, lolhuman, lolhumanArchivo, hayLolhuman } from '../lib/helpers/http.js'
+import { getBuffer, subirArchivo, lolhumanArchivo, hayLolhuman } from '../lib/helpers/http.js'
 import { caja, defaultProfilePic } from '../lib/helpers/caja.js'
 
 const api = 'https://api.some-random-api.com/canvas/'
@@ -154,27 +154,6 @@ async function filtro(conn, m, text, usedPrefix, command) {
   await conn.sendMessage(m.chat, { image }, { quoted: m })
 }
 
-async function edad(conn, m, objetivo, mencionado, usedPrefix, command) {
-  await m.espera('👀')
-  const png = await bufferFoto(conn, m, objetivo, mencionado, 768)
-  if (!png) return sinFoto(conn, m, objetivo, usedPrefix, command)
-  let años
-  try {
-    años = await lolhuman('agedetect', {}, { archivos: { img: comoArchivo(png) } })
-  } catch {
-    años = null
-  }
-  if (!Number.isFinite(Number(años))) {
-    await m.reply('_No encontré ninguna cara en la foto._ 🙈')
-    return false
-  }
-  const esFotoAjena = esImagen(m) || esImagen(m.quoted)
-  if (objetivo !== m.sender && !esFotoAjena) {
-    return m.reply(`_*${tag(objetivo)}* aparenta *${años}* años._ 👀`, { mentions: [objetivo] })
-  }
-  return m.reply(`_${esFotoAjena ? 'En la foto aparenta' : 'Aparentas'} *${años}* años._ 👀`)
-}
-
 async function cachetada(conn, m, mencionado, usedPrefix) {
   if (!mencionado || mencionado === m.sender) {
     await m.reply(`_Menciona o responde a alguien para darle una cachetada, por ejemplo: *${usedPrefix}cachetada @usuario*_ 🖐️`)
@@ -194,12 +173,11 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
   const objetivo = mencionado || m.sender
   const lol = aliasLol[cmd] || (efectosLol[cmd] ? cmd : null)
 
-  if (['logo', 'logos', 'filtro', 'filtros', 'edad', 'cachetada', 'slap'].includes(cmd) || lol) {
+  if (['logo', 'logos', 'filtro', 'filtros', 'cachetada', 'slap'].includes(cmd) || lol) {
     if (!hayLolhuman()) return sinLolhuman(m)
     try {
       if (cmd === 'logo' || cmd === 'logos') return await logo(conn, m, text, usedPrefix)
       if (cmd === 'filtro' || cmd === 'filtros') return await filtro(conn, m, text, usedPrefix, command)
-      if (cmd === 'edad') return await edad(conn, m, objetivo, !!mencionado, usedPrefix, command)
       if (cmd === 'cachetada' || cmd === 'slap') return await cachetada(conn, m, mencionado, usedPrefix)
       await m.espera('🎨')
       const png = await bufferFoto(conn, m, objetivo, !!mencionado, lol === 'toanime' ? 768 : 512)
@@ -255,7 +233,7 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
 
 handler.command = [
   ...Object.keys(efectosFoto), ...Object.keys(aliasFoto), ...Object.keys(efectosTexto), ...Object.keys(aliasTexto),
-  ...Object.keys(efectosLol), ...Object.keys(aliasLol), 'logo', 'logos', 'filtro', 'filtros', 'edad', 'cachetada', 'slap'
+  ...Object.keys(efectosLol), ...Object.keys(aliasLol), 'logo', 'logos', 'filtro', 'filtros', 'cachetada', 'slap'
 ]
 
 handler.before = m => {
