@@ -160,9 +160,11 @@ Nada sexual con menores.`
 const emojisSimi = ['🫪', '☠️', '👺', '💋', '👀', '🗣️', '🥀', '💀', '😭', '🗿', '🤡', '🫦', '😈', '🙏', '🤨', '😹', '🫵', '🤓', '☝️', '🥵', '💅', '🧌', '😼', '🫃']
 const carasSimi = ['uwu', 'owo', '7w7', '7u7', ':v', '>:v', ":'v", 'unu', ':3', 'ewe', 'UwU']
 const algunos = (lista, n) => [...lista].sort(() => Math.random() - 0.5).slice(0, n)
+const unEmoji = '\\p{Extended_Pictographic}(?:\\p{Emoji_Modifier}|\\p{Variation_Selector}|\\p{Join_Control}\\p{Extended_Pictographic})*'
+const emojisJuntos = new RegExp(`(${unEmoji})(?:\\s*${unEmoji})+`, 'gu')
 const toqueSimi = () => [
   Math.random() < 0.45
-    ? `En este mensaje mete 1 o 2 emojis donde peguen, por ejemplo: ${algunos(emojisSimi, 6).join(' ')}`
+    ? `En este mensaje mete UN solo emoji donde pegue (nunca dos seguidos), por ejemplo uno de estos: ${algunos(emojisSimi, 6).join(' ')}`
     : 'En este mensaje no uses emojis.',
   Math.random() < 0.25
     ? `Mete una carita de chat tipo "${alAzar(carasSimi)}", solo una.`
@@ -188,7 +190,7 @@ async function hablarConSimi(conn, m, texto) {
   const entrada = { role: 'user', parts: [{ text: `[${m.name || 'alguien'}]${citado}: ${texto.slice(0, 1000)}` }] }
   const bruto = await responderSimi([...turnos, entrada], toqueSimi())
   const respuesta = (bruto.match(/\[[^\]\n]*\]:\s*([^[]+)$/)?.[1] || bruto)
-    .replace(/^\s*(\[[^\]\n]{1,30}\]|simi):?\s*/i, '').replace(/\*\*(.+?)\*\*/g, '$1').trim()
+    .replace(/^\s*(\[[^\]\n]{1,30}\]|simi):?\s*/i, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(emojisJuntos, '$1').trim()
   turnos.push(entrada, { role: 'model', parts: [{ text: respuesta }] })
   memoriaSimi.set(m.chat, { turnos: turnos.slice(-24), hasta: Date.now() + 20 * 60 * 1000 })
   const enviado = await conn.sendMessage(m.chat, { text: respuesta }, { quoted: m })
