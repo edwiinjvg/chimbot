@@ -1,9 +1,9 @@
 import { getTarget } from '../lib/simple.js'
 import { cuentaDe } from '../lib/database.js'
 import { getNeedExp } from '../lib/level.js'
-import { caja } from '../lib/helpers/caja.js'
+import { caja, conImagen } from '../lib/helpers/caja.js'
 
-let handler = async (m, { text }) => {
+let handler = async (m, { conn, text }) => {
   const targetJid = m.pn(getTarget(m, text)) || m.sender
   const u = cuentaDe(targetJid)
 
@@ -11,7 +11,7 @@ let handler = async (m, { text }) => {
     return m.reply('_Ese usuario no está registrado, no se puede ver su balance._')
   }
 
-  return m.reply(caja(' 💰 *「 BALANCE 」* 💰', [
+  return conImagen(conn, m, 'bal.jpg', caja(' 💰 *「 BALANCE 」* 💰', [
     ` _Usuario: *${u.name}*_ 👤`,
     ` _Monedas: *${u.coins}*_ 🪙`,
     ` _Diamantes: *${u.diamonds}*_ 💎`,

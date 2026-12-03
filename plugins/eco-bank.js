@@ -1,15 +1,12 @@
 import { economia } from '../lib/economia.js'
-import { caja } from '../lib/helpers/caja.js'
+import { caja, conImagen } from '../lib/helpers/caja.js'
 
 const cfg = economia.banco
 
-let handler = async (m, { user, args, usedPrefix, command }) => {
+let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   if (command === 'bank' || command === 'banco') {
     const total = user.coins + user.bank
-
-    await m.reply(`- _*Saldo en el banco:* ${user.bank} monedas._ 🏦\n- _*Dinero total:* ${total} monedas._ 🪙`)
-    await m.reply(`_Usa *${usedPrefix}guardar <cantidad>* para guardar monedas._ 🪙\n_Usa *${usedPrefix}retirar <cantidad>* para retirar monedas._ 💸\n_Lo que está en el banco no te lo pueden robar._ 🔒`)
-    return
+    return conImagen(conn, m, 'bank.jpg', `- _*Saldo en el banco:* ${user.bank} monedas._ 🏦\n- _*Dinero total:* ${total} monedas._ 🪙\n\n_Usa *${usedPrefix}guardar <cantidad>* para guardar monedas._ 🪙\n_Usa *${usedPrefix}retirar <cantidad>* para retirar monedas._ 💸\n_Lo que está en el banco no te lo pueden robar._ 🔒`)
   }
 
   const cantidad = Number(args[0])
