@@ -16,7 +16,7 @@ import { loadDatabase, initSettings } from './lib/database.js'
 import { cachedGroupMetadata, updateGroupParticipants, updateGroupInfo, cargarLidsOwner } from './lib/permissions.js'
 import { normalizeJid } from './lib/helpers/jid.js'
 import { loadPlugins, handler } from './handler.js'
-import { versionWhatsApp, alConectar, alCerrar, siguienteEspera, getMessage, contadorReintentos, guardarLoQueEnvia } from './lib/conexion.js'
+import { versionWhatsApp, alConectar, avisarReinicio, alCerrar, siguienteEspera, getMessage, contadorReintentos, guardarLoQueEnvia } from './lib/conexion.js'
 
 import welcomeEvent from './lib/events/welcome.js'
 import { detectParticipants, detectGroup, detectStub } from './lib/events/detect.js'
@@ -128,6 +128,7 @@ async function startBot() {
       alConectar()
       initSettings(normalizeJid(sock.user.id))
       console.log(chalk.green('Bot conectado correctamente ✅'))
+      avisarReinicio(sock)
 
       const lids = await cargarLidsOwner(sock)
       if (!lids.length) console.log(chalk.yellow('No se pudo averiguar el LID del owner; si no te reconoce, pon "lid" en config.js'))

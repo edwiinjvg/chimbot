@@ -1,7 +1,12 @@
 import { spawn } from 'child_process'
+import { saveDatabase } from '../lib/database.js'
 
 let handler = async (m) => {
-  await m.reply('「❀」 Reiniciando El Bot....')
+  const enviado = await m.reply('_Reiniciando el bot..._ 🔄')
+  if (enviado?.key) {
+    global.db.data.reinicio = { chat: m.chat, key: enviado.key, hora: Date.now() }
+    saveDatabase()
+  }
 
   setTimeout(() => {
     if (process.env.pm_id === undefined) {
