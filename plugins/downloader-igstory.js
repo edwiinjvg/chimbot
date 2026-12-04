@@ -4,7 +4,7 @@ import os from 'os'
 import path from 'path'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
-import { http } from '../lib/helpers/http.js'
+import { http, claveLolhuman } from '../lib/helpers/http.js'
 
 const run = promisify(execFile)
 const maxHistorias = 15
@@ -85,7 +85,7 @@ const leerPedido = texto => {
 }
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
-  const key = global.lolhuman?.key
+  const key = claveLolhuman()
 
   const { usuario, numero } = leerPedido((args[0] || '').trim())
   if (!usuario) {

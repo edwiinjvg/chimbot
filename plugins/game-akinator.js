@@ -1,4 +1,4 @@
-import { getJson } from '../lib/helpers/http.js'
+import { getJson, claveLolhuman } from '../lib/helpers/http.js'
 import { tag } from '../lib/simple.js'
 
 const api = 'https://api.lolhuman.xyz/api/akinator'
@@ -29,7 +29,7 @@ const acciones = [
 const accionDe = texto => acciones.find(([, r]) => r.test(texto))?.[0] ?? null
 
 async function llamar(ruta, params = {}) {
-  const qs = new URLSearchParams({ apikey: global.lolhuman.key, ...params })
+  const qs = new URLSearchParams({ apikey: claveLolhuman(), ...params })
   const json = await getJson(`${api}/${ruta}?${qs}`, { timeout: 30_000 })
   if (json.status !== 200 || !json.result) throw new Error(String(json.message || 'sin resultado'))
   return json.result
