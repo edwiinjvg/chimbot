@@ -76,12 +76,11 @@
     { "texto": "{a} le envenenó el tinto a {b}.", "emoji": "☠️" },
     { "texto": "{a} mató a {b} de un susto.", "emoji": "👻" },
     { "texto": "{a} mató a {b} con un chiste tan malo que no hubo forma de sobrevivir.", "emoji": "🤡" },
-    { "texto": "{a} le dio un katanazo a {b} estilo anime.", "emoji": "⚔️" },
     { "texto": "{a} mató a {b}, pero de amor.", "emoji": "💘" },
     { "texto": "{a} atropelló a {b} con un carrito de supermercado.", "emoji": "🛒" },
     { "texto": "{a} le lanzó una maldición a {b} y ya no se le volvió a ver por el grupo.", "emoji": "🔮" },
     { "texto": "{a} mató a {b} con una sola mirada.", "emoji": "😒" },
-    { "texto": "{a} le hizo headshot a {b} y bailó encima.", "emoji": "🎯" },
+    { "texto": "{a} le hizo headshot a {b} y le hizo emote.", "emoji": "🎯" },
     { "texto": "{a} borró a {b} del mapa y del chat.", "emoji": "🗑️" }
   ]
 }
