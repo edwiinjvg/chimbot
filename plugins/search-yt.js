@@ -16,13 +16,13 @@ const leerEleccion = text => (text || '').trim().match(/^(\d{1,2})(?:\s+(audio|a
 const esAudio = (command, eleccion) => !comandosVideo.includes(command) && !/^(video|v|mp4)$/i.test(eleccion[2] || '')
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-  if (!text) return m.reply(`_Escribe lo que quieres buscar en YouTube._`)
+  if (!text) return m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar en YouTube._ 🔍`)
 
   const session = sessions.get(m.sender)
 
   const eleccion = leerEleccion(text)
   if (eleccion && session) {
-    if (session.descargando) { await m.reply('_Ya estás descargando un archivo, espera..._'); return false }
+    if (session.descargando) { await m.reply('_Ya estás descargando un archivo, espera un momento..._ ⏳'); return false }
 
     const video = session.videos[Number(eleccion[1]) - 1]
     if (!video) { await m.reply(`_Elige un número de la lista (1 a ${session.videos.length})._`); return false }
@@ -48,7 +48,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const videos = (await yts(text)).videos.slice(0, maxResultados)
 
     if (!videos.length) {
-      await m.reply(`_No encontré nada relacionado con *${text}*._`)
+      await m.reply(`_No encontré resultados para *${text}*, inténtalo de nuevo._`)
       return false
     }
 
@@ -59,10 +59,9 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
       `- _Publicado: ${v.ago || 'N/D'}_`
     ].join('\n')).join('\n\n')
 
-    const p = usedPrefix
     const caption =
-      `- _Usa *${p}yts <número>* para descargar un audio._ 🎵\n` +
-      `- _Usa *${p}yts2 <número>* para descargar un video._ 🎬\n\n` +
+      `- _Escribe *${usedPrefix}yts <número>* para descargar un audio._ 🎵\n` +
+      `- _Escribe *${usedPrefix}yts2 <número>* para descargar un video._ 🎬\n\n` +
       `_*Resultados para:* ${text}_\n\n${lista}`
 
     if (fs.existsSync(banner)) {

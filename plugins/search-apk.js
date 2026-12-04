@@ -44,12 +44,12 @@ const aptoide = {
 const esEleccion = text => text.length <= 2 && !isNaN(text)
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
-  if (!text) return conn.sendMessage(m.chat, { text: '_Escribe el nombre de la apk que quieres buscar._' }, { quoted: m })
+  if (!text) return conn.sendMessage(m.chat, { text: `_Escribe *${usedPrefix + command} <nombre>* para buscar una apk._ 🔍` }, { quoted: m })
 
   const session = sessions.get(m.sender)
 
   if (esEleccion(text) && session) {
-    if (session.download) { await m.reply('_Ya estás descargando un archivo, espera..._'); return false }
+    if (session.download) { await m.reply('_Ya estás descargando un archivo, espera un momento..._ ⏳'); return false }
 
     const choice = session.data[text - 1]
     if (!choice) { await m.reply('_Elige un número de la lista._'); return false }
@@ -82,7 +82,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
   await m.espera('🔍')
   const data = await aptoide.search(text)
   if (!data.length) {
-    await m.reply('_No se encontraron resultados para tu búsqueda._')
+    await m.reply(`_No encontré resultados para *${text}*, inténtalo de nuevo._`)
     return false
   }
 
@@ -93,7 +93,7 @@ _*${i + 1}. ${v.name}*_
 - _*Descargas:* ${v.download}_
 - _*ID:* ${v.id}_`.trim()).join('\n\n')
 
-  const header = `- _Usa *${usedPrefix + command} <número>* para descargar un apk._ 📲\n\n_*Resultados para:* ${text}_\n\n`
+  const header = `- _Escribe *${usedPrefix + command} <número>* para descargar un apk._ 📲\n\n_*Resultados para:* ${text}_\n\n`
 
   await conn.sendMessage(m.chat, fs.existsSync(banner)
     ? { image: fs.readFileSync(banner), caption: header + caption }

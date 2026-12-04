@@ -7,12 +7,12 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
 
   if (!texto) {
     await m.reply(command === 'brat'
-      ? '_Escribe el texto para el sticker o responde a un mensaje._'
+      ? `_Escribe el texto para el sticker o responde a un mensaje._`
       : `_Escribe el texto para el sticker o responde a un mensaje._`)
     return false
   }
   if (texto.length > maxCaracteres) {
-    await m.reply(`_El texto no puede pasar de *${maxCaracteres}* caracteres._`)
+    await m.reply(`_El texto no puede superar los *${maxCaracteres}* caracteres._`)
     return false
   }
 

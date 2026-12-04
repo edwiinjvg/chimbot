@@ -6,7 +6,7 @@ const pendientes = new Map()
 const clave = m => `${m.chat}|${m.sender}`
 const esMedia = x => x && (x.mtype === 'stickerMessage' || /^(image|video)\//.test(x.mimetype || ''))
 
-const avisoFallo = '_No pude hacer el sticker con sonido, inténtalo de nuevo._ 🔇'
+const avisoFallo = `_No pude hacer el sticker con sonido, inténtalo de nuevo._ 🔇`
 
 let handler = async (m, { conn, usedPrefix, command, user }) => {
   const src = esMedia(m) ? m : esMedia(m.quoted) ? m.quoted : null

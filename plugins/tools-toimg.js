@@ -1,10 +1,10 @@
 import sharp from 'sharp'
 import { webpToPng } from '../lib/sticker.js'
 
-let handler = async (m, { conn, usedPrefix }) => {
+let handler = async (m, { conn, usedPrefix, command }) => {
   const q = m.quoted?.mtype === 'stickerMessage' ? m.quoted : m.mtype === 'stickerMessage' ? m : null
   if (!q) {
-    await m.reply('_Responde a un sticker para convertirlo en una imágen._ 🖼️')
+    await m.reply(`_Responde a un sticker con *${usedPrefix + command}* para convertirlo en una imagen._ 🖼️`)
     return false
   }
 

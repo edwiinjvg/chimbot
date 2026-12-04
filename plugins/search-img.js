@@ -16,11 +16,11 @@ async function searchImages(query) {
   return [...new Set(urls)].filter(u => /^https?:\/\//.test(u))
 }
 
-let handler = async (m, { conn, text }) => {
-  if (!text) return m.reply('_Escribe lo que quieres buscar._')
+let handler = async (m, { conn, text, usedPrefix, command }) => {
+  if (!text) return m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar imágenes._ 🔍`)
 
   if (isProhibited(text)) {
-    await m.reply('_No busques esas cosas, imbécil._')
+    await m.reply('_No se pueden buscar imágenes con ese tipo de contenido._')
     return m.react('🧐')
   }
 
@@ -28,7 +28,7 @@ let handler = async (m, { conn, text }) => {
   try {
     const results = (await searchImages(text)).slice(0, 15).sort(() => Math.random() - 0.5)
     if (!results.length) {
-      await m.reply(`_No encontré imágenes de *${text}*._`)
+      await m.reply(`_No encontré resultados para *${text}*, inténtalo de nuevo._`)
       return false
     }
 

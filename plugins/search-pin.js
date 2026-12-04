@@ -51,7 +51,7 @@ const maxResultados = 5
 const porDefecto = 1
 
 let handler = async (m, { conn, text, args, usedPrefix, command }) => {
-  if (!text) return m.reply(`_Usa *${usedPrefix + command} <búsqueda> <1-5>* (El número es la cantidad de imágenes que quieres)._`)
+  if (!text) return m.reply(`_Escribe *${usedPrefix + command} <texto> <1-5>* para buscar en Pinterest._ 🔍 (el número es la cantidad de resultados a mostrar, por defecto es 1)`)
 
   await m.espera(text.includes('https://') ? undefined : '🔍')
   try {
@@ -66,7 +66,7 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
 
     const results = await searchPins(busqueda)
     if (!results.length) {
-      await m.reply(`_No encontré resultados para *${busqueda}*._`)
+      await m.reply(`_No encontré resultados para *${busqueda}*, inténtalo de nuevo._`)
       return false
     }
 

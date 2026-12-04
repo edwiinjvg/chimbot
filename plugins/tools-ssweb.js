@@ -5,10 +5,10 @@ const leerLink = texto => {
   return link ? (/^https?:\/\//i.test(link) ? link : `https://${link}`) : null
 }
 
-let handler = async (m, { conn, text }) => {
+let handler = async (m, { conn, text, usedPrefix, command }) => {
   const link = leerLink(text)
   if (!link) {
-    await m.reply('_Escribe el link de la página que quieres capturar._ 🖥️')
+    await m.reply(`_Escribe el link de una página con *${usedPrefix + command}* para capturarla._ 🖥️`)
     return false
   }
 

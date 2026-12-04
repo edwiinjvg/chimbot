@@ -12,10 +12,10 @@ const leerLink = texto => {
   return link ? (/^https?:\/\//i.test(link) ? link : `https://${link}`) : null
 }
 
-async function aUrl(m) {
+async function aUrl(m, usedPrefix, command) {
   const src = esMedia(m) ? m : esMedia(m.quoted) ? m.quoted : null
   if (!src) {
-    await m.reply('_Manda una imagen o video para convertir en link._ 🔗')
+    await m.reply(`_Manda o responde a una imagen o video con *${usedPrefix + command}* para convertirlo en link._ 🔗`)
     return false
   }
 
@@ -37,10 +37,10 @@ async function aUrl(m) {
   )
 }
 
-async function acortar(m, texto) {
+async function acortar(m, texto, usedPrefix, command) {
   const link = leerLink(texto)
   if (!link) {
-    await m.reply('_Escribe el link que quieres acortar._ 🔗')
+    await m.reply(`_Escribe un link con *${usedPrefix + command}* para acortarlo._ 🔗`)
     return false
   }
   await m.espera('🔗')
@@ -50,10 +50,10 @@ async function acortar(m, texto) {
   await m.reply(`- _*Link corto:*_ ${corto} 🔗`)
 }
 
-let handler = async (m, { text, command }) => {
+let handler = async (m, { text, usedPrefix, command }) => {
   try {
-    if (['acortar', 'short', 'acortador'].includes(command)) return await acortar(m, text)
-    return await aUrl(m)
+    if (['acortar', 'short', 'acortador'].includes(command)) return await acortar(m, text, usedPrefix, command)
+    return await aUrl(m, usedPrefix, command)
   } catch (e) {
     console.error(`❌ ${command}:`, e.message)
     await m.reply(global.messages.error)

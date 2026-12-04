@@ -12,10 +12,10 @@ const esConvertible = x => x && (
   (x.mtype === 'documentMessage' && /^(audio|video)\//.test(x.mimetype || ''))
 )
 
-let handler = async (m, { conn }) => {
+let handler = async (m, { conn, usedPrefix, command }) => {
   const q = esConvertible(m.quoted) ? m.quoted : esConvertible(m) ? m : null
   if (!q) {
-    await m.reply('_Responde a un video, audio o nota de voz para convertirlo en mp3._ 🎵')
+    await m.reply(`_Responde a un video, audio o nota de voz con *${usedPrefix + command}* para convertirlo en mp3._ 🎵`)
     return false
   }
 
