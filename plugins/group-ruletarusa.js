@@ -38,7 +38,7 @@ let handler = async (m, { conn, participants, groupMetadata }) => {
   }
 }
 
-handler.command = ['ruletarusa', 'kickrandom']
+handler.command = ['ruletarusa', 'rs', 'kickrandom']
 handler.group = true
 handler.admin = true
 handler.botAdmin = true
