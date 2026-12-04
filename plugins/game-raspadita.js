@@ -6,21 +6,21 @@ import { caja, lineaResultado, lineaSaldo } from '../lib/helpers/caja.js'
 const precioRaspadita = 500
 
 const tablaPremios = [
-  [0.5, '🍋', 20],
-  [1, '🍒', 16],
-  [2, '🍇', 9],
-  [5, '🔔', 3.5],
-  [20, '💎', 1],
-  [50, '👑', 0.25]
+  ['cereza', '🍒', 2, 17.5],
+  ['limon', '🍋', 3, 8],
+  ['uva', '🍇', 5, 5],
+  ['corona', '👑', 20, 0.5]
 ]
 
 const sinPremio = [
   ['🍋', '🍒', '🍇'],
-  ['🔔', '💎', '👑'],
-  ['🍋', '🍋', '🔔'],
   ['🍒', '👑', '🍒'],
-  ['💎', '🍇', '🍇'],
-  ['👑', '🍋', '💎']
+  ['👑', '🍋', '🍇'],
+  ['🍒', '🍇', '👑'],
+  ['🍋', '👑', '🍒'],
+  ['👑', '🍒', '🍇'],
+  ['🍒', '🍋', '👑'],
+  ['👑', '👑', '🍒']
 ]
 
 const emojiComprar = '👍'
@@ -29,7 +29,7 @@ const pendientes = new Map()
 
 let handler = async (m, { conn, user, command }) => {
   if (command !== 'raspar') {
-    const premios = [...tablaPremios].reverse().map(([mult, e]) => ` ${e}${e}${e} → _x${mult}_`)
+    const premios = [...tablaPremios].reverse().map(([, e, mult]) => ` ${e}${e}${e} → _x${mult}_`)
     const enviado = await m.reply(
       `${caja(' 🎟️ *「 RASPADITA 」* 🎟️', premios)}\n- _Cada raspadita cuesta *${precioRaspadita}* monedas._ 🪙\n- _Reacciona con ${emojiComprar} para comprar una._`
     )
@@ -73,15 +73,16 @@ async function raspar(conn, m, user) {
   let acumulado = 0
   let ganado = null
   for (const premio of tablaPremios) {
-    acumulado += premio[2]
+    acumulado += premio[3]
     if (tirada < acumulado) { ganado = premio; break }
   }
 
   let casillas, gif, premio = 0
   if (ganado) {
-    premio = Math.floor(precioRaspadita * ganado[0])
-    casillas = [ganado[1], ganado[1], ganado[1]]
-    gif = `raspadita-${precioRaspadita * ganado[0]}`
+    const [nombre, simbolo, mult] = ganado
+    premio = Math.floor(precioRaspadita * mult)
+    casillas = [simbolo, simbolo, simbolo]
+    gif = `raspadita-${nombre}`
   } else {
     const n = rand(0, sinPremio.length - 1)
     casillas = sinPremio[n]
