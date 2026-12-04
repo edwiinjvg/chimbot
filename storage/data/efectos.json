@@ -1,0 +1,52 @@
+{
+  "foto": {
+    "simp": "misc/simpcard",
+    "horny": "misc/horny",
+    "wasted": "overlay/wasted",
+    "carcel": "overlay/jail",
+    "passed": "overlay/passed",
+    "comunista": "overlay/comrade",
+    "triggered": "overlay/triggered",
+    "corazon": "misc/heart",
+    "arcoiris": "overlay/gay",
+    "vidrio": "overlay/glass",
+    "byn": "filter/greyscale",
+    "invertir": "filter/invert",
+    "sepia": "filter/sepia",
+    "pixelar": "filter/pixelate",
+    "borroso": "filter/blur"
+  },
+  "texto": {
+    "tweet": "misc/tweet",
+    "ytcomment": "misc/youtube-comment",
+    "oogway": "misc/oogway",
+    "estupido": "misc/its-so-stupid",
+    "mentiroso": "misc/lied"
+  },
+  "lol": {
+    "zombie": "zombie-effect",
+    "deepfry": "deepfry",
+    "sebusca": "creator1/wanted",
+    "rip": "creator1/rip",
+    "lapiz": "editor/pencil",
+    "toanime": "imagetoanime"
+  },
+  "alias": {
+    "simpcard": "simp",
+    "jail": "carcel",
+    "preso": "carcel",
+    "comrade": "comunista",
+    "heart": "corazon",
+    "gris": "byn",
+    "blur": "borroso",
+    "pixel": "pixelar",
+    "tuit": "tweet",
+    "comentario": "ytcomment",
+    "stupid": "estupido",
+    "lied": "mentiroso",
+    "wanted": "sebusca",
+    "pencil": "lapiz",
+    "dibujo": "lapiz",
+    "aanime": "toanime"
+  }
+}
