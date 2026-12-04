@@ -5,7 +5,8 @@ const cfg = economia.work
 
 let handler = async (m, { user }) => {
   const trabajo = elegirSinRepetir(`work:${m.sender}`, leerDatos('trabajos'))
-  if (!trabajo) {
+  const { texto, emoji = '🪙' } = typeof trabajo === 'string' ? { texto: trabajo } : trabajo ?? {}
+  if (!texto) {
     await m.reply('_No hay trabajos guardados._')
     return false
   }
@@ -15,8 +16,8 @@ let handler = async (m, { user }) => {
   user.exp += azar(cfg.exp)
 
   const premio = `*${monedas}* monedas`
-  const texto = trabajo.includes('{monedas}') ? trabajo.replace('{monedas}', premio) : `${trabajo} ${premio}`
-  return m.reply(`_¡${texto}!_ 🪙`)
+  const frase = texto.includes('{monedas}') ? texto.replace('{monedas}', premio) : `${texto} ${premio}`
+  return m.reply(`_¡${frase}!_ ${emoji}`)
 }
 
 handler.command = ['work', 'trabajar']
