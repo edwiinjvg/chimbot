@@ -63,11 +63,11 @@
     { "texto": "{a} y {b} se dieron con todo por la última empanada.", "emoji": "🥟" },
     { "texto": "{a} y {b} se pelearon a almohadazos y quedaron plumas por todos lados.", "emoji": "🪶" },
     { "texto": "{a} y {b} tuvieron una batalla de rap y ninguno sabe rimar.", "emoji": "🎤" },
-    { "texto": "{a} y {b} pelearon como en Dragon Ball y destruyeron medio barrio.", "emoji": "🐉" },
+    { "texto": "{a} y {b} se pusieron a pelear en la calle y todo el barrio salió a grabar.", "emoji": "📱" },
     { "texto": "{a} retó a {b} a un duelo de baile y la pista quedó en llamas.", "emoji": "🕺" },
     { "texto": "{a} y {b} se pelearon por el control de la tele.", "emoji": "📺" },
     { "texto": "{a} y {b} pelearon y al final terminaron abrazados llorando.", "emoji": "🫂" },
-    { "texto": "{a} y {b} se dieron en Free Fire y ninguno quiere admitir que perdió.", "emoji": "🎮" }
+    { "texto": "{a} y {b} se dieron durísimo y al final ninguno se acordaba por qué estaban peleando.", "emoji": "🤷" }
   ],
   "matar": [
     { "texto": "¡{a} asesinó brutalmente a {b}!", "emoji": "💀" },
