@@ -15,7 +15,7 @@ const esConvertible = x => x && (
 let handler = async (m, { conn }) => {
   const q = esConvertible(m.quoted) ? m.quoted : esConvertible(m) ? m : null
   if (!q) {
-    await m.reply('_Responde a un video, audio o nota de voz para convertirlo en mp3._')
+    await m.reply('_Responde a un video, audio o nota de voz para convertirlo en mp3._ 🎵')
     return false
   }
 

@@ -1,5 +1,5 @@
 import { autorSticker, createSticker } from '../lib/sticker.js'
-import { getBuffer, lolhuman, hayLolhuman } from '../lib/helpers/http.js'
+import { getBuffer, lolhuman } from '../lib/helpers/http.js'
 
 const maxStickers = 6
 
@@ -7,10 +7,6 @@ let handler = async (m, { conn, text, user }) => {
   const busqueda = (text || '').trim()
   if (!busqueda) {
     await m.reply('_Escribe qué stickers buscar._ 🧩')
-    return false
-  }
-  if (!hayLolhuman()) {
-    await m.reply('_Este comando todavía no está configurado._')
     return false
   }
 

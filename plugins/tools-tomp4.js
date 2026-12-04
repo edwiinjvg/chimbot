@@ -2,7 +2,7 @@ import { webpToMp4 } from '../lib/sticker.js'
 
 let handler = async (m, { conn, usedPrefix }) => {
   if (m.quoted?.mtype !== 'stickerMessage') {
-    await m.reply('_Responde a un sticker para convertirlo en un video._')
+    await m.reply('_Responde a un sticker para convertirlo en un video._ 🎥')
     return false
   }
 

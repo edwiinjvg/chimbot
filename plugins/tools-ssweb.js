@@ -1,4 +1,4 @@
-import { lolhumanArchivo, hayLolhuman } from '../lib/helpers/http.js'
+import { lolhumanArchivo } from '../lib/helpers/http.js'
 
 const leerLink = texto => {
   const link = (texto || '').match(/(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?/i)?.[0]
@@ -9,10 +9,6 @@ let handler = async (m, { conn, text }) => {
   const link = leerLink(text)
   if (!link) {
     await m.reply('_Escribe el link de la página que quieres capturar._ 🖥️')
-    return false
-  }
-  if (!hayLolhuman()) {
-    await m.reply('_Este comando todavía no está configurado._')
     return false
   }
 

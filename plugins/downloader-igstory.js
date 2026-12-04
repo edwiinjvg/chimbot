@@ -86,12 +86,6 @@ const leerPedido = texto => {
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
   const key = global.lolhuman?.key
-  if (!key) {
-    await m.reply(m.isOwner
-      ? '_Falta la key de lolhuman: ponla en *global.lolhuman.key* de config.js (es gratis en api.lolhuman.xyz) y reinicia el bot._'
-      : '_Las historias de Instagram todavía no están configuradas._')
-    return false
-  }
 
   const { usuario, numero } = leerPedido((args[0] || '').trim())
   if (!usuario) {

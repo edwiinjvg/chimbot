@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { nombreDe, getTarget, tag } from '../lib/simple.js'
-import { getBuffer, subirArchivo, lolhumanArchivo, hayLolhuman } from '../lib/helpers/http.js'
+import { getBuffer, subirArchivo, lolhumanArchivo } from '../lib/helpers/http.js'
 import { caja, defaultProfilePic } from '../lib/helpers/caja.js'
 
 const api = 'https://api.some-random-api.com/canvas/'
@@ -106,13 +106,6 @@ async function sinFoto(conn, m, objetivo, usedPrefix, command) {
   return false
 }
 
-async function sinLolhuman(m) {
-  await m.reply(m.isOwner
-    ? '_Falta la key de lolhuman: ponla en *global.lolhuman.key* de config.js y reinicia el bot._'
-    : '_Este comando todavía no está configurado._')
-  return false
-}
-
 const listaEnFilas = (nombres, porFila) => {
   const filas = []
   for (let i = 0; i < nombres.length; i += porFila) filas.push(` _${nombres.slice(i, i + porFila).join(' · ')}_`)
@@ -174,7 +167,6 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
   const lol = aliasLol[cmd] || (efectosLol[cmd] ? cmd : null)
 
   if (['logo', 'logos', 'filtro', 'filtros', 'cachetada', 'slap'].includes(cmd) || lol) {
-    if (!hayLolhuman()) return sinLolhuman(m)
     try {
       if (cmd === 'logo' || cmd === 'logos') return await logo(conn, m, text, usedPrefix)
       if (cmd === 'filtro' || cmd === 'filtros') return await filtro(conn, m, text, usedPrefix, command)

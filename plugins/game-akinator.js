@@ -198,13 +198,6 @@ async function jugar(conn, m, p, accion) {
 }
 
 let handler = async (m, { conn, text }) => {
-  if (!global.lolhuman?.key) {
-    await m.reply(m.isOwner
-      ? '_Falta la key de lolhuman: ponla en *global.lolhuman.key* de config.js y reinicia el bot._'
-      : '_Akinator todavía no está configurado._')
-    return false
-  }
-
   const actual = partidas.get(m.chat)
   if (actual) {
     if (!esJugador(m, actual)) {

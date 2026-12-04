@@ -49,13 +49,6 @@ const pareceAdulto = t => /\b(desnud|porn|sex|tetas|culo|pene|verga|vagina|nude|
 let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
   const cf = global.ia?.cloudflare
   const hayCloudflare = Boolean(cf?.cuenta && cf?.token)
-  if (!hayCloudflare && !hayLolhuman()) {
-    await m.reply(m.isOwner
-      ? '_Faltan los datos de Cloudflare: ponlos en *global.ia.cloudflare* de config.js y reinicia el bot._'
-      : '_La creación de imágenes todavía no está configurada._')
-    return false
-  }
-
   const texto = (text || m.quoted?.text || '').trim()
   if (!texto) {
     await m.reply(`_Escribe qué quieres que dibuje, por ejemplo: *${usedPrefix + command} un burro con la camiseta de Colombia*_`)

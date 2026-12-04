@@ -1,4 +1,4 @@
-import { getJson, lolhuman, hayLolhuman, traducir } from '../lib/helpers/http.js'
+import { getJson, lolhuman, traducir } from '../lib/helpers/http.js'
 
 const identidad = { 'User-Agent': 'ChimBot/1.0 (bot de WhatsApp)' }
 
@@ -222,7 +222,6 @@ const tipos = {
   igstalk: 'stalk', ttstalk: 'stalk', tiktokstalk: 'stalk', ghstalk: 'stalk', ytstalk: 'stalk'
 }
 const tipoDe = command => tipos[command] || command
-const necesitaLolhuman = ['google']
 
 let handler = async (m, { conn, text, args, usedPrefix, command }) => {
   const tipo = tipoDe(command)
@@ -232,20 +231,12 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
     const directo = { igstalk: 'ig', ttstalk: 'tt', tiktokstalk: 'tt', ghstalk: 'gh', ytstalk: 'yt' }[command]
     const red = directo || redesStalk[(args[0] || '').toLowerCase()]
     const usuario = directo ? texto : args.slice(1).join(' ')
-    if ((red === 'ig' || red === 'tt' || red === 'yt') && !hayLolhuman()) {
-      await m.reply('_Este comando todavía no está configurado._')
-      return false
-    }
     if (red && usuario) await m.espera('🕵️')
     return stalk(m, conn, red, usuario, usedPrefix)
   }
 
   if (!texto) {
     await m.reply(sinTexto[tipo](usedPrefix, command))
-    return false
-  }
-  if (necesitaLolhuman.includes(tipo) && !hayLolhuman()) {
-    await m.reply('_Este comando todavía no está configurado._')
     return false
   }
 

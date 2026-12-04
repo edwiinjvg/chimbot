@@ -1,7 +1,7 @@
 import yts from 'yt-search'
 import { enviarYoutube, confirmarReaccion, bloqueoYoutube, avisoBloqueo } from '../lib/helpers/ytdlp.js'
 import { precios, mensajeSinDiamantes } from '../lib/economia.js'
-import { lolhuman, hayLolhuman } from '../lib/helpers/http.js'
+import { lolhuman } from '../lib/helpers/http.js'
 
 const comandosAudio = ['play', 'ytmp3', 'yt']
 const comandosVideo = ['play2', 'ytmp4', 'yt2']
@@ -15,20 +15,12 @@ const precio = command => comandosVideo.includes(command) ? precios.videoYoutube
 const duracion = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`
 const esMedia = x => x && ['audioMessage', 'videoMessage'].includes(x.mtype)
 
-async function sinLolhuman(m) {
-  await m.reply(m.isOwner
-    ? '_Falta la key de lolhuman: ponla en *global.lolhuman.key* de config.js y reinicia el bot._'
-    : '_Este comando todavía no está configurado._')
-  return false
-}
-
 async function enYoutube(titulo, artista, segundos) {
   const videos = (await yts(`${artista} ${titulo}`)).videos.slice(0, 8)
   return videos.find(v => segundos && Math.abs(v.seconds - segundos) <= 15) || videos[0]
 }
 
 async function spotify(conn, m, { text, user, usedPrefix }) {
-  if (!hayLolhuman()) return sinLolhuman(m)
   const texto = (text || '').trim()
   if (!texto) {
     await m.reply('_Escribe el nombre de la canción o pega un link de Spotify._ 🎧')
@@ -67,7 +59,6 @@ async function spotify(conn, m, { text, user, usedPrefix }) {
 }
 
 async function queCancion(conn, m, { user, usedPrefix }) {
-  if (!hayLolhuman()) return sinLolhuman(m)
   const src = esMedia(m) ? m : esMedia(m.quoted) ? m.quoted : null
   if (!src) {
     await m.reply('_Responde a un audio, nota de voz o video donde suene la canción._ 🎧')

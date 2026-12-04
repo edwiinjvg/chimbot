@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { getJson, lolhuman, hayLolhuman } from '../lib/helpers/http.js'
+import { getJson, lolhuman } from '../lib/helpers/http.js'
 import { createSticker, autorSticker } from '../lib/sticker.js'
 
 const pickRandom = list => list[Math.floor(Math.random() * list.length)]
@@ -72,10 +72,6 @@ async function meme(conn, m, { text, command, usedPrefix, user }) {
 }
 
 async function parejaDePerfil(conn, m) {
-  if (!hayLolhuman()) {
-    await m.reply('_Este comando todavía no está configurado._')
-    return false
-  }
   const { male, female } = await lolhuman('random/ppcouple')
   await conn.sendMessage(m.chat, { image: { url: male } }, { quoted: m })
   await conn.sendMessage(m.chat, { image: { url: female } }, { quoted: m })
