@@ -6,7 +6,7 @@ const maxStickers = 6
 let handler = async (m, { conn, text, user, usedPrefix, command }) => {
   const busqueda = (text || '').trim()
   if (!busqueda) {
-    await m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar stickers._ 🧩`)
+    await m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar y descargar stickers._ 🧩`)
     return false
   }
 

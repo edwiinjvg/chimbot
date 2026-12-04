@@ -52,7 +52,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
     if (session.download) { await m.reply('_Ya estás descargando un archivo, espera un momento..._ ⏳'); return false }
 
     const choice = session.data[text - 1]
-    if (!choice) { await m.reply('_Elige un número de la lista._'); return false }
+    if (!choice) { await m.reply('_Elige un número de la lista._ 🔢'); return false }
 
     await m.espera()
     try {

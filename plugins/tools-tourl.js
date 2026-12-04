@@ -22,7 +22,7 @@ async function aUrl(m, usedPrefix, command) {
   await m.espera()
   const buffer = await src.download()
   if (buffer.length > maxMb * 1024 * 1024) {
-    await m.reply(`_El archivo no puede pesar más de *${maxMb} MB*._`)
+    await m.reply(`_El archivo no puede pesar más de *${maxMb} MB*._ 📦`)
     return false
   }
 

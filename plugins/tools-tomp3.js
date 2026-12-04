@@ -24,7 +24,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
   try {
     const archivo = await q.download()
     if (archivo.length > maxMb * 1024 * 1024) {
-      await m.reply(`_El archivo no puede pesar más de *${maxMb} MB*._`)
+      await m.reply(`_El archivo no puede pesar más de *${maxMb} MB*._ 📦`)
       return false
     }
 
@@ -36,7 +36,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     await conn.sendMessage(m.chat, { audio: await fs.promises.readFile(salida), mimetype: 'audio/mpeg', fileName: 'audio.mp3', ptt: false }, { quoted: m })
   } catch (e) {
     if (/does not contain any stream|matches no streams|Output file is empty/i.test(e.stderr || e.message)) {
-      await m.reply('_Ese video no tiene sonido._')
+      await m.reply('_Ese video no tiene sonido._ 🎵')
     } else {
       console.error('❌ tomp3:', e.code === 'ENOENT' ? 'ffmpeg no está instalado' : e.message)
       await m.reply(global.messages.error)

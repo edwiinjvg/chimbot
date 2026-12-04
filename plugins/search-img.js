@@ -20,7 +20,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) return m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar imágenes._ 🖼️`)
 
   if (isProhibited(text)) {
-    await m.reply('_No se pueden buscar imágenes con ese tipo de contenido._ 🔞')
+    await m.reply('_No puedo buscar imágenes con ese tipo de contenido._ 🔞')
     return m.react('🧐')
   }
 

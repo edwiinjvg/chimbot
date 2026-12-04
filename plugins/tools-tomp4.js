@@ -13,7 +13,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     await conn.sendMessage(m.chat, { video }, { quoted: m })
   } catch (e) {
     if (e.message === 'static') {
-      await m.reply(`_Ese sticker no tiene movimiento, usa *${usedPrefix}toimg* para convertirlo en imagen._`)
+      await m.reply(`_Ese sticker no tiene movimiento, usa *${usedPrefix}toimg* para convertirlo en imagen._ 🖼️`)
     } else {
       console.error('❌ tomp4:', e.code === 'ENOENT' ? 'ffmpeg no está instalado' : e)
       await m.reply(global.messages.error)

@@ -98,7 +98,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
       } else {
         error = (json.errors || []).map(e => `${e.code}: ${e.message}`).join(' | ') || `HTTP ${res.status}`
         if (/nsfw/i.test(error)) {
-          await m.reply('_No puedo generar esa imagen, el generador la bloqueó por contenido +18. Prueba describiéndola de otra forma._ 🚫')
+          await m.reply('_No puedo generar esa imagen, el generador la bloqueó por contenido +18. Prueba describiéndola de otra forma._ 🔞')
           return false
         }
         sinCupo = res.status === 429 || /allocation|limit|quota/i.test(error)

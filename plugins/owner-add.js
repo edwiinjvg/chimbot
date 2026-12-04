@@ -20,14 +20,12 @@ const operaciones = {
 }
 
 let handler = async (m, { args, usedPrefix, command, chat }) => {
-  const p = usedPrefix
-
   if (command === 'add' || command === 'remove') {
-    const [cmd, verbo] = command === 'add' ? ['add', 'agregar'] : ['remove', 'quitar']
+    const verbo = command === 'add' ? 'agregar' : 'quitar'
     return m.reply([
-      `- _Usa *${p}${cmd}1 <cantidad> @usuario* para ${verbo} monedas._ 🪙`,
-      `- _Usa *${p}${cmd}2 <cantidad> @usuario* para ${verbo} diamantes._ 💎`,
-      `- _Usa *${p}${cmd}3 <cantidad> @usuario* para ${verbo} XP._ ✨`
+      `- _Escribe *${usedPrefix + command}1 <cantidad> <usuario>* para ${verbo} monedas._ 🪙`,
+      `- _Escribe *${usedPrefix + command}2 <cantidad> <usuario>* para ${verbo} diamantes._ 💎`,
+      `- _Escribe *${usedPrefix + command}3 <cantidad> <usuario>* para ${verbo} XP._ ✨`
     ].join('\n'))
   }
 
@@ -36,7 +34,7 @@ let handler = async (m, { args, usedPrefix, command, chat }) => {
   const cantidad = Number(args.find(a => !a.startsWith('@')))
 
   if (!Number.isInteger(cantidad) || cantidad <= 0) {
-    await m.reply(`- _Usa *${usedPrefix + command} <cantidad> [@usuario]*._\n- _Sin mención es para ti._`)
+    await m.reply(`_Escribe *${usedPrefix + command} <cantidad> <usuario>*. (Sin mención es para ti)_`)
     return false
   }
 
@@ -49,7 +47,7 @@ let handler = async (m, { args, usedPrefix, command, chat }) => {
     if (sumar && !chat.autolevelup) {
       user.exp += cantidad
       lineas = [`- _Se agregaron *${cantidad}* XP._ ✨`]
-      if (user.exp >= getNeedExp(user.level)) lineas.push(`- _El autolevelup está desactivado, usa *${p}levelup* para subir de nivel._ ⚡`)
+      if (user.exp >= getNeedExp(user.level)) lineas.push(`- _El autolevelup está desactivado, usa *${usedPrefix}levelup* para subir de nivel._ ⚡`)
     } else if (sumar) {
       const nivelAntes = user.level
       const subio = addExp(user, cantidad)
@@ -74,7 +72,7 @@ let handler = async (m, { args, usedPrefix, command, chat }) => {
   const cambio = Math.abs(user[tipo.campo] - antes)
 
   return m.reply(
-    `- _Se ${sumar ? 'agregaron' : 'quitaron'} *${cambio}* ${tipo.nombre}._ ${tipo.emoji}\n- _${quien}: *${user[tipo.campo]}* ${tipo.nombre}._`,
+    `- _Se ${sumar ? 'le agregaron' : 'le quitaron'} *${cambio}* ${tipo.nombre}._ ${tipo.emoji}\n- _${quien}: *${user[tipo.campo]}* ${tipo.nombre}._`,
     { mentions: [jid] }
   )
 }
