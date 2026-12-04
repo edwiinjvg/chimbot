@@ -12,7 +12,7 @@ const seccionesMenu = [
 'profile | .perfil', 'level | .nivel', 'reg', 'unreg', 'id', 'lid'
 ]],
 [' 👥 *「 GRUPOS 」* 👥', [
-'open | .abrir', 'close | .cerrar', 'admin | .promote', 'unadmin | .demote', 'ban | .kick',
+'open | .abrir', 'close | .cerrar', 'admin | .promote', 'unadmin | .demote', 'ban | .kick', 'ruletarusa | .kickrandom',
 'hidetag | .tag', 'delete | .del', 'fijar', 'desfijar', 'mute', 'unmute', 'warn', 'unwarn', 'warnlist',
 'setname', 'setdesc', 'setpp', 'setwelcome', 'setbye', 'resetlink', 'link', 'on', 'off'
 ]],
