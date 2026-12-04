@@ -40,7 +40,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   if (!Number.isInteger(cantidad) || cantidad <= 0) return m.reply('_Ingresa una cantidad válida para retirar._')
 
   if (user.bank < cantidad) {
-    return m.reply(`_No tienes suficientes monedas en el banco. Tu saldo en el banco es de: *${user.bank}* monedas._`)
+    return m.reply(`- _No tienes suficientes monedas en el banco._\n- _Tu saldo en el banco es de: *${user.bank}* monedas._`)
   }
 
   user.coins += cantidad
