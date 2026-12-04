@@ -1,7 +1,15 @@
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
+import { execFile } from 'child_process'
+import { promisify } from 'util'
 import yts from 'yt-search'
 import { tag, leerDatos, elegirSinRepetir } from '../lib/simple.js'
 import { fragmentoAudio } from '../lib/helpers/ytdlp.js'
+import { getJson, getBuffer } from '../lib/helpers/http.js'
 import { economia } from '../lib/economia.js'
+
+const run = promisify(execFile)
 
 const tiempoLimite = 60 * 1000
 const segundosClip = 15
@@ -9,9 +17,43 @@ const emojiPista = '👍'
 
 const limpiar = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
+const contiene = (texto, buscado) => ` ${limpiar(texto)} `.includes(` ${limpiar(buscado)} `)
 
 const activos = new Map()
 const preparando = new Set()
+
+async function clipDeezer(cancion) {
+  const artista = cancion.artista.split(/ y /i)[0]
+  let pista
+  for (const busqueda of [`artist:"${artista}" track:"${cancion.titulo}"`, `${artista} ${cancion.titulo}`]) {
+    const { data = [] } = await getJson(`https://api.deezer.com/search?q=${encodeURIComponent(busqueda)}&limit=25`, { timeout: 10_000 })
+    pista = data.filter(d => d.preview && contiene(d.title, cancion.titulo) && contiene(d.artist?.name, artista))
+      .sort((a, b) => b.rank - a.rank)[0]
+    if (pista) break
+  }
+  if (!pista) throw new Error(`no encontré ${cancion.titulo} en Deezer`)
+
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cancion-'))
+  try {
+    const entrada = path.join(dir, 'preview.mp3')
+    const salida = path.join(dir, 'clip.ogg')
+    await fs.promises.writeFile(entrada, await getBuffer(pista.preview, { timeout: 15_000 }))
+    await run('ffmpeg', [
+      '-y', '-ss', '3', '-t', String(segundosClip), '-i', entrada,
+      '-vn', '-c:a', 'libopus', '-b:a', '48k', '-ac', '1', '-ar', '48000', salida
+    ], { timeout: 30_000, windowsHide: true })
+    return await fs.promises.readFile(salida)
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true })
+  }
+}
+
+async function clipYoutube(cancion) {
+  const videos = (await yts(`${cancion.artista} ${cancion.titulo}`)).videos
+  const video = videos.find(v => v.seconds >= 90 && v.seconds <= 600) || videos.find(v => v.seconds >= 60 && v.seconds <= 1200)
+  if (!video) throw new Error(`no encontré ${cancion.titulo} en YouTube`)
+  return fragmentoAudio(video.url, segundosClip)
+}
 
 let handler = async (m, { conn }) => {
   if (!m.isGroup) return m.reply(global.messages.group)
@@ -28,10 +70,10 @@ let handler = async (m, { conn }) => {
     for (let intento = 0; intento < 3 && !clip; intento++) {
       cancion = elegirSinRepetir(`cancion:${m.chat}`, lista)
       try {
-        const videos = (await yts(`${cancion.artista} ${cancion.titulo}`)).videos
-        const video = videos.find(v => v.seconds >= 90 && v.seconds <= 600) || videos.find(v => v.seconds >= 60 && v.seconds <= 1200)
-        if (!video) throw new Error(`no encontré ${cancion.titulo} en YouTube`)
-        clip = await fragmentoAudio(video.url, segundosClip)
+        clip = await clipDeezer(cancion).catch(e => {
+          console.error('❌ cancion (Deezer):', e.message)
+          return clipYoutube(cancion)
+        })
       } catch (e) {
         console.error('❌ cancion:', e.message)
       }
