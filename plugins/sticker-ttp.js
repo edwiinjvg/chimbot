@@ -8,7 +8,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
   if (!texto) {
     await m.reply(command === 'brat'
       ? '_Escribe el texto para el sticker o responde a un mensaje._'
-      : `_Escribe el texto para el sticker o responde a un mensaje._\n_Ejemplo: *${usedPrefix + command} Hola grupo*_`)
+      : `_Escribe el texto para el sticker o responde a un mensaje._`)
     return false
   }
   if (texto.length > maxCaracteres) {

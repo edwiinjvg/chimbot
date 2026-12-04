@@ -6,7 +6,7 @@ const pendientes = new Map()
 const clave = m => `${m.chat}|${m.sender}`
 const esMedia = x => x && (x.mtype === 'stickerMessage' || /^(image|video)\//.test(x.mimetype || ''))
 
-const avisoSeparado = '_No pude unir el sonido al sticker, así que te los mandé por separado._'
+const avisoFallo = '_No pude hacer el sticker con sonido, inténtalo de nuevo._ 🔇'
 
 let handler = async (m, { conn, usedPrefix, command, user }) => {
   const src = esMedia(m) ? m : esMedia(m.quoted) ? m.quoted : null
@@ -32,7 +32,13 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
   const animado = esSticker ? !!src.msg?.isAnimated : esVideo
 
   if (esVideo && !src.msg?.gifPlayback && await tieneSonido(buffer)) {
-    if (!(await enviarStickerAudio(conn, m.chat, webp, buffer, { animado, quoted: m }))) await m.reply(avisoSeparado)
+    try {
+      await enviarStickerAudio(conn, m.chat, webp, buffer, { animado, quoted: m })
+    } catch (e) {
+      console.error('❌ stickeraudio:', e.message)
+      await m.reply(avisoFallo)
+      return false
+    }
     return
   }
 
@@ -55,13 +61,12 @@ handler.before = async (m, { conn }) => {
 
   await m.react(global.reacciones?.wait ?? '⏳')
   try {
-    const unido = await enviarStickerAudio(conn, m.chat, pendiente.webp, await audio.download(), { animado: pendiente.animado, quoted: m })
-    if (!unido) await m.reply(avisoSeparado)
+    await enviarStickerAudio(conn, m.chat, pendiente.webp, await audio.download(), { animado: pendiente.animado, quoted: m })
     await m.react(global.reacciones?.success ?? '✅')
   } catch (e) {
     console.error('❌ stickeraudio:', e.message)
     await m.react(global.reacciones?.error ?? '❌')
-    await m.reply(global.messages.error)
+    await m.reply(avisoFallo)
   }
   return true
 }

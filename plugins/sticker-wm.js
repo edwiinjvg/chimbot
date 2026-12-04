@@ -3,7 +3,7 @@ import { addExif, cajaSticker, autorSticker } from '../lib/sticker.js'
 let handler = async (m, { conn, text, user }) => {
   const q = m.quoted?.mtype === 'stickerMessage' ? m.quoted : m.mtype === 'stickerMessage' ? m : null
   if (!q) {
-    await m.reply('_Responde a un sticker para cambiar el wm._')
+    await m.reply('_Responde a un sticker para cambiarle el wm._ ✏️')
     return false
   }
 
