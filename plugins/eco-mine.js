@@ -1,7 +1,15 @@
-import { hms } from '../lib/simple.js'
+import { hms, leerDatos, elegirSinRepetir } from '../lib/simple.js'
 import { economia, azar } from '../lib/economia.js'
 
 const cfg = economia.mine
+
+const mensaje = (m, premio) => {
+  const elegido = elegirSinRepetir(`minar:${m.sender}`, leerDatos('minas', []))
+  const item = typeof elegido === 'string' ? { texto: elegido } : elegido
+  const { texto, emoji = '⛏️' } = item?.texto ? item : { texto: 'Minaste y encontraste {premio}' }
+  const frase = texto.includes('{premio}') ? texto.replace('{premio}', premio) : `${texto} ${premio}`
+  return `_¡${frase}!_ ${emoji}`.replaceAll('¡*', '*¡')
+}
 
 let handler = async (m, { user }) => {
   const recompensa = azar(cfg.monedas)
@@ -9,7 +17,7 @@ let handler = async (m, { user }) => {
   user.coins += recompensa
   user.exp += azar(cfg.exp)
 
-  return m.reply(`_¡Minaste y encontraste *${recompensa}* monedas!_ 🪙⛏️`)
+  return m.reply(mensaje(m, `*${recompensa}* monedas`))
 }
 
 handler.command = ['mine', 'minar']
