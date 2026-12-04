@@ -9,7 +9,7 @@
     { "texto": "{a} abrazó a {b} por la espalda en modo romántico.", "emoji": "🥰" },
     { "texto": "{a} le dio un abrazo a {b}, pero aprovechó para sacarle la billetera.", "emoji": "👛" },
     { "texto": "{a} abrazó a {b} como si fuera la última vez que se iban a ver.", "emoji": "🥺" },
-    { "texto": "{a} le dio a {b} un abrazo grupal, aunque solo eran dos.", "emoji": "🤗" },
+    { "texto": "{a} le dio a {b} un abrazo justo cuando más lo necesitaba.", "emoji": "🤗" },
     { "texto": "{a} le dio a {b} un abrazo calientico para el frío.", "emoji": "🧸" },
     { "texto": "{a} abrazó a {b} y le susurró que todo va a estar bien.", "emoji": "🫶" }
   ],
@@ -23,7 +23,7 @@
     { "texto": "{a} le dio a {b} un piquito rapidito para que nadie viera.", "emoji": "😘" },
     { "texto": "{a} le dio a {b} un beso que le corrió todo el labial.", "emoji": "💄" },
     { "texto": "{a} se comió a besos a {b}.", "emoji": "💋" },
-    { "texto": "{a} le dio a {b} un beso francés, con todo y acento.", "emoji": "🥖" },
+    { "texto": "{a} le dio un beso a {b} y a {b} se le pusieron rojos los cachetes.", "emoji": "😳" },
     { "texto": "{a} besó a {b} y ahora el grupo entero exige boda.", "emoji": "💍" },
     { "texto": "{a} le dio un beso a {b}, pero tenía aliento a cebolla.", "emoji": "🧅" }
   ],
@@ -34,17 +34,17 @@
     { "texto": "{a} le pegó tal cachetada a {b} que le dejó los cinco dedos marcados.", "emoji": "🖐️" },
     { "texto": "{a} le dio a {b} una cachetada por dejarle en visto.", "emoji": "👀" },
     { "texto": "{a} le dio a {b} una cachetada para que dejara de escribirle a su ex.", "emoji": "📵" },
-    { "texto": "{a} le dio a {b} una cachetada en cámara lenta, como en telenovela.", "emoji": "🎬" },
+    { "texto": "{a} le dio a {b} una cachetada y le volvió a dar por si acaso.", "emoji": "✌️" },
     { "texto": "{a} le dio una bofetada a {b} y después le pidió perdón llorando.", "emoji": "😭" },
     { "texto": "{a} le dio a {b} una cachetada con guante blanco, bien elegante.", "emoji": "🧤" },
-    { "texto": "{a} le pegó una bofetada a {b} por decir que el reguetón viejo era malo.", "emoji": "🎶" },
+    { "texto": "{a} le dio a {b} una cachetada por andar con chismes.", "emoji": "🙊" },
     { "texto": "{a} le dio a {b} una cachetada tan fuerte que le reinició el sistema.", "emoji": "🔄" },
     { "texto": "{a} le dio a {b} un cachetadón que le cambió hasta el acento.", "emoji": "🗣️" }
   ],
   "golpear": [
     { "texto": "¡{a} le partió la cara a {b}!", "emoji": "👊" },
     { "texto": "{a} le dio un puño a {b} que se escuchó en todo el barrio.", "emoji": "💥" },
-    { "texto": "{a} le metió a {b} un combo de tres golpes, estilo Street Fighter.", "emoji": "🎮" },
+    { "texto": "{a} le dio a {b} un puño que le dejó viendo estrellitas.", "emoji": "💫" },
     { "texto": "{a} le reventó la nariz a {b} de un solo golpe.", "emoji": "🩸" },
     { "texto": "{a} le dio a {b} un puño con la fuerza de mil soles.", "emoji": "☀️" },
     { "texto": "{a} le dio un coscorrón a {b} por andar de sapo.", "emoji": "🐸" },
@@ -53,7 +53,7 @@
     { "texto": "{a} le dejó a {b} el ojo morado como un mapache.", "emoji": "🦝" },
     { "texto": "{a} le metió a {b} un gancho al mentón que se vio desde el espacio.", "emoji": "🛰️" },
     { "texto": "{a} le pegó a {b}, pero a {a} le dolió más la mano.", "emoji": "🤕" },
-    { "texto": "{a} le dio a {b} una golpiza digna de pelea de borrachos en diciembre.", "emoji": "🍺" }
+    { "texto": "{a} le dio a {b} una golpiza digna de pelea de borrachos.", "emoji": "🍺" }
   ],
   "luchar": [
     { "texto": "¡{a} tuvo una pelea a muerte con {b}!", "emoji": "🤺" },
