@@ -1,7 +1,6 @@
 import { getTarget, tag } from '../lib/simple.js'
 import { cuentaDe } from '../lib/database.js'
 import { economia } from '../lib/economia.js'
-import { caja } from '../lib/helpers/caja.js'
 
 const cfg = economia.transferMonedas
 
@@ -41,13 +40,14 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
   user.coins -= totalDescontar
   targetUser.coins += cantidad
 
-  const texto = caja(' ✅ *「 TRANSFER  」* ✅ ', [
-    ` _Enviaste: *${cantidad}* monedas._ 🪙`,
-    ` _Saldo de *${tag(m.sender)}*: *${user.coins}* monedas._ 💰`,
-    ` _Saldo de *${tag(target)}*: *${targetUser.coins}* monedas._ 💰`
-  ])
-
-  return m.reply(`${texto}\n- _Comisión del bot: *${comision}* monedas._ 🤖`, { mentions: [m.sender, target] })
+  return m.reply([
+    '_Transferencia exitosa_ ✅',
+    '',
+    `- _Enviaste: *${cantidad}* monedas._ 🪙`,
+    `- _Saldo de *${tag(m.sender)}*: *${user.coins}* monedas._ 💰`,
+    `- _Saldo de *${tag(target)}*: *${targetUser.coins}* monedas._ 💰`,
+    `- _Comisión del bot: *${comision}* monedas._ 🤖`
+  ].join('\n'), { mentions: [m.sender, target] })
 }
 
 handler.command = ['trans', 'transferir', 'transfer', 'transfer1', 'trans1', 'transferir1']
