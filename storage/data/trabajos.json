@@ -109,5 +109,7 @@
   { "texto": "Vendiste fotos de tu ombligo en internet y alguien de verdad te pagó {monedas}", "emoji": "🤨" },
   { "texto": "Te pusieron a cargo del asado, quemaste toda la carne y te pagaron {monedas} para que soltaras la parrilla", "emoji": "🥩" },
   { "texto": "Trabajaste en una funeraria, ningún cliente se quejó y te pagaron {monedas}", "emoji": "⚰️" },
-  { "texto": "Hiciste stream con tres seguidores y uno te donó {monedas}, era tu mamá", "emoji": "🥲" }
+  { "texto": "Hiciste stream con tres seguidores y uno te donó {monedas}, era tu mamá", "emoji": "🥲" },
+  { "texto": "Hiciste dropshipping, vendiste al triple unos audífonos de Temu y te ganaste {monedas}, el cliente todavía los está esperando", "emoji": "📦" },
+  { "texto": "Vendiste en Instagram la chaqueta vieja de tu papá como ropa de archivo y te pagaron {monedas}", "emoji": "🧥" }
 ]
