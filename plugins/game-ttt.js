@@ -31,7 +31,7 @@ let handler = async (m, { conn, args, usedPrefix }) => {
     if (opcion !== undefined) {
       apuesta = Number(opcion)
       if (!Number.isInteger(apuesta) || apuesta <= 0) {
-        return m.reply(`_Usa *${p}ttt @usuario 500* para apostar o solo *${p}ttt @usuario* para retar._ ⚔️`)
+        return m.reply(`_Escribe *${p}ttt @usuario 500* para apostar o solo *${p}ttt @usuario* para retar._ ⚔️`)
       }
     }
     return retar(conn, m, { rival, apuesta, usedPrefix })
@@ -39,7 +39,7 @@ let handler = async (m, { conn, args, usedPrefix }) => {
 
   if (['bot', 'ia'].includes(opcion)) {
     const dificultad = nivel === undefined ? 'normal' : niveles[nivel]
-    if (!dificultad) return m.reply(`_Nivel no válido, usa *${p}ttt bot facil*, *normal* o *imposible*._ 🤖`)
+    if (!dificultad) return m.reply(`_Nivel no válido, escribe *${p}ttt bot facil*, *normal* o *imposible*._ 🤖`)
     return contraBot(conn, m, { dificultad })
   }
   if (niveles[opcion]) return contraBot(conn, m, { dificultad: niveles[opcion] })

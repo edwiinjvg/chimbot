@@ -52,8 +52,8 @@ async function aNotaDeVoz(mp3, efecto) {
 }
 
 const listaVoces = p => `${caja(' 🎙️ *「 VOCES 」* 🎙️', Object.entries(vocesDisponibles).map(([n, v]) => ` _${n}_ → ${v.desc}`))}
-- _Usa *${p} <texto>* para la voz normal._
-- _Usa *${p} <voz> <texto>* para elegir otra._
+- _Escribe *${p} <texto>* para usar la voz normal._
+- _Escribe *${p} <voz> <texto>* para elegir otra._
 - _Ejemplo: *${p} robot hola a todos*_`
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {

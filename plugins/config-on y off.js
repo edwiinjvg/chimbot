@@ -24,7 +24,7 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
       separador,
       ...lineas
     ])
-    return m.reply(`${menu}\n- _Usa *${usedPrefix}on <opción>* o *${usedPrefix}off <opción>* para cambiar el estado._\n- _Algunos solo los puede modificar mi creador._`)
+    return m.reply(`${menu}\n- _Escribe *${usedPrefix}on <opción>* o *${usedPrefix}off <opción>* para cambiar el estado._\n- _Algunos solo los puede modificar mi creador._`)
   }
 
   const feature = featureAliases[type] || type

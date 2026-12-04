@@ -11,7 +11,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
   const webp = await q.download()
   const { pages = 1 } = await sharp(webp, { animated: true }).metadata()
   if (pages > 1) {
-    await m.reply(`_Ese sticker tiene movimiento, usa *${usedPrefix}tomp4* para convertirlo en video._ 🎥`)
+    await m.reply(`_Ese sticker tiene movimiento, escribe *${usedPrefix}tomp4* para convertirlo en video._ 🎥`)
     return false
   }
 

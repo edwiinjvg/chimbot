@@ -58,6 +58,9 @@ const seccionesMenu = [
 [' 🔎 *「 BUSCADORES 」* 🔎', [
 'letra *<canción>*', 'wiki *<tema>*', 'google *<texto>*', 'clima *<ciudad>*',
 'anime *<nombre>*', 'personaje *<nombre>*', 'stalk *<red> <usuario>*', 'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'yts | .ytsearch *<texto>*', `yts *<número>* (audio, 💎 ${precios.descarga})`, `yts2 *<número>* (video, 💎 ${precios.videoYoutube})`
+]],
+[' 📬 *「 CONTACTO 」* 📬', [
+'bug | .reportar *<mensaje>*', 'sugerencia | .sugerir *<mensaje>*'
 ]]
 ]
 
