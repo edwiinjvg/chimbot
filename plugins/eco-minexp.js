@@ -1,7 +1,7 @@
 import { hms } from '../lib/simple.js'
 import { economia, azar } from '../lib/economia.js'
 
-const cfg = economia.mine2
+const cfg = economia.minexp
 
 let handler = async (m, { user }) => {
   const minedXP = azar(cfg.exp)
@@ -11,7 +11,7 @@ let handler = async (m, { user }) => {
   return m.reply(`_Minaste y encontraste *${minedXP} XP*._ ✨⛏️`)
 }
 
-handler.command = ['minexp', 'mine2', 'minar2']
+handler.command = ['minexp', 'mine3', 'minar3']
 handler.registered = true
 handler.exp = 0
 handler.cooldown = {

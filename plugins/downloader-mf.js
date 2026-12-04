@@ -44,7 +44,7 @@ let handler = async (m, { conn, args }) => {
   } catch (e) {
     console.error('❌ mediafire:', e.message)
     await m.reply(/link directo|HTTP 404|HTTP 410/.test(e.message)
-      ? '_No pude bajar ese archivo, puede que lo hayan borrado o sea privado._'
+      ? '_No pude descargar ese archivo, puede que lo hayan borrado o sea privado._'
       : global.messages.error)
     return false
   }

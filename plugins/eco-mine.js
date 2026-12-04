@@ -9,7 +9,7 @@ let handler = async (m, { user }) => {
   user.coins += recompensa
   user.exp += azar(cfg.exp)
 
-  return m.reply(`_¡Minaste y encontraste *${recompensa}* monedas!_ ⛏️`)
+  return m.reply(`_¡Minaste y encontraste *${recompensa}* monedas!_ 🪙⛏️`)
 }
 
 handler.command = ['mine', 'minar']

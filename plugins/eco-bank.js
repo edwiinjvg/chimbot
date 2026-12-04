@@ -5,8 +5,7 @@ const cfg = economia.banco
 
 let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   if (command === 'bank' || command === 'banco') {
-    const total = user.coins + user.bank
-    return conImagen(conn, m, 'bank.jpg', `- _*Saldo en el banco:* ${user.bank} monedas._ 🏦\n- _*Dinero total:* ${total} monedas._ 🪙\n\n_Usa *${usedPrefix}guardar <cantidad>* para guardar monedas._ 🪙\n_Usa *${usedPrefix}retirar <cantidad>* para retirar monedas._ 💸\n_Lo que está en el banco no te lo pueden robar._ 🔒`)
+    return m.reply(`- _Escribe *${usedPrefix}guardar <cantidad>* para guardar monedas._ 🪙\n- _Escribe *${usedPrefix}retirar <cantidad>* para retirar monedas._ 💸\n- _Lo que está en el banco no te lo pueden robar._ 🔒`)
   }
 
   const cantidad = Number(args[0])
@@ -23,7 +22,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     const totalDescontar = cantidad + comision
 
     if (user.coins < totalDescontar) {
-      return m.reply(`_No tienes suficientes monedas. Necesitas *${totalDescontar}* (incluyendo la comisión de *${comision}*)._`)
+      return m.reply(`_No tienes suficientes monedas. Necesitas *${totalDescontar}* (incluyendo la comisión del bot: *${comision}*)._`)
     }
 
     user.coins -= totalDescontar
@@ -34,7 +33,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
       ` _En el banco: *${user.bank}* monedas._ 🏦`,
       ` _En mano: *${user.coins}* monedas._ 💰`
     ])
-    return m.reply(`${texto}\n- _Comisión del bot: *${comision}* monedas._ 🤖`)
+    return conImagen(conn, m, 'bank.jpg', `${texto}\n- _Comisión del bot: *${comision}* monedas._ 🤖`)
   }
 
   if (!Number.isInteger(cantidad) || cantidad <= 0) return m.reply('_Ingresa una cantidad válida para retirar._')
@@ -46,7 +45,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   user.coins += cantidad
   user.bank -= cantidad
 
-  return m.reply(`- _Retiraste *${cantidad}* monedas del banco._ 🏦\n- _*Dinero en el banco:* ${user.bank} monedas._ 🪙\n- _*Tu saldo actual:* ${user.coins} monedas._ 💰`)
+  return conImagen(conn, m, 'bank.jpg', `- _Retiraste *${cantidad}* monedas del banco._ 🏦\n- _*Dinero en el banco:* ${user.bank} monedas._ 🪙\n- _*Tu saldo actual:* ${user.coins} monedas._ 💰`)
 }
 
 handler.command = ['bank', 'banco', 'bankg', 'guardar', 'bankr', 'retirar']

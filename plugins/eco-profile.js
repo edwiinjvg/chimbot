@@ -8,7 +8,7 @@ let handler = async (m, { conn, text }) => {
   const u = cuentaDe(targetJid)
 
   if (!u) {
-    return m.reply('_Usuario no registrado, no se puede mostrar su perfil._')
+    return m.reply(`_*${tag(targetJid)}* no está registrado, no puedo mostrar su perfil._`, { mentions: [targetJid] })
   }
 
   const mentions = [targetJid]

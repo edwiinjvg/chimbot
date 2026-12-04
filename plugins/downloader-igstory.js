@@ -122,7 +122,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 
     const links = historias(todos).slice(0, maxHistorias)
     if (!links.length) {
-      await m.reply(`_*@${usuario}* no tiene historias activas, es privada o no existe._`)
+      await m.reply(`_*@${usuario}* no tiene historias activas, es cuenta privada o no existe._`)
       return false
     }
 

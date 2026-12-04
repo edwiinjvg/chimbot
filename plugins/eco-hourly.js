@@ -30,7 +30,7 @@ handler.cooldown = {
   time: cfg.espera,
   message: ms => {
     const { m, s } = hms(ms)
-    return `_Ya reclamaste tu recompensa de la hora._ ⏰\n_Puedes volver a reclamarla en ${m}m ${s}s._`
+    return `_¡Ya reclamaste tu recompensa de la hora!_ ⏰\n_Puedes volver a reclamarla en ${m}m ${s}s._`
   }
 }
 

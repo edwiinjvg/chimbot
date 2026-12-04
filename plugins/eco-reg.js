@@ -25,7 +25,7 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
 
       const text = args.join(' ').trim()
       if (!text)
-        return reply(`_Usa *${usedPrefix}${command} <nombre> <edad>* para registrarte._`)
+        return reply(`_Escribe *${usedPrefix}${command} <nombre> <edad>* para registrarte._`)
 
       const parts = text.split(/\s+/)
       const age = Number(parts.pop())
@@ -35,7 +35,7 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
         return reply('_El nombre no puede estar vacío._')
 
       if (nameRaw.length > 10)
-        return reply('_El nombre es demasiado largo._')
+        return reply('_Ese nombre es demasiado largo._')
 
       if (!Number.isInteger(age) || age < 12 || age > 30)
         return reply('_Ingresa una edad válida (entre 12 y 30)._')
@@ -88,17 +88,17 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
 
       const inputID = args[0]
       if (!inputID)
-        return reply(`- _Usa *${usedPrefix}${command} <ID>* para anular tu registro._\n- _Con *${usedPrefix}id* puedes ver tu ID._`)
+        return reply(`- _Escribe *${usedPrefix}${command} <ID>* para anular tu registro._\n- _Con *${usedPrefix}id* puedes ver tu ID._`)
 
       if (inputID !== user.id)
-        return reply('_ID incorrecto._')
+        return reply('_¡ID incorrecto!_')
 
       user.registered = false
       user.name = null
       user.age = null
       user.id = null
 
-      return reply('_Registro anulado, te fuiste del sistema._')
+      return reply('_Registro anulado con éxito, te fuiste del sistema._')
     }
   }
 }

@@ -28,7 +28,7 @@ async function mandarHistoria(conn, m, h) {
 let handler = async (m, { conn, args, usedPrefix, command }) => {
   const entrada = (args[0] || '').trim()
   if (!entrada) {
-    await m.reply('_Escribe el usuario de TikTok o el link de una historia._')
+    await m.reply('_Escribe el usuario de TikTok o el link de la historia._')
     return false
   }
 

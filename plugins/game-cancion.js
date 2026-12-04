@@ -16,7 +16,7 @@ const preparando = new Set()
 let handler = async (m, { conn }) => {
   if (!m.isGroup) return m.reply(global.messages.group)
   if (activos.has(m.chat)) return m.reply('_Ya hay una canción en juego, ¡adivinen!_ 🎵')
-  if (preparando.has(m.chat)) return m.reply('_Ya estoy buscando una canción, espera._ ⏳')
+  if (preparando.has(m.chat)) return m.reply('_Ya estoy buscando una canción, espera un momento..._ ⏳')
 
   const lista = leerDatos('canciones')
   if (!lista.length) return m.reply('_No hay canciones guardadas._')

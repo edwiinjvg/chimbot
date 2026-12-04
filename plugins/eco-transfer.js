@@ -6,7 +6,7 @@ const cfg = economia.transferMonedas
 
 let handler = async (m, { user, args, usedPrefix, command }) => {
   if (args[0] === undefined) {
-    return m.reply(`_Usa *${usedPrefix}${command} <cantidad> @usuario* para transferir monedas._ 🪙\n_Comisión: *${cfg.comision * 100}%*. Mínimo: *${cfg.minimo}* monedas._`)
+    return m.reply(`- _Escribe *${usedPrefix}${command} <cantidad> @usuario* para transferir monedas._ 🪙\n- _Comisión: *${cfg.comision * 100}%*. Mínimo: *${cfg.minimo}* monedas._`)
   }
 
   const cantidad = Number(args[0])
@@ -34,14 +34,14 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
   const totalDescontar = cantidad + comision
 
   if (user.coins < totalDescontar) {
-    return m.reply(`_No tienes suficientes monedas. Necesitas *${totalDescontar}* (incluyendo la comisión de *${comision}*)._\n_Tu saldo actual es de: *${user.coins}* monedas._`)
+    return m.reply(`_No tienes suficientes monedas para transferir. Necesitas *${totalDescontar}* (incluyendo la comisión de *${comision}*)._`)
   }
 
   user.coins -= totalDescontar
   targetUser.coins += cantidad
 
   return m.reply([
-    '_Transferencia exitosa_ ✅',
+    '- _Transferencia exitosa_ ✅',
     '',
     `- _Enviaste: *${cantidad}* monedas._ 🪙`,
     `- _Saldo de *${tag(m.sender)}*: *${user.coins}* monedas._ 💰`,

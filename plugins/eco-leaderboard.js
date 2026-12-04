@@ -16,10 +16,10 @@ let handler = async (m, { conn }) => {
     .sort((a, b) => b[1] - a[1])
     .slice(0, maximo)
 
-  if (!ranking.length) return m.reply('_Nadie en este grupo tiene monedas todavía, puro pobre aquí._ 😹')
+  if (!ranking.length) return m.reply('_Nadie en este grupo tiene monedas todavía, hay puro pobre aquí._ 😹')
 
   const lineas = ranking.map(([jid, total], i) => `- _${i + 1}. *${tag(jid)}* 💰 *${total}* monedas_ ${medallas[i] || ''}`.trimEnd())
-  return m.reply(`_Los más ricos del grupo 💰 :_\n\n${lineas.join('\n')}`, { mentions: ranking.map(([jid]) => jid) })
+  return m.reply(`- _Los más ricos del grupo 💸:_\n\n${lineas.join('\n')}`, { mentions: ranking.map(([jid]) => jid) })
 }
 
 handler.command = ['leaderboard', 'lb', 'ricos', 'ranking']

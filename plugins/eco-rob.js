@@ -24,7 +24,7 @@ let handler = async (m, { user }) => {
   }
 
   if (targetUser.coins < cfg.minimoVictima) {
-    await m.reply(`_*${tag(target)}* no tiene nada para robarle, es un pobretón._ 😹`, { mentions: [target] })
+    await m.reply(`_*${tag(target)}* no tiene suficientes monedas para robarle, es un pobretón._ 😹`, { mentions: [target] })
     return false
   }
 
@@ -36,7 +36,7 @@ let handler = async (m, { user }) => {
     targetUser.coins -= monedas
     user.exp += cfg.exp
 
-    return m.reply(`_¡Robo exitoso!_ 😈\n_Le robaste a *${tag(target)}* *${monedas}* monedas._ 🪙`, { mentions: [m.sender, target] })
+    return m.reply(`_¡Robo exitoso!_ 😈\n_Le robaste *${monedas}* monedas a *${tag(target)}*._ 🪙`, { mentions: [m.sender, target] })
   }
 
   const multa = Math.min(user.coins, azar(cfg.multa))

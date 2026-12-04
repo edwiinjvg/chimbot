@@ -29,7 +29,7 @@ handler.cooldown = {
     const d = Math.floor(ms / 86_400_000)
     const h = Math.floor(ms / 3_600_000) % 24
     const min = Math.floor(ms / 60_000) % 60
-    return `_Ya reclamaste tu recompensa semanal._ ⏰\n_Puedes volver a reclamarla en ${d}d ${h}h ${min}m._`
+    return `_¡Ya reclamaste tu recompensa semanal!_ ⏰\n_Puedes volver a reclamarla en ${d}d ${h}h ${min}m._`
   }
 }
 
