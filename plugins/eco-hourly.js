@@ -1,8 +1,15 @@
-import { hms } from '../lib/simple.js'
+import { hms, leerDatos, elegirSinRepetir } from '../lib/simple.js'
 import { economia, azar } from '../lib/economia.js'
 import { conImagen } from '../lib/helpers/caja.js'
 
 const cfg = economia.hourly
+
+const encabezado = m => {
+  const elegido = elegirSinRepetir(`recompensa:${m.sender}`, leerDatos('recompensas', []))
+  const item = typeof elegido === 'string' ? { texto: elegido } : elegido
+  const { texto, emoji = '🎁' } = item?.texto ? item : {}
+  return texto ? `_¡${texto}!_ ${emoji}` : '_Reclamaste tu recompensa de la hora, obtienes:_'
+}
 
 let handler = async (m, { conn, user }) => {
   const recompensa = azar(cfg.monedas)
@@ -14,7 +21,7 @@ let handler = async (m, { conn, user }) => {
   user.exp += xpRecompensa
 
   const lineas = [
-    '- _Reclamaste tu recompensa de la hora, obtienes:_\n',
+    `- ${encabezado(m)}\n`,
     `- _*${recompensa}* monedas._ 🪙`,
     `- _*${xpRecompensa}* XP._ ✨`
   ]
