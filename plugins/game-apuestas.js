@@ -12,7 +12,7 @@ const ventaja = {
   ruletaAFavor: 0.05,
   dado: 0,
   dadoAFavor: 0.18,
-  ppt: 0
+  ppt: 0.03
 }
 
 const esperaGif = { cf: 2000, ruleta: 3500, dado: 3000, ppt: 3500 }

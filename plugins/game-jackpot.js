@@ -6,6 +6,8 @@ import { caja, lineaResultado, lineaSaldo } from '../lib/helpers/caja.js'
 const apuestaMinima = economia.apuestaMinima
 const semilla = 5000
 const aporte = 0.10
+const apuestaPozo = 1000
+const multSiete = 20
 
 const triples = [
   ['uva', '🍇', 5, 4],
@@ -35,7 +37,7 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
     const premios = triples.map(([, s, mult]) => ` ${s}${s}${s} → _x${mult}_`)
     const menu = caja(' 🎰 *「 JACKPOT 」* 🎰', [' 7️⃣7️⃣7️⃣ → _todo el pozo._', ...premios])
     return m.reply(
-      `${menu}\n- _Usa *${usedPrefix}jackpot <cantidad>* para apostar._\n- _Con *2* iguales recuperas tu apuesta._\n- _Pozo acumulado: *${leerPozo()}* monedas._ 💰`
+      `${menu}\n- _Escribe *${usedPrefix}jackpot <cantidad>* para apostar._\n- _Con *2* iguales recuperas tu apuesta._\n- _Para llevarte el pozo apuesta *${apuestaPozo}* o más; con menos, 7️⃣7️⃣7️⃣ paga *x${multSiete}*._\n- _Pozo acumulado: *${leerPozo()}* monedas._ 💰`
     )
   }
 
@@ -63,11 +65,18 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
   let primeraLinea = null
 
   if (tirada < probJackpot) {
-    premio = Math.max(leerPozo(), apuesta * 10)
-    global.db.data.jackpot = semilla
+    const pozo = leerPozo()
     casillas = ['7️⃣', '7️⃣', '7️⃣']
     gif = 'jackpot-777'
-    primeraLinea = `- _¡JACKPOT! Ganaste *${premio - apuesta}* monedas!_ 🎉`
+    if (apuesta >= apuestaPozo) {
+      premio = Math.max(pozo, apuesta * multSiete)
+      global.db.data.jackpot = semilla
+      primeraLinea = `- _¡JACKPOT! Ganaste *${premio - apuesta}* monedas!_ 🎉`
+    } else {
+      premio = apuesta * multSiete
+      primeraLinea = `- _¡Tres sietes! Ganaste *${premio - apuesta}* monedas!_ 🎉`
+      if (pozo > premio) primeraLinea += `\n- _Apostando *${apuestaPozo}* o más te habrías llevado el pozo de *${pozo}* monedas._ 💰`
+    }
   } else if (triple) {
     const [nombre, simbolo, mult] = triple
     premio = Math.floor(apuesta * mult)
