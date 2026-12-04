@@ -34,7 +34,7 @@ if (!texto) {
 await m.reply('_No hay mensajes guardados para esta acción._')
 return false
 }
-const caption = `_${texto.replaceAll('{a}', `*${tag(m.sender)}*`).replaceAll('{b}', `*${tag(who)}*`)}_${emoji ? ` ${emoji}` : ''}`
+const caption = `_${texto.replaceAll('{a}', `*${tag(m.sender)}*`).replaceAll('{b}', `*${tag(who)}*`).replaceAll('¡*', '*¡')}_${emoji ? ` ${emoji}` : ''}`
 
 const videoUrl = elegirSinRepetir(`video:${key}:${m.chat}`, leerDatos('acciones-nsfw', {})[key] ?? [])
 if (!videoUrl) return m.reply(caption, { mentions: [m.sender, who] })

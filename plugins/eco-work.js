@@ -17,7 +17,7 @@ let handler = async (m, { user }) => {
 
   const premio = `*${monedas}* monedas`
   const frase = texto.includes('{monedas}') ? texto.replace('{monedas}', premio) : `${texto} ${premio}`
-  return m.reply(`_¡${frase}!_ ${emoji}`)
+  return m.reply(`_¡${frase}!_ ${emoji}`.replaceAll('¡*', '*¡'))
 }
 
 handler.command = ['work', 'trabajar']

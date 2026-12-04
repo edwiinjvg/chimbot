@@ -74,7 +74,7 @@ handler.before = async (m, { conn, user }) => {
   }
 
   await conn.sendMessage(m.chat, {
-    text: `- _¡*${tag(m.sender)}* acertó! La respuesta era *${juego.respuesta}*._ 🎉\n${premio}`,
+    text: `- _*¡${tag(m.sender)}* acertó! La respuesta era *${juego.respuesta}*._ 🎉\n${premio}`,
     mentions: [m.sender]
   }, { quoted: m })
   return true

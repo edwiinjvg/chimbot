@@ -52,7 +52,7 @@ if (!texto) {
 await m.reply('_No hay mensajes guardados para esta acción._')
 return false
 }
-const frase = texto.replaceAll('{a}', `*${tag(m.sender)}*`).replaceAll('{b}', `*${tag(who)}*`)
+const frase = texto.replaceAll('{a}', `*${tag(m.sender)}*`).replaceAll('{b}', `*${tag(who)}*`).replaceAll('¡*', '*¡')
 
 await conn.sendMessage(m.chat, {
 video: { url: path.join(mediaPath, action.file) },

@@ -14,7 +14,7 @@ const mensaje = (tipo, m, victima, monedas) => {
   const { texto, emoji = porDefecto[tipo].emoji } = item?.texto ? item : porDefecto[tipo]
   const premio = `*${monedas}* monedas`
   const frase = texto.includes('{monedas}') ? texto.replace('{monedas}', premio) : `${texto} ${premio}`
-  return `_¡${frase.replaceAll('{victima}', `*${tag(victima)}*`)}!_ ${emoji}`
+  return `_¡${frase.replaceAll('{victima}', `*${tag(victima)}*`)}!_ ${emoji}`.replaceAll('¡*', '*¡')
 }
 
 let handler = async (m, { user }) => {

@@ -89,7 +89,7 @@ let handler = async (m, { conn, text }) => {
     `_Última búsqueda: *${pick(busquedas)}*_ 🔎`
   ].join('\n')
 
-  const texto = `${ficha}\n\n- _¡*${nombre}* ha sido doxeado!_ 😈`
+  const texto = `${ficha}\n\n- _*¡${nombre}* ha sido doxeado!_ 😈`
   await conn.sendMessage(m.chat, { text: texto, edit: enviado.key, mentions })
     .catch(() => conn.sendMessage(m.chat, { text: texto, mentions }, { quoted: m }))
 }
