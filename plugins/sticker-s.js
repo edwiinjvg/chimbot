@@ -6,7 +6,7 @@ let handler = async (m, { conn, user, usedPrefix, command }) => {
   const src = isMedia(m) ? m : isMedia(m.quoted) ? m.quoted : null
 
   if (!src) {
-    await m.reply(`- _Responde a una *foto o video* con *${usedPrefix + command}*._`)
+    await m.reply(`_Responde a una *foto o video* con *${usedPrefix + command}*._`)
     return false
   }
 
