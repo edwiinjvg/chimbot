@@ -1,16 +1,16 @@
-import { getTarget, tag, leerDatos } from '../lib/simple.js'
+import { getTarget, tag, leerDatos, elegirSinRepetir } from '../lib/simple.js'
 import { categorias, enviarCategoria, compartidos } from '../lib/helpers/nsfw.js'
 
 const accionesNsfw = [
-[['fuck', 'follar', 'coger'], 'fuck', (a, b) => `- _*${a}* se cogió bien duro a *${b}*_ 🥵`],
-[['anal', 'culiar'], 'anal', (a, b) => `- _*${a}* le partió el culo a *${b}*_ 🍑`],
-[['blowjob', 'bj', 'mamada'], 'blowjob', (a, b) => `- _*${a}* le chupó la verga a *${b}*_ 🍆`],
-[['sixnine', '69'], 'sixnine', (a, b) => `- _*${a}* le está haciendo un 69 a *${b}*_ 🥵`],
-[['cum', 'leche'], 'cum', (a, b) => `- _*${a}* dejó todo lleno de leche a *${b}*_ 🥛`],
-[['grabboobs', 'agarrartetas'], 'grabboobs', (a, b) => `- _*${a}* le agarró las tetas a *${b}*_ 🍒`],
-[['spank', 'nalgada'], 'spank', (a, b) => `- _*${a}* le dió una nalgada a *${b}*_ 👋`],
-[['suckboobs', 'chupartetas'], 'suckboobs', (a, b) => `- _*${a}* le chupó las tetas a *${b}*_ 👅`],
-[['yuri', 'lesbianas', 'tijeras'], 'yuri2', (a, b) => `- _*${a}* hizo tijeras con *${b}*_ 🥵`]
+[['fuck', 'follar', 'coger'], 'fuck'],
+[['anal', 'culiar'], 'anal'],
+[['blowjob', 'bj', 'mamada'], 'blowjob'],
+[['sixnine', '69'], 'sixnine'],
+[['cum', 'leche'], 'cum'],
+[['grabboobs', 'agarrartetas'], 'grabboobs'],
+[['spank', 'nalgada'], 'spank'],
+[['suckboobs', 'chupartetas'], 'suckboobs'],
+[['yuri', 'lesbianas', 'tijeras'], 'yuri2']
 ]
 
 let handler = async (m, { conn, usedPrefix, command, user }) => {
@@ -27,12 +27,17 @@ await m.reply(`_Menciona a un usuario o responde a un mensaje para usar *${usedP
 return false
 }
 
-const [, key, texto] = accionesNsfw.find(([cmds]) => cmds.includes(command))
-const caption = texto(tag(m.sender), tag(who))
+const [, key] = accionesNsfw.find(([cmds]) => cmds.includes(command))
+const elegido = elegirSinRepetir(`accion:${key}:${m.chat}`, leerDatos('mensajes-acciones-nsfw', {})[key] ?? [])
+const { texto, emoji } = typeof elegido === 'string' ? { texto: elegido } : elegido ?? {}
+if (!texto) {
+await m.reply('_No hay mensajes guardados para esta acción._')
+return false
+}
+const caption = `- _${texto.replaceAll('{a}', `*${tag(m.sender)}*`).replaceAll('{b}', `*${tag(who)}*`)}_${emoji ? ` ${emoji}` : ''}`
 
-const videos = leerDatos('acciones-nsfw', {})[key] ?? []
-if (!videos.length) return m.reply(caption, { mentions: [m.sender, who] })
-const videoUrl = videos[Math.floor(Math.random() * videos.length)]
+const videoUrl = elegirSinRepetir(`video:${key}:${m.chat}`, leerDatos('acciones-nsfw', {})[key] ?? [])
+if (!videoUrl) return m.reply(caption, { mentions: [m.sender, who] })
 
 await conn.sendMessage(m.chat, {
 video: { url: videoUrl },

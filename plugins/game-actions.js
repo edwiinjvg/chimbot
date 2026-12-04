@@ -1,43 +1,43 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { getTarget, tag } from '../lib/simple.js'
+import { getTarget, tag, leerDatos, elegirSinRepetir } from '../lib/simple.js'
 
 const mediaPath = fileURLToPath(new URL('../storage/actions/', import.meta.url))
 
 const acciones = [
 {
+key: 'abrazar',
 cmds: ['abrazar', 'abrazo', 'abrazos', 'hug'],
-file: 'hug-darker-than-black.mp4',
-text: (a, b) => `_*${a}* le dió un fuerte abrazo a *${b}*._ 🫂`
+file: 'hug-darker-than-black.mp4'
 },
 {
+key: 'besar',
 cmds: ['besar', 'besa', 'beso', 'kiss'],
-file: 'kiss.mp4',
-text: (a, b) => `_*${a}* besó de lengua a *${b}*._👅`
+file: 'kiss.mp4'
 },
 {
+key: 'bofetada',
 cmds: ['bofetada', 'bofetear', 'bofetadas'],
-file: 'slap-jjk.mp4',
-text: (a, b) => `_*${a}* le dió una bofetada a *${b}*._`
+file: 'slap-jjk.mp4'
 },
 {
+key: 'golpear',
 cmds: ['golpear', 'golpe', 'puñetazo', 'puñetazazo', 'puño'],
-file: 'some-guy-getting-punch-anime-punching-some-guy-anime.mp4',
-text: (a, b) => `_*¡${a}* le partio la cara a *${b}!*_ 👊`
+file: 'some-guy-getting-punch-anime-punching-some-guy-anime.mp4'
 },
 {
+key: 'luchar',
 cmds: ['luchar', 'pelea', 'pelear'],
-file: 'sung-jin-woo-jinwoo.mp4',
-text: (a, b) => `_*¡${a}* tuvo una pelea a muerte con *${b}!*_ 🤺`
+file: 'sung-jin-woo-jinwoo.mp4'
 },
 {
+key: 'matar',
 cmds: ['matar', 'mata', 'kill'],
-file: 'yumeko-mirai-nikki.mp4',
-text: (a, b) => `_*¡${a}* asesinó brutalmente a *${b}!*_ 💀`
+file: 'yumeko-mirai-nikki.mp4'
 }
 ]
 
-let handler = async (m, { conn, text, usedPrefix, command }) => {
+let handler = async (m, { conn, usedPrefix, command }) => {
 const who = m.pn(getTarget(m, ''))
 
 if (!who) {
@@ -46,11 +46,17 @@ return false
 }
 
 const action = acciones.find(a => a.cmds.includes(command))
-const caption = action.text(tag(m.sender), tag(who))
+const elegido = elegirSinRepetir(`accion:${action.key}:${m.chat}`, leerDatos('mensajes-acciones', {})[action.key] ?? [])
+const { texto, emoji } = typeof elegido === 'string' ? { texto: elegido } : elegido ?? {}
+if (!texto) {
+await m.reply('_No hay mensajes guardados para esta acción._')
+return false
+}
+const frase = texto.replaceAll('{a}', `*${tag(m.sender)}*`).replaceAll('{b}', `*${tag(who)}*`)
 
 await conn.sendMessage(m.chat, {
 video: { url: path.join(mediaPath, action.file) },
-caption,
+caption: `_${frase}_${emoji ? ` ${emoji}` : ''}`,
 gifPlayback: true,
 mentions: [m.sender, who]
 }, { quoted: m })
