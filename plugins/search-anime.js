@@ -26,12 +26,12 @@ const sinFicha = t => {
 async function animeInfo(m, conn, texto) {
   const a = (await anilist(`query ($s: String) { Media(search: $s, type: ANIME) { title { romaji english } episodes status averageScore genres seasonYear format coverImage { large } description(asHtml: false) siteUrl } }`, { s: texto })).data?.Media
   if (!a) {
-    await m.reply('_No encontré ese anime._ 🍥')
+    await m.reply(`_No encontré resultados para *${texto}* en AniList, inténtalo de nuevo._ 🔄`)
     return false
   }
   const descripcion = cortar(await traducir(sinHtml(a.description)), 700)
   const texto2 = lineas([
-    `- _*${a.title.english || a.title.romaji}*_ 🍥`,
+    `- _*${a.title.english || a.title.romaji}*_ 🌸`,
     a.title.english && a.title.romaji !== a.title.english && `- _(${a.title.romaji})_`,
     a.episodes && `- _Episodios: *${a.episodes}*_`,
     a.status && `- _Estado: *${estadosAnime[a.status] || a.status}*_`,
@@ -45,13 +45,13 @@ async function animeInfo(m, conn, texto) {
 async function personaje(m, conn, texto) {
   const c = (await anilist(`query ($s: String) { Character(search: $s) { name { full native } image { large } description(asHtml: false) gender age media(perPage: 3, sort: POPULARITY_DESC) { nodes { title { romaji english } } } siteUrl } }`, { s: texto })).data?.Character
   if (!c) {
-    await m.reply('_No encontré ese personaje._ 🍥')
+    await m.reply(`_No encontré resultados para *${texto}* en AniList, inténtalo de nuevo._ 🔄`)
     return false
   }
   const descripcion = cortar(await traducir(sinFicha(sinHtml(c.description))), 700)
   const obras = (c.media?.nodes || []).map(n => n.title.english || n.title.romaji)
   const texto2 = lineas([
-    `- _*${c.name.full}*${c.name.native ? ` (${c.name.native})` : ''}_ 🍥`,
+    `- _*${c.name.full}*${c.name.native ? ` (${c.name.native})` : ''}_ 🌸`,
     c.gender && `- _Género: *${{ Male: 'Masculino', Female: 'Femenino' }[c.gender] || c.gender}*_`,
     c.age && `- _Edad: *${c.age}*_`,
     obras.length && `- _Aparece en: ${obras.join(', ')}_`
@@ -59,11 +59,11 @@ async function personaje(m, conn, texto) {
   return conn.sendMessage(m.chat, { image: { url: c.image.large }, caption: texto2 }, { quoted: m })
 }
 
-let handler = async (m, { conn, text, command }) => {
+let handler = async (m, { conn, text, usedPrefix, command }) => {
   const esPersonaje = ['personaje', 'character'].includes(command)
   const texto = (text || '').trim()
   if (!texto) {
-    await m.reply(esPersonaje ? '_Escribe el nombre del personaje._ 🍥' : '_Escribe el nombre del anime._ 🍥')
+    await m.reply(esPersonaje ? `_Escribe *${usedPrefix + command} <nombre>* para buscar un personaje de anime._ 🌸` : `_Escribe *${usedPrefix + command} <nombre>* para buscar un anime._ 🌸`)
     return false
   }
 

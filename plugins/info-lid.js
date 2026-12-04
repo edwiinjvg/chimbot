@@ -8,7 +8,7 @@ let handler = async (m, { conn }) => {
   const numero = objetivo.replace(/[^0-9]/g, '')
 
   const mensaje = `
-- _*Información del usuario:*_ 
+_*Información del usuario:*_ 
 
 - _*Número:* +${numero}_
 - _*Tipo de cuenta:* ${tipo}_

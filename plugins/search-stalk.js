@@ -20,7 +20,7 @@ async function conFoto(conn, m, foto, texto) {
 async function stalk(m, conn, red, usuario, usedPrefix) {
   usuario = (usuario || '').replace(/^@/, '').trim()
   if (!red || !usuario) {
-    await m.reply(`- _Usa *${usedPrefix}stalk <red> <usuario>*_ 🕵️\n- _Redes: *ig*, *tt*, *gh* (GitHub) y *yt* (YouTube)._\n- _Ejemplo: *${usedPrefix}stalk ig leomessi*_`)
+    await m.reply(`- _Escribe *${usedPrefix}stalk <red> <usuario>*_ 🕵️\n- _Redes: *ig*, *tt*, *gh* (GitHub) y *yt* (YouTube)._`)
     return false
   }
 

@@ -75,7 +75,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   const { src, pregunta } = pedidoIA(m, text)
   if (!pregunta && !src) {
-    await m.reply(`- _Escribe una pregunta, por ejemplo: *${usedPrefix + command} cuál es la capital de Japón*_\n- _También puedes responder a una imagen para preguntar sobre ella._\n- _Con *${usedPrefix + command} olvidar* borro lo que hemos hablado._`)
+    await m.reply(`- _Escribe *${usedPrefix + command} <pregunta>* para hacerme una pregunta._\n- _También puedes responder a una imagen para preguntar sobre ella._\n- _Con *${usedPrefix + command} olvidar* olvido todo lo que hemos hablado._`)
     return false
   }
   if (esOlvidar(pregunta)) {
@@ -84,7 +84,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     return
   }
   if (ocupadosIA.has(m.sender)) {
-    await m.reply('_Espera a que termine de responderte._')
+    await m.reply('_Espera a que termine de responderte._ ⏳')
     return false
   }
 

@@ -21,7 +21,7 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
 
   const esVideo = src.mimetype.startsWith('video/')
   if (esVideo && (src.msg?.seconds || 0) > maxSegundos) {
-    await m.reply(`_El video debe durar máximo *${maxSegundos}* segundos._`)
+    await m.reply(`_El video no puede superar los *${maxSegundos}* segundos._ ⏱️`)
     return false
   }
 

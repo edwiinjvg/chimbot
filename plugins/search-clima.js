@@ -15,10 +15,10 @@ const climas = {
   95: ['con tormenta', '⛈️'], 96: ['con tormenta y granizo', '⛈️'], 99: ['con tormenta y granizo', '⛈️']
 }
 
-let handler = async (m, { text }) => {
+let handler = async (m, { text, usedPrefix, command }) => {
   const texto = (text || '').trim()
   if (!texto) {
-    await m.reply('_Escribe la ciudad de la que quieres ver el clima._ 🌦️')
+    await m.reply(`_Escribe *${usedPrefix + command} <ciudad>* para ver el clima._ 🌦️`)
     return false
   }
 
@@ -26,7 +26,7 @@ let handler = async (m, { text }) => {
   try {
     const lugar = (await getJson(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=${encodeURIComponent(texto)}`, { headers: identidad })).results?.[0]
     if (!lugar) {
-      await m.reply('_No encontré esa ciudad._ 🗺️')
+      await m.reply(`_No encontré resultados para *${texto}* en el clima, inténtalo de nuevo._ 🔄`)
       return false
     }
     const datos = await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${lugar.latitude}&longitude=${lugar.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`, { headers: identidad })

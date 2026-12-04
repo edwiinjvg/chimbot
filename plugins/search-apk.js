@@ -82,7 +82,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
   await m.espera('🔍')
   const data = await aptoide.search(text)
   if (!data.length) {
-    await m.reply(`_No encontré resultados para *${text}*, inténtalo de nuevo._`)
+    await m.reply(`_No encontré resultados para *${text}* en Aptoide, inténtalo de nuevo._ 🔄`)
     return false
   }
 

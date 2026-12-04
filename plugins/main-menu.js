@@ -42,10 +42,10 @@ const seccionesMenu = [
 'triggered *[@user]*', 'corazon', 'arcoiris', 'vidrio', 'byn', 'invertir', 'sepia', 'pixelar', 'borroso',
 'tweet *<texto>*', 'ytcomment *<texto>*', 'oogway *<texto>*', 'estupido *<texto>*', 'mentiroso *[@user]*',
 'toanime *[@user]*', 'zombie *[@user]*', 'deepfry *[@user]*', 'sebusca *[@user]*', 'rip *[@user]*', 'lapiz *[@user]*',
-'cachetada *@user*', 'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*', 'smeme *<texto>*'
+'cachetada *@user*', 'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*'
 ]],
 [' 🧩 *「 STICKERS 」* 🧩', [
-'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'brat *<texto>*', 'qc *<texto>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*', 'stickers *<búsqueda>*'
+'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'brat *<texto>*', 'qc *<texto>*', 'smeme *<arriba> | <abajo>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*', 'stickers *<búsqueda>*'
 ]],
 [' 🛠️ *「 HERRAMIENTAS 」* 🛠️', [
 'ia *<pregunta>*', 'iavoz *<pregunta>*', 'simi *<texto>*', 'resumen | .quemeperdi', `crear *<descripción>* (💎 ${precios.iaImagen})`, 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*', 'tts (lista de voces)',

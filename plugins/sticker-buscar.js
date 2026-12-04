@@ -6,7 +6,7 @@ const maxStickers = 6
 let handler = async (m, { conn, text, user, usedPrefix, command }) => {
   const busqueda = (text || '').trim()
   if (!busqueda) {
-    await m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar stickers._ 🔍`)
+    await m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar stickers._ 🧩`)
     return false
   }
 
@@ -14,7 +14,7 @@ let handler = async (m, { conn, text, user, usedPrefix, command }) => {
   try {
     const packs = (await lolhuman('stickerwa', { query: busqueda }, { timeout: 30_000 }).catch(() => [])).filter(p => p.stickers?.length)
     if (!packs.length) {
-      await m.reply(`_No encontré resultados para *${busqueda}*, inténtalo de nuevo._`)
+      await m.reply(`_No encontré resultados para *${busqueda}* en StickerWA, inténtalo de nuevo._ 🔄`)
       return false
     }
     const pack = packs[Math.floor(Math.random() * Math.min(3, packs.length))]

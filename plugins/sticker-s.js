@@ -1,4 +1,4 @@
-import { createSticker, autorSticker } from '../lib/sticker.js'
+import { createSticker, autorSticker, maxSegundos } from '../lib/sticker.js'
 
 const isMedia = x => x && /^(image|video)\//.test(x.mimetype || '')
 
@@ -6,14 +6,14 @@ let handler = async (m, { conn, user, usedPrefix, command }) => {
   const src = isMedia(m) ? m : isMedia(m.quoted) ? m.quoted : null
 
   if (!src) {
-    await m.reply(`_Responde a una *foto o video* con *${usedPrefix + command}*._`)
+    await m.reply(`_Responde a una *foto o video* con *${usedPrefix + command}* para crear un sticker._ 🧩`)
     return false
   }
 
   const isVideo = src.mimetype.startsWith('video/')
 
-  if (isVideo && (src.msg?.seconds || 0) > 10) {
-    await m.reply(`_El video es muy largo, máx 10s._`)
+  if (isVideo && (src.msg?.seconds || 0) > maxSegundos) {
+    await m.reply(`_El video no puede superar los *${maxSegundos}* segundos._ ⏱️`)
     return false
   }
 

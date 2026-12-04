@@ -66,7 +66,7 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
 
     const results = await searchPins(busqueda)
     if (!results.length) {
-      await m.reply(`_No encontré resultados para *${busqueda}*, inténtalo de nuevo._`)
+      await m.reply(`_No encontré resultados para *${busqueda}* en Pinterest, inténtalo de nuevo._ 🔄`)
       return false
     }
 

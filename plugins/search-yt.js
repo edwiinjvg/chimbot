@@ -16,7 +16,7 @@ const leerEleccion = text => (text || '').trim().match(/^(\d{1,2})(?:\s+(audio|a
 const esAudio = (command, eleccion) => !comandosVideo.includes(command) && !/^(video|v|mp4)$/i.test(eleccion[2] || '')
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-  if (!text) return m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar en YouTube._ 🔍`)
+  if (!text) return m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar en YouTube._ 🎥`)
 
   const session = sessions.get(m.sender)
 
@@ -48,7 +48,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const videos = (await yts(text)).videos.slice(0, maxResultados)
 
     if (!videos.length) {
-      await m.reply(`_No encontré resultados para *${text}*, inténtalo de nuevo._`)
+      await m.reply(`_No encontré resultados para *${text}* en YouTube, inténtalo de nuevo._ 🔄`)
       return false
     }
 

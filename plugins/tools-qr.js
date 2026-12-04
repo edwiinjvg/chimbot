@@ -15,7 +15,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     return false
   }
   if (contenido.length > maxQr) {
-    await m.reply(`_El texto no puede superar los *${maxQr}* caracteres._`)
+    await m.reply(`_El texto no puede superar los *${maxQr}* caracteres._ 🔠`)
     return false
   }
 

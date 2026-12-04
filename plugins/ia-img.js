@@ -51,15 +51,15 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
   const hayCloudflare = Boolean(cf?.cuenta && cf?.token)
   const texto = (text || m.quoted?.text || '').trim()
   if (!texto) {
-    await m.reply(`_Escribe qué quieres que dibuje, por ejemplo: *${usedPrefix + command} un burro con la camiseta de Colombia*_`)
+    await m.reply(`_Escribe *${usedPrefix + command} <descripción>* para generar una imagen._ 🎨`)
     return false
   }
   if (texto.length > maxTexto) {
-    await m.reply(`_La descripción no puede pasar de *${maxTexto}* caracteres._`)
+    await m.reply(`_La descripción no puede superar los *${maxTexto}* caracteres._ 🔠`)
     return false
   }
   if (ocupados.has(m.sender)) {
-    await m.reply('_Espera a que termine tu imagen anterior._')
+    await m.reply('_Espera a que termine tu imagen anterior._ ⏳')
     return false
   }
 

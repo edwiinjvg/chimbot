@@ -12,11 +12,11 @@ let handler = async (m, { conn, args, user, usedPrefix, command }) => {
   } else if (m.quoted && m.quoted.text) {
     texto = m.quoted.text
   } else {
-    return m.reply(`_Responde a un mensaje o escribe un texto con *${usedPrefix + command}* para crear una cita._`)
+    return m.reply(`_Responde a un mensaje o escribe un texto con *${usedPrefix + command}* para crear una cita._ 📝`)
   }
 
   if (texto.length > maxCaracteres) {
-    return m.reply(`_El texto no puede superar los *${maxCaracteres}* caracteres._`)
+    return m.reply(`_El texto no puede superar los *${maxCaracteres}* caracteres._ 🔠`)
   }
 
   const quien = m.quoted ? m.pn(m.quoted.sender) : m.sender
