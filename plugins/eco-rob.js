@@ -1,8 +1,21 @@
-import { getTarget, tag, hms } from '../lib/simple.js'
+import { getTarget, tag, hms, leerDatos, elegirSinRepetir } from '../lib/simple.js'
 import { cuentaDe } from '../lib/database.js'
 import { economia, azar } from '../lib/economia.js'
 
 const cfg = economia.rob
+const porDefecto = {
+  exito: { texto: 'Le robaste {monedas} a {victima}', emoji: '😈' },
+  fallo: { texto: 'Intentaste robarle a {victima}, pero te atrapó la policía y pagaste {monedas} de multa', emoji: '👮' }
+}
+
+const mensaje = (tipo, m, victima, monedas) => {
+  const elegido = elegirSinRepetir(`rob:${tipo}:${m.sender}`, leerDatos('robos', {})[tipo] ?? [])
+  const item = typeof elegido === 'string' ? { texto: elegido } : elegido
+  const { texto, emoji = porDefecto[tipo].emoji } = item?.texto ? item : porDefecto[tipo]
+  const premio = `*${monedas}* monedas`
+  const frase = texto.includes('{monedas}') ? texto.replace('{monedas}', premio) : `${texto} ${premio}`
+  return `_¡${frase.replaceAll('{victima}', `*${tag(victima)}*`)}!_ ${emoji}`
+}
 
 let handler = async (m, { user }) => {
   const target = m.pn(getTarget(m, ''))
@@ -36,14 +49,14 @@ let handler = async (m, { user }) => {
     targetUser.coins -= monedas
     user.exp += cfg.exp
 
-    return m.reply(`_¡Robo exitoso!_ 😈\n_Le robaste *${monedas}* monedas a *${tag(target)}*._ 🪙`, { mentions: [m.sender, target] })
+    return m.reply(mensaje('exito', m, target, monedas), { mentions: [m.sender, target] })
   }
 
   const multa = Math.min(user.coins, azar(cfg.multa))
   user.coins -= multa
   targetUser.coins += multa
 
-  return m.reply(`_El robo a *${tag(target)}* falló._ 👮\n_Te atrapo la polícia y tuviste que pagar una multa de *${multa}* monedas._ 🪙`, { mentions: [m.sender, target] })
+  return m.reply(mensaje('fallo', m, target, multa), { mentions: [m.sender, target] })
 }
 
 handler.command = ['rob', 'robar']
