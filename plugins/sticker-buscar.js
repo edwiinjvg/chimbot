@@ -1,4 +1,4 @@
-import { autorSticker, createSticker } from '../lib/sticker.js'
+import { autorSticker, createSticker, esAnimado } from '../lib/sticker.js'
 import { getBuffer, lolhuman } from '../lib/helpers/http.js'
 
 const maxStickers = 6
@@ -24,7 +24,7 @@ let handler = async (m, { conn, text, user, usedPrefix, command }) => {
       if (enviados >= maxStickers) break
       try {
         const sticker = await createSticker(await getBuffer(url, { timeout: 20_000 }), opciones)
-        await conn.sendMessage(m.chat, { sticker }, { quoted: m })
+        await conn.sendMessage(m.chat, { sticker, isAnimated: esAnimado(sticker) }, { quoted: m })
         enviados++
       } catch {}
     }
