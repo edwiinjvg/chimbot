@@ -3,6 +3,12 @@ import { caja, conImagen } from '../lib/helpers/caja.js'
 
 const cfg = economia.banco
 
+const cajaBanco = (accion, cantidad, user) => caja(' 🏦 *「 BANCO 」* 🏦', [
+  ` _${accion}: *${cantidad}* monedas._ 🪙`,
+  ` _En el banco: *${user.bank}* monedas._ 🏦`,
+  ` _En mano: *${user.coins}* monedas._ 💰`
+])
+
 let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   if (command === 'bank' || command === 'banco') {
     return m.reply(`- _Escribe *${usedPrefix}guardar <cantidad>* para guardar monedas._ 🪙\n- _Escribe *${usedPrefix}retirar <cantidad>* para retirar monedas._ 💸\n- _Lo que está en el banco no te lo pueden robar._ 🔒`)
@@ -28,12 +34,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     user.coins -= totalDescontar
     user.bank += cantidad
 
-    const texto = caja(' 🏦 *「 BANCO 」* 🏦', [
-      ` _Guardaste: *${cantidad}* monedas._ 🪙`,
-      ` _En el banco: *${user.bank}* monedas._ 🏦`,
-      ` _En mano: *${user.coins}* monedas._ 💰`
-    ])
-    return conImagen(conn, m, 'bank.jpg', `${texto}\n- _Comisión del bot: *${comision}* monedas._ 🤖`)
+    return conImagen(conn, m, 'bank.jpg', `${cajaBanco('Guardaste', cantidad, user)}\n- _Comisión del bot: *${comision}* monedas._ 🤖`)
   }
 
   if (!Number.isInteger(cantidad) || cantidad <= 0) return m.reply('_Ingresa una cantidad válida para retirar._')
@@ -45,7 +46,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   user.coins += cantidad
   user.bank -= cantidad
 
-  return conImagen(conn, m, 'bank.jpg', `- _Retiraste *${cantidad}* monedas del banco._ 🏦\n- _*Dinero en el banco:* ${user.bank} monedas._ 🪙\n- _*Tu saldo actual:* ${user.coins} monedas._ 💰`)
+  return conImagen(conn, m, 'bank.jpg', cajaBanco('Retiraste', cantidad, user))
 }
 
 handler.command = ['bank', 'banco', 'bankg', 'guardar', 'bankr', 'retirar']
