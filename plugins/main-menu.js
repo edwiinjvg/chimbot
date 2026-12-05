@@ -11,25 +11,25 @@ const banner = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url)
 const vocesTts = () => Object.values(global.plugins).find(x => Array.isArray(x.voces))?.voces || []
 
 const secciones = {
+contacto: [' 📬 *「 CONTACTO 」* 📬', [
+'report *<mensaje>*', 'suggest *<mensaje>*'
+]],
 perfiles: [' 👤 *「 PERFILES 」* 👤', [
-'profile | .perfil', 'level | .nivel', 'reg', 'unreg', 'id', 'lid'
+'profile', 'level', 'reg', 'unreg', 'id', 'lid'
 ]],
 grupos: [' 👥 *「 GRUPOS 」* 👥', [
-'open | .abrir', 'close | .cerrar', 'admin | .promote', 'unadmin | .demote', 'ban | .kick', 'ruletarusa | .kickrandom',
-'hidetag | .tag', 'delete | .del', 'fijar', 'desfijar', 'mute', 'unmute', 'warn', 'unwarn', 'warnlist',
-'setname', 'setdesc', 'setpp', 'setwelcome', 'setbye', 'resetlink', 'link', 'on', 'off'
+'open', 'close', 'admin', 'unadmin', 'ban', 'hidetag', 'delete', 'ruletarusa', 'fijar', 'desfijar', 'mute', 'unmute',
+'warn', 'unwarn', 'warnlist', 'setname', 'setdesc', 'setpp', 'setwelcome', 'setbye', 'resetlink', 'link', 'on', 'off'
 ]],
 economia: [' 💰 *「 ECONOMÍA 」* 💰', [
-'balance | .bal', 'bank | .banco', 'transfer | .transferir', 'hourly', 'daily | .claim', 'weekly | .semanal', 'mine | .minar',
-'mine2 | .minar2', 'mine3 | .minar3', 'rob | .robar', 'work | .trabajar', 'leaderboard | .lb'
+'balance', 'bank', 'transfer', 'hourly', 'daily', 'weekly', 'mine', 'mine2', 'mine3', 'rob', 'work', 'leaderboard'
 ]],
 casino: [' 🎰 *「 CASINO 」* 🎰', [
-'jackpot | .slot', 'raspadita', 'ruleta', 'dados', 'cf', 'ppt',
-'cf *@user*', 'dados *@user*', 'ppt *@user*', 'elegir (ppt por privado)'
+'slot', 'raspadita', 'ruleta', 'dados', 'cf', 'ppt', 'cf *@user*', 'dados *@user*', 'ppt *@user*'
 ]],
 juegos: [' 🎮 *「 JUEGOS 」* 🎮', [
-'acertijo', 'cancion | .adivinalacancion', 'akinator | .aki', 'ttt (opciones)', 'ttt bot *[nivel]*', 'ttt *@user [apuesta]*', 'chiste', 'poema', 'frase', 'verdad *[@user]*', 'reto *[@user]*', 'vor *[@user]*',
-'sorteo *<objeto>*', 'top *<texto>*', 'dox *[@user]*', 'meme', 'ppcouple', 'cr7', 'messi'
+'acertijo', 'cancion', 'akinator', 'ttt (opciones)', 'verdad *@user*', 'reto *@user*', 'vor *@user*', 'chiste', 'poema', 'frase',
+'sorteo *<objeto>*', 'top *<texto>*', 'dox *@user*', 'meme', 'ppcouple', 'cr7', 'messi'
 ]],
 porcentajes: [' 📊 *「 PORCENTAJES 」* 📊', [
 'gay', 'lesbiana', 'imbecil', 'gilipollas', 'ship *@user*'
@@ -40,34 +40,32 @@ parejas: [' 💕 *「 PAREJAS 」* 💕', [
 acciones: [' 🫂 *「 ACCIONES 」* 🫂', [
 'abrazar *@user*', 'besar *@user*', 'bofetada *@user*', 'golpear *@user*', 'luchar *@user*', 'matar *@user*'
 ]],
-efectos: [' 🎨 *「 EFECTOS 」* 🎨', [
-'simp *@user*', 'horny *@user*', 'wasted *@user*', 'carcel *@user*', 'passed *@user*', 'comunista *@user*',
-'triggered *@user*', 'corazon', 'arcoiris', 'vidrio', 'byn', 'invertir', 'sepia', 'pixelar', 'borroso',
-'tweet *<texto>*', 'ytcomment *<texto>*', 'oogway *<texto>*', 'estupido *<texto>*', 'mentiroso *[@user]*',
-'toanime *@user*', 'zombie *@user*', 'deepfry *@user*', 'sebusca *@user*', 'rip *@user*', 'lapiz *@user*',
-'cachetada *@user*', 'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*'
-]],
-logos: () => [' 🔠 *「 LOGOS 」* 🔠', Object.keys(leerDatos('logos', {})).map(l => `logo ${l} *<texto>*`)],
-filtros: () => [' 🎞️ *「 FILTROS 」* 🎞️', leerDatos('filtros').map(f => `filtro ${f}`)],
 stickers: [' 🧩 *「 STICKERS 」* 🧩', [
-'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'brat *<texto>*', 'qc *<texto>*', 'smeme *<arriba> | <abajo>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*', 'stickers *<búsqueda>*'
+'sticker | s', 'stickeraudio | sa', 'ttp *<texto>*', 'attp *<texto>*', 'brat *<texto>*', 'qc *<texto>*',
+'smeme *<arriba> | <abajo>*', 'wm *<pack> | <autor>*', 'stickers *<búsqueda>*'
 ]],
 herramientas: [' 🛠️ *「 HERRAMIENTAS 」* 🛠️', [
-'ia *<pregunta>*', 'iavoz *<pregunta>*', 'simi *<texto>*', 'resumen | .quemeperdi', `crear *<descripción>* (💎 ${precios.iaImagen})`, 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*',
-'quecancion (responde a un audio o video)', 'ssweb *<link>*', 'acortar *<link>*', 'qr *<texto>*'
+'ia *<pregunta>*', 'iavoz *<pregunta>*', 'crear *<descripción>*', 'simi *<texto>*', 'resumen', 'tourl', 'toimg', 'tomp3', 'tomp4',
+'shazam', 'acortar *<link>*', 'qr *<texto>*', 'ssweb *<link>*', 'tts *<voz> <texto>*'
 ]],
-voces: () => [' 🎙️ *「 VOCES 」* 🎙️', vocesTts().map(v => `tts ${v} *<texto>*`)],
-descargas: [` ⬇️ *「 DESCARGAS 」* (💎 ${precios.descarga})`, [
-'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'igstory *<usuario>*', 'tiktok *<link>*', 'ttstory *<usuario>*', 'x *<link>*',
-'pin *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', `play2 *<texto>* (💎 ${precios.videoYoutube})`, 'spotify *<canción o link>*'
+descargas: [` ⬇️ *「 DESCARGAS 」* ⬇️ (💎 ${precios.descarga})`, [
+'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'tiktok *<link>*', 'x *<link>*', 'pin *<link>*', 'igstory *<usuario>*', 'ttstory *<usuario>*',
+'play *<texto>*', `play2 *<texto>* (💎 ${precios.videoYoutube})`, 'spotify *<texto o link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*'
 ]],
 buscadores: [' 🔎 *「 BUSCADORES 」* 🔎', [
-'letra *<canción>*', 'wiki *<tema>*', 'google *<texto>*', 'clima *<ciudad>*',
-'anime *<nombre>*', 'personaje *<nombre>*', 'stalk *<red> <usuario>*', 'imagen *<texto>*', 'pinterest | .pin *<texto>*', 'yts | .ytsearch *<texto>*', `yts *<número>* (audio, 💎 ${precios.descarga})`, `yts2 *<número>* (video, 💎 ${precios.videoYoutube})`
+'letra *<canción>*', 'wiki *<texto>*', 'google *<texto>*', 'clima *<ciudad>*', 'imagen *<texto>*', 'pin *<texto>*', 'ytsearch *<texto>*',
+'anime *<nombre>*', 'personaje *<nombre>*', 'stalk *<red> <usuario>*'
 ]],
-contacto: [' 📬 *「 CONTACTO 」* 📬', [
-'report | .reportar *<mensaje>*', 'sugerencia | .sugerir *<mensaje>*'
-]]
+voces: () => [' 🎙️ *「 VOCES 」* 🎙️', vocesTts().map(v => `tts ${v} *<texto>*`)],
+efectos: [' 🎨 *「 EFECTOS 」* 🎨', [
+'simp *@user*', 'horny *@user*', 'wasted *@user*', 'carcel *@user*', 'passed *@user*', 'comunista *@user*', 'triggered *@user*',
+'mentiroso *@user*', 'toanime *@user*', 'zombie *@user*', 'deepfry *@user*', 'sebusca *@user*', 'rip *@user*', 'lapiz *@user*', 'cachetada *@user*',
+'tweet *<texto>*', 'ytcomment *<texto>*', 'oogway *<texto>*', 'estupido *<texto>*',
+'corazon', 'arcoiris', 'vidrio', 'byn', 'invertir', 'sepia', 'pixelar', 'borroso',
+'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*'
+]],
+logos: () => [' 🔠 *「 LOGOS 」* 🔠', Object.keys(leerDatos('logos', {})).map(l => `logo ${l} *<texto>*`)],
+filtros: () => [' 🎞️ *「 FILTROS 」* 🎞️', leerDatos('filtros').map(f => `filtro ${f}`)]
 }
 
 const seccionNsfw = [' 🔞 *「 ACCIONES +18 」* 🔞', [
@@ -77,8 +75,8 @@ const seccionNsfw = [' 🔞 *「 ACCIONES +18 」* 🔞', [
 const seccionesFotos = () => {
 const precio = `💎 ${precios.nsfw}`
 return [
-[` 🔞 *「 HENTAI 」* (${precio})`, comandosMenu('hentai')],
-[` 🔞 *「 NSFW 」* (${precio})`, comandosMenu('nsfw')]
+[` 🔞 *「 HENTAI 」* 🔞 (${precio})`, comandosMenu('hentai')],
+[` 🔞 *「 NSFW 」* 🔞 (${precio})`, comandosMenu('nsfw')]
 ].filter(([, cmds]) => cmds.length)
 }
 const seccionesMas18 = () => [seccionNsfw, ...seccionesFotos()]
@@ -94,7 +92,7 @@ const menus = [
 { nombre: 'descargas', emoji: '⬇️', partes: ['descargas'], alias: ['descarga', 'descargar'] },
 { nombre: 'buscadores', emoji: '🔎', partes: ['buscadores'], alias: ['buscador', 'buscar'] },
 { nombre: '+18', emoji: '🔞', nsfw: true, alias: ['18', 'nsfw', 'hentai'] },
-{ nombre: 'todo', emoji: '📜', alias: ['todos', 'completo'] }
+{ nombre: 'todo', emoji: '📜', balance: true, alias: ['todos', 'completo'] }
 ]
 
 const sinTildes = t => t.normalize('NFD').replace(/\p{M}/gu, '')
@@ -141,20 +139,22 @@ const inicio = caja(null, [
 ` _Uptime: ${uptime()}_ ⏳`
 ])
 
-const balance = caja('  📊 *「 BALANCE 」* 📊', [
+const seccion = ([titulo, cmds]) => caja(titulo, cmds.map(c => ` _${p}${c}_`))
+const lista = caja(' 📋 *「 MENÚS 」* 📋', menus.filter(x => !x.nsfw || chat.nsfw).map(x => ` _${p}menu ${x.nombre}_ ${x.emoji}`))
+const cajas = menu ? seccionesDe(menu, chat).map(seccion) : [lista, seccion(secciones.contacto)]
+
+if (menu?.balance) {
+cajas.unshift(caja('  📊 *「 BALANCE 」* 📊', [
 `  _Usuario: *${user.name || m.pushName || 'Sin registrar'}*_ 👤`,
 `  _Monedas: *${user.coins}*_ 🪙`,
 `  _Diamantes: *${user.diamonds}*_ 💎`,
 `  _Exp: *${user.exp}/${getNeedExp(user.level)}*_ ✨`,
 `  _Nivel: *${user.level}*_ 📈`,
 `  _Rol: *${user.role}*_ 🏷️`
-])
+]))
+}
 
-const seccion = ([titulo, cmds]) => caja(titulo, cmds.map(c => ` _${p}${c.replaceAll(' | .', ` | ${p}`)}_`))
-const lista = caja(' 📋 *「 MENÚS 」* 📋', menus.filter(x => !x.nsfw || chat.nsfw).map(x => ` _${p}menu ${x.nombre}_ ${x.emoji}`))
-const cajas = menu ? seccionesDe(menu, chat).map(seccion) : [lista, seccion(secciones.contacto)]
-
-const caption = [inicio, balance, ...cajas].join('\n\n')
+const caption = [inicio, ...cajas].join('\n\n')
 
 if (fs.existsSync(banner)) {
 return conn.sendMessage(m.chat, { image: fs.readFileSync(banner), caption, mentions: [m.sender] }, { quoted: m })
