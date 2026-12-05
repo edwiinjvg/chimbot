@@ -6,7 +6,11 @@ import { caja } from '../lib/helpers/caja.js'
 import { comandosMenu } from '../lib/helpers/nsfw.js'
 import { precios } from '../lib/economia.js'
 
-const banner = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url))
+const carpetaImg = new URL('../storage/img/', import.meta.url)
+const bannerDe = menu => {
+const propio = menu && fileURLToPath(new URL(`menu-${menu.nombre.replace('+', '')}.jpg`, carpetaImg))
+return propio && fs.existsSync(propio) ? propio : fileURLToPath(new URL('menu.jpg', carpetaImg))
+}
 
 const vocesTts = () => Object.values(global.plugins).find(x => Array.isArray(x.voces))?.voces || []
 
@@ -84,8 +88,7 @@ const seccionesMas18 = () => [seccionNsfw, ...seccionesFotos()]
 const menus = [
 { nombre: 'economia', emoji: '💰', partes: ['perfiles', 'economia'], alias: ['perfil', 'perfiles', 'nivel', 'rpg'] },
 { nombre: 'grupos', emoji: '👥', partes: ['grupos'], alias: ['grupo', 'admin', 'admins'] },
-{ nombre: 'juegos', emoji: '🎮', partes: ['juegos', 'casino'], alias: ['juego', 'casino'] },
-{ nombre: 'social', emoji: '💕', partes: ['parejas', 'acciones', 'porcentajes'], alias: ['pareja', 'parejas', 'acciones', 'porcentajes'] },
+{ nombre: 'juegos', emoji: '🎮', partes: ['juegos', 'casino', 'parejas', 'acciones', 'porcentajes'], alias: ['juego', 'casino', 'social', 'pareja', 'parejas', 'acciones', 'porcentajes'] },
 { nombre: 'efectos', emoji: '🎨', partes: ['efectos', 'logos', 'filtros'], alias: ['efecto', 'logo', 'logos', 'filtro', 'filtros'] },
 { nombre: 'stickers', emoji: '🧩', partes: ['stickers'], alias: ['sticker'] },
 { nombre: 'herramientas', emoji: '🛠️', partes: ['herramientas', 'voces'], alias: ['herramienta', 'ia', 'tts', 'voz', 'voces'] },
@@ -155,6 +158,7 @@ cajas.unshift(caja('  📊 *「 BALANCE 」* 📊', [
 }
 
 const caption = [inicio, ...cajas].join('\n\n')
+const banner = bannerDe(menu)
 
 if (fs.existsSync(banner)) {
 return conn.sendMessage(m.chat, { image: fs.readFileSync(banner), caption, mentions: [m.sender] }, { quoted: m })
