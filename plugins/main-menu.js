@@ -82,9 +82,9 @@ const menus = [
 { nombre: 'grupos', emoji: '👥', partes: ['grupos'], alias: ['grupo', 'admin', 'admins'] },
 { nombre: 'juegos', emoji: '🎮', partes: ['juegos', 'casino'], alias: ['juego', 'casino'] },
 { nombre: 'social', emoji: '💕', partes: ['parejas', 'acciones', 'porcentajes'], alias: ['pareja', 'parejas', 'acciones', 'porcentajes'] },
-{ nombre: 'stickers', emoji: '🧩', partes: ['stickers', 'efectos'], alias: ['sticker', 'efecto', 'efectos'] },
-{ nombre: 'herramientas', emoji: '🛠️', partes: ['herramientas', 'buscadores'], alias: ['herramienta', 'ia', 'buscador', 'buscadores'] },
-{ nombre: 'descargas', emoji: '⬇️', partes: ['descargas'], alias: ['descarga', 'descargar'] },
+{ nombre: 'efectos', emoji: '🎨', partes: ['efectos'], alias: ['efecto'] },
+{ nombre: 'stickers', emoji: '🧩', partes: ['stickers'], alias: ['sticker'] },
+{ nombre: 'herramientas', emoji: '🛠️', partes: ['herramientas', 'descargas', 'buscadores'], alias: ['herramienta', 'ia', 'descargas', 'descarga', 'descargar', 'buscador', 'buscadores'] },
 { nombre: '+18', emoji: '🔞', nsfw: true, alias: ['18', 'nsfw', 'hentai'] },
 { nombre: 'todo', emoji: '📜', alias: ['todos', 'completo'] }
 ]
