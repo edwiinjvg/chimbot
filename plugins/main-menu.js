@@ -84,7 +84,9 @@ const menus = [
 { nombre: 'social', emoji: '💕', partes: ['parejas', 'acciones', 'porcentajes'], alias: ['pareja', 'parejas', 'acciones', 'porcentajes'] },
 { nombre: 'efectos', emoji: '🎨', partes: ['efectos'], alias: ['efecto'] },
 { nombre: 'stickers', emoji: '🧩', partes: ['stickers'], alias: ['sticker'] },
-{ nombre: 'herramientas', emoji: '🛠️', partes: ['herramientas', 'descargas', 'buscadores'], alias: ['herramienta', 'ia', 'descargas', 'descarga', 'descargar', 'buscador', 'buscadores'] },
+{ nombre: 'herramientas', emoji: '🛠️', partes: ['herramientas'], alias: ['herramienta', 'ia'] },
+{ nombre: 'descargas', emoji: '⬇️', partes: ['descargas'], alias: ['descarga', 'descargar'] },
+{ nombre: 'buscadores', emoji: '🔎', partes: ['buscadores'], alias: ['buscador', 'buscar'] },
 { nombre: '+18', emoji: '🔞', nsfw: true, alias: ['18', 'nsfw', 'hentai'] },
 { nombre: 'todo', emoji: '📜', alias: ['todos', 'completo'] }
 ]
