@@ -1,13 +1,12 @@
 import { leerDatos } from '../lib/simple.js'
 import { lolhumanArchivo } from '../lib/helpers/http.js'
-import { caja, listaEnFilas } from '../lib/helpers/caja.js'
 import { bufferFoto, comoArchivo, sinFoto } from '../lib/helpers/media.js'
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   const filtros = leerDatos('filtros')
   const nombre = (text || '').trim().toLowerCase().split(/\s+/)[0]
   if (!filtros.includes(nombre)) {
-    await m.reply(`${caja(' 🎞️ *「 FILTROS 」* 🎞️', listaEnFilas(filtros, 4), 18)}\n- _Escribe *${usedPrefix}filtro <nombre>* respondiendo a una foto, por ejemplo: *${usedPrefix}filtro clarendon*_`)
+    await m.reply(`_Escribe *${usedPrefix}filtro <nombre>* respondiendo a una foto, por ejemplo: *${usedPrefix}filtro clarendon*_`)
     return false
   }
 

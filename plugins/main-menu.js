@@ -1,11 +1,14 @@
 import fs from 'fs'
 import { fileURLToPath } from 'url'
+import { leerDatos } from '../lib/simple.js'
 import { getNeedExp } from '../lib/level.js'
 import { caja } from '../lib/helpers/caja.js'
 import { comandosMenu } from '../lib/helpers/nsfw.js'
 import { precios } from '../lib/economia.js'
 
 const banner = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url))
+
+const vocesTts = () => Object.values(global.plugins).find(x => Array.isArray(x.voces))?.voces || []
 
 const secciones = {
 perfiles: [' 👤 *「 PERFILES 」* 👤', [
@@ -44,13 +47,16 @@ efectos: [' 🎨 *「 EFECTOS 」* 🎨', [
 'toanime *@user*', 'zombie *@user*', 'deepfry *@user*', 'sebusca *@user*', 'rip *@user*', 'lapiz *@user*',
 'cachetada *@user*', 'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*'
 ]],
+logos: () => [' 🔠 *「 LOGOS 」* 🔠', Object.keys(leerDatos('logos', {})).map(l => `logo ${l} *<texto>*`)],
+filtros: () => [' 🎞️ *「 FILTROS 」* 🎞️', leerDatos('filtros').map(f => `filtro ${f}`)],
 stickers: [' 🧩 *「 STICKERS 」* 🧩', [
 'sticker | .s', 'stickeraudio | .sa', 'ttp *<texto>*', 'attp *<texto>*', 'brat *<texto>*', 'qc *<texto>*', 'smeme *<arriba> | <abajo>*', 'toimg', 'tovideo', 'wm *<pack> | <autor>*', 'stickers *<búsqueda>*'
 ]],
 herramientas: [' 🛠️ *「 HERRAMIENTAS 」* 🛠️', [
-'ia *<pregunta>*', 'iavoz *<pregunta>*', 'simi *<texto>*', 'resumen | .quemeperdi', `crear *<descripción>* (💎 ${precios.iaImagen})`, 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*', 'tts (lista de voces)',
+'ia *<pregunta>*', 'iavoz *<pregunta>*', 'simi *<texto>*', 'resumen | .quemeperdi', `crear *<descripción>* (💎 ${precios.iaImagen})`, 'tourl (responde a una imagen)', 'tomp3 (responde a un video o audio)', 'tts *[voz] <texto>*',
 'quecancion (responde a un audio o video)', 'ssweb *<link>*', 'acortar *<link>*', 'qr *<texto>*'
 ]],
+voces: () => [' 🎙️ *「 VOCES 」* 🎙️', vocesTts().map(v => `tts ${v} *<texto>*`)],
 descargas: [` ⬇️ *「 DESCARGAS 」* (💎 ${precios.descarga})`, [
 'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'igstory *<usuario>*', 'tiktok *<link>*', 'ttstory *<usuario>*', 'x *<link>*',
 'pin *<link>*', 'soundcloud *<texto o link>*', 'mediafire *<link>*', 'play *<texto>*', `play2 *<texto>* (💎 ${precios.videoYoutube})`, 'spotify *<canción o link>*'
@@ -82,9 +88,9 @@ const menus = [
 { nombre: 'grupos', emoji: '👥', partes: ['grupos'], alias: ['grupo', 'admin', 'admins'] },
 { nombre: 'juegos', emoji: '🎮', partes: ['juegos', 'casino'], alias: ['juego', 'casino'] },
 { nombre: 'social', emoji: '💕', partes: ['parejas', 'acciones', 'porcentajes'], alias: ['pareja', 'parejas', 'acciones', 'porcentajes'] },
-{ nombre: 'efectos', emoji: '🎨', partes: ['efectos'], alias: ['efecto'] },
+{ nombre: 'efectos', emoji: '🎨', partes: ['efectos', 'logos', 'filtros'], alias: ['efecto', 'logo', 'logos', 'filtro', 'filtros'] },
 { nombre: 'stickers', emoji: '🧩', partes: ['stickers'], alias: ['sticker'] },
-{ nombre: 'herramientas', emoji: '🛠️', partes: ['herramientas'], alias: ['herramienta', 'ia'] },
+{ nombre: 'herramientas', emoji: '🛠️', partes: ['herramientas', 'voces'], alias: ['herramienta', 'ia', 'tts', 'voz', 'voces'] },
 { nombre: 'descargas', emoji: '⬇️', partes: ['descargas'], alias: ['descarga', 'descargar'] },
 { nombre: 'buscadores', emoji: '🔎', partes: ['buscadores'], alias: ['buscador', 'buscar'] },
 { nombre: '+18', emoji: '🔞', nsfw: true, alias: ['18', 'nsfw', 'hentai'] },
@@ -93,10 +99,12 @@ const menus = [
 
 const sinTildes = t => t.normalize('NFD').replace(/\p{M}/gu, '')
 
+const seccionDe = k => typeof secciones[k] === 'function' ? secciones[k]() : secciones[k]
+
 const seccionesDe = (menu, chat) => {
 if (menu.nsfw) return seccionesMas18()
-if (menu.partes) return menu.partes.map(k => secciones[k])
-return [...Object.values(secciones), ...(chat.nsfw ? seccionesMas18() : [])]
+if (menu.partes) return menu.partes.map(seccionDe).filter(([, cmds]) => cmds.length)
+return [...Object.keys(secciones).map(seccionDe), ...(chat.nsfw ? seccionesMas18() : [])].filter(([, cmds]) => cmds.length)
 }
 
 const saludo = () => {

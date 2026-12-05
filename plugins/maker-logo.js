@@ -1,6 +1,5 @@
 import { leerDatos } from '../lib/simple.js'
 import { lolhumanArchivo } from '../lib/helpers/http.js'
-import { caja, listaEnFilas } from '../lib/helpers/caja.js'
 
 const maxLogo = 40
 
@@ -10,8 +9,7 @@ let handler = async (m, { conn, text, usedPrefix }) => {
   const ruta = logos[(estilo || '').toLowerCase()]
   const escrito = resto.join(' ').trim()
   if (!ruta || !escrito) {
-    const lista = caja(' 🔠 *「 LOGOS 」* 🔠', listaEnFilas(Object.keys(logos), 3), 18)
-    await m.reply(`${lista}\n- _Escribe *${usedPrefix}logo <estilo> <texto>*, por ejemplo: *${usedPrefix}logo neon ChimBot*_\n- _En *glitch*, *marvel*, *avengers*, *espacio*, *acero* y *lobo* puedes separar dos textos con *|*._`)
+    await m.reply(`- _Escribe *${usedPrefix}logo <estilo> <texto>*, por ejemplo: *${usedPrefix}logo neon ChimBot*_\n- _En *glitch*, *marvel*, *avengers*, *espacio*, *acero* y *lobo* puedes separar dos textos con *|*._`)
     return false
   }
   if (escrito.length > maxLogo) {

@@ -4,7 +4,6 @@ import path from 'path'
 import crypto from 'crypto'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
-import { caja } from '../lib/helpers/caja.js'
 import { vozGoogle } from '../lib/helpers/vozGoogle.js'
 
 const run = promisify(execFile)
@@ -51,8 +50,7 @@ async function aNotaDeVoz(mp3, efecto) {
   }
 }
 
-const listaVoces = p => `${caja(' 🎙️ *「 VOCES 」* 🎙️', Object.entries(vocesDisponibles).map(([n, v]) => ` _${n}_ → ${v.desc}`))}
-- _Escribe *${p} <texto>* para usar la voz normal._
+const comoUsar = p => `- _Escribe *${p} <texto>* para usar la voz normal._
 - _Escribe *${p} <voz> <texto>* para elegir otra._
 - _Ejemplo: *${p} robot hola a todos*_`
 
@@ -67,7 +65,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!texto) texto = (m.quoted?.text || '').trim()
 
   if (!texto) {
-    await m.reply(listaVoces(usedPrefix + command))
+    await m.reply(comoUsar(usedPrefix + command))
     return false
   }
   if (texto.length > maxCaracteres) {
@@ -88,5 +86,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 }
 
 handler.command = /^(tts|voz|decir)$/i
+handler.voces = Object.keys(vocesDisponibles)
 
 export default handler
