@@ -23,7 +23,7 @@ perfiles: [' 👤 *「 PERFILES 」* 👤', [
 ]],
 grupos: [' 👥 *「 GRUPOS 」* 👥', [
 'open', 'close', 'admin', 'unadmin', 'ban', 'hidetag', 'delete', 'ruletarusa', 'fijar', 'desfijar', 'mute', 'unmute',
-'warn', 'unwarn', 'warnlist', 'setname', 'setdesc', 'setpp', 'setwelcome', 'setbye', 'resetlink', 'link', 'on', 'off'
+'warn', 'unwarn', 'warnlist', 'setname', 'setdesc', 'setpp', 'setwelcome', 'setbye', 'resetlink', 'link', 'join *<link>*', 'on', 'off'
 ]],
 economia: [' 💰 *「 ECONOMÍA 」* 💰', [
 'balance', 'bank', 'transfer', 'hourly', 'daily', 'weekly', 'mine', 'mine2', 'mine3', 'rob', 'work', 'leaderboard'
