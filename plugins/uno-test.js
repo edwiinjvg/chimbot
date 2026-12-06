@@ -401,7 +401,7 @@ function entrar(conn, m, p, suya, pre) {
 
 async function empezar(conn, m, p, pre, { isAdmin, isOwner }) {
   if (!p) return m.reply(`_No hay ninguna sala de UNO abierta, abre una con *${pre}*._ 🎴`)
-  if (p.estado === 'jugando') return m.reply('_La partida de UNO ya esta empezada._ 🎴')
+  if (p.estado === 'jugando') return m.reply('_La partida de UNO ya está empezada._ 🎴')
   if (m.sender !== p.creador && !isAdmin && !isOwner) return m.reply(`_Solo ${tag(p.creador)} o los admins pueden arrancar la partida._ 👑`)
   if (p.jugadores.length < minimo) return m.reply(`_Falta gente, se necesitan al menos ${minimo} jugadores._ 🙋`)
 
@@ -434,8 +434,8 @@ function terminar(m, p, { isAdmin, isOwner }) {
 }
 
 async function salir(conn, m, p, jugador) {
-  if (!m.isGroup || m.chat !== p.chat) await m.reply('_Listo, te abandonasate del UNO._ 🚪')
-  if (p.estado !== 'sala') return quitarJugador(conn, p, jugador, [`- _*${tag(jugador)}* abandonó del UNO._ 🚪`])
+  if (!m.isGroup || m.chat !== p.chat) await m.reply('_Listo, abandonaste el UNO._ 🚪')
+  if (p.estado !== 'sala') return quitarJugador(conn, p, jugador, [`- _*${tag(jugador)}* abandonó el UNO._ 🚪`])
   p.jugadores.splice(p.jugadores.indexOf(jugador), 1)
   if (!p.jugadores.length) {
     cerrar(p)
