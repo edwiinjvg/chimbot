@@ -173,17 +173,19 @@ function mandarMano(conn, p, jugador) {
   if (partidas.get(p.chat) !== p || p.estado !== 'jugando' || !mano) return false
   const turno = actual(p) === jugador
   const sirve = c => turno && (p.robada ? c === p.robada : sePuede(p, c))
+  const repetido = turno && !p.robada && p.explicados.includes(jugador)
   const lineas = [
     ` _En la mesa: ${enMesa(p)}_`,
+    repetido ? ` _Mazo: ${cuantas(p.mazo.length)}_ 🎴` : '',
     separador,
     ' _Tus cartas:_',
     separador,
     ...mano.map((c, i) => ` _${i + 1}. ${enMano(c)}_${sirve(c) ? ' ✅' : ''}`)
-  ]
+  ].filter(Boolean)
   let pie
   if (!turno) pie = [`- _Le toca a *${tag(actual(p))}*, te aviso cuando sea tu turno._ ⏳`]
   else if (p.robada) pie = [`- _Ya comiste, tira la *${mano.indexOf(p.robada) + 1}* o escribe *pasar*._`]
-  else if (p.explicados.includes(jugador)) pie = []
+  else if (repetido) pie = ['- _Escribe *Comer* para agarrar una carta_', '- _Escribe *Paso* para pasar la mano_']
   else {
     p.explicados.push(jugador)
     const despues = p.jugadores[siguiente(p)]
