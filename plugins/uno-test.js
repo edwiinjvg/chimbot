@@ -185,7 +185,10 @@ function mandarMano(conn, p, jugador) {
   let pie
   if (!turno) pie = [`- _Le toca a *${tag(actual(p))}*, te aviso cuando sea tu turno._ ⏳`]
   else if (p.robada) pie = [`- _Ya comiste, tira la *${mano.indexOf(p.robada) + 1}* o escribe *pasar*._`]
-  else if (repetido) pie = ['- _Escribe *Comer* para agarrar una carta_', '- _Escribe *Paso* para pasar la mano_']
+  else if (repetido) {
+    const despues = p.jugadores[siguiente(p)]
+    pie = ['- _Escribe *Comer* para agarrar una carta_', '- _Escribe *Paso* para pasar la mano_', `- _Después de ti sigue *${tag(despues)}*, tiene ${cuantas(p.manos[despues].length)}._`]
+  }
   else {
     p.explicados.push(jugador)
     const despues = p.jugadores[siguiente(p)]
