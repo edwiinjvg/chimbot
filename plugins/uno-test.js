@@ -29,7 +29,7 @@ const palabras = {
   unirse: ['unirse', 'unirme', 'entrar', 'unir', 'jugar', 'join'],
   empezar: ['empezar', 'iniciar', 'comenzar', 'arrancar', 'start'],
   salir: ['salir', 'salirme', 'irme', 'abandonar', 'leave'],
-  terminar: ['terminar', 'cancelar', 'acabar', 'parar', 'stop'],
+  terminar: ['terminar', 'cancelar', 'acabar', 'parar', 'stop', 'cerrar'],
   ayuda: ['ayuda', 'help', 'reglas', 'info']
 }
 
@@ -110,6 +110,14 @@ function buscar(m) {
 
 const mencionados = (p, texto) => p.vistos.filter(j => texto.includes(tag(j)))
 
+function conMenciones(m) {
+  const reply = m.reply
+  m.reply = (texto, extra = {}) => {
+    const conocidos = [m.sender, ...[...partidas.values()].flatMap(p => p.vistos)]
+    return reply(texto, { mentions: [...new Set(conocidos)].filter(j => String(texto).includes(tag(j))), ...extra })
+  }
+}
+
 const decirGrupo = (conn, p, texto) =>
   conn.sendMessage(p.chat, { text: texto, mentions: mencionados(p, texto) }).catch(e => console.error('❌ uno:', e.message))
 
@@ -127,9 +135,9 @@ async function privado(conn, p, jugador, texto) {
 function sala(p, encabezado = '') {
   const llena = p.jugadores.length >= maximo
   const pie = llena
-    ? [`_Sala llena, ${tag(p.creador)} arranca con *${p.comando} empezar*._ ▶️`, '_Las cartas les llegan por privado y desde allá se juega._ 🤫']
-    : [`_Únete con *${p.comando}*, pueden jugar de ${minimo} a ${maximo}._ 🙋`]
-  if (p.jugadores.length === 1) pie.push(`_${tag(p.creador)} la arranca con *${p.comando} empezar*._ ▶️`, '_Las cartas les llegan por privado y desde allá se juega._ 🤫')
+    ? [`_Sala llena, ${tag(p.creador)} arranca con *${p.comando} empezar*._`, '_Las cartas les llegan por privado y desde allá se juega._']
+    : [`_Únete con *${p.comando}*, pueden jugar de ${minimo} a ${maximo}._`]
+  if (p.jugadores.length === 1) pie.push(`_${tag(p.creador)} la arranca con *${p.comando} empezar*._`, '_Las cartas les llegan por privado y desde allá se juega._')
   const guion = pie.length > 1 ? '- ' : ''
   const partes = [
     encabezado && guion + encabezado,
@@ -175,7 +183,9 @@ function mandarMano(conn, p, jugador) {
   let pie
   if (!turno) pie = [`- _Le toca a *${tag(actual(p))}*, te aviso cuando sea tu turno._ ⏳`]
   else if (p.robada) pie = [`- _Ya comiste, tira la *${mano.indexOf(p.robada) + 1}* o escribe *pasar*._`]
+  else if (p.explicados.includes(jugador)) pie = []
   else {
+    p.explicados.push(jugador)
     const despues = p.jugadores[siguiente(p)]
     const comodin = mano.findIndex(c => !c.color) + 1
     pie = [
@@ -185,7 +195,7 @@ function mandarMano(conn, p, jugador) {
       `- _Después de ti sigue *${tag(despues)}*, que tiene ${cuantas(p.manos[despues].length)}._`
     ].filter(Boolean)
   }
-  return privado(conn, p, jugador, `${caja(null, lineas)}\n${pie.join('\n')}`)
+  return privado(conn, p, jugador, [caja(null, lineas), ...pie].join('\n'))
 }
 
 function cerrar(p) {
@@ -289,9 +299,9 @@ function agotado(conn, p, ronda) {
 async function tirar(conn, m, p, jugador, indice, textoColor) {
   const mano = p.manos[jugador]
   const c = mano[indice - 1]
-  if (!c) return m.reply(`_No tienes la carta *${indice}*, escribe un número del *1* al *${mano.length}*._ 🤔`)
-  if (p.robada && c !== p.robada) return m.reply(`_Ya comiste, solo puedes tirar la *${mano.indexOf(p.robada) + 1}* o escribir *pasar*._ 🃏`)
-  if (!sePuede(p, c)) return m.reply(`_Esa carta no se puede, tiene que ser ${queSirve(p)}._ 🚫`)
+  if (!c) return m.reply(`_No tienes la carta *${indice}*, escribe un número del *1* al *${mano.length}*._`)
+  if (p.robada && c !== p.robada) return m.reply(`_Ya comiste, solo puedes tirar la *${mano.indexOf(p.robada) + 1}* o escribir *pasar*._`)
+  if (!sePuede(p, c)) return m.reply(`_Esa carta no se puede, tiene que ser ${queSirve(p)}._`)
   const color = c.color ?? sinonimosColor[textoColor]
   if (!color) {
     p.pendiente = c
@@ -340,7 +350,7 @@ async function comer(conn, m, p, jugador) {
     p.robada = c
     reiniciarReloj(conn, p)
     const como = c.color ? `*${i}*` : `*${i}* y el color (por ejemplo *${i} azul*)`
-    const enviado = await privado(conn, p, jugador, `- _Te salió ${carta(c)} y sí puedes tirarla._ 🃏\n- _Escribe ${como} para tirarla, o *pasar* para quedártela._ 👈`)
+    const enviado = await privado(conn, p, jugador, `- _Te salió ${carta(c)} y sí puedes tirarla._\n- _Escribe ${como} para tirarla, o *pasar* para quedártela._`)
     if (enviado && m.isGroup) await m.reply('_Te mandé por privado la carta que te salió._ 📩')
     return
   }
@@ -379,20 +389,20 @@ async function mover(conn, m, p, jugador, texto) {
 
 function entrar(conn, m, p, suya, pre) {
   if (p?.estado === 'jugando') {
-    return m.reply(suya === p ? mesa(p) : '_Ya hay una partida de UNO en curso en este grupo, espera a que se termine para entrar en la próxima._ ⏳')
+    return m.reply(suya === p ? mesa(p) : '_Ya hay una partida de UNO en curso en este grupo, espera a que se termine para poder entrar en la próxima._')
   }
-  if (suya && suya !== p) return m.reply('_Ya estás en una partida de UNO en otro grupo, termina esa partida para poder entrar a otra._ 🚫')
+  if (suya && suya !== p) return m.reply('_Ya estás en una partida de UNO en otro grupo, termina esa partida para poder entrar a otra._')
   if (!p) {
     const nueva = {
       chat: m.chat, comando: pre, creador: m.sender, jugadores: [m.sender], vistos: [m.sender], estado: 'sala',
-      manos: {}, mazo: [], descarte: [], color: null, sentido: 1, turno: 0, robada: null, pendiente: null, faltas: {}, ronda: 0, timer: null
+      manos: {}, mazo: [], descarte: [], color: null, sentido: 1, turno: 0, robada: null, pendiente: null, faltas: {}, explicados: [], ronda: 0, timer: null
     }
     programarSala(conn, nueva)
     partidas.set(m.chat, nueva)
     return m.reply(sala(nueva, `_*${tag(m.sender)}* abrió una sala de UNO._ 🎴`))
   }
   if (suya === p) return m.reply(sala(p))
-  if (p.jugadores.length >= maximo) return m.reply(`_Sala llena, el límite es de ${maximo} jugadores._ 🚫`)
+  if (p.jugadores.length >= maximo) return m.reply(`_¡Sala llena! el límite es de ${maximo} jugadores._`)
   p.jugadores.push(m.sender)
   if (!p.vistos.includes(m.sender)) p.vistos.push(m.sender)
   programarSala(conn, p)
@@ -400,10 +410,10 @@ function entrar(conn, m, p, suya, pre) {
 }
 
 async function empezar(conn, m, p, pre, { isAdmin, isOwner }) {
-  if (!p) return m.reply(`_No hay ninguna sala de UNO abierta, abre una con *${pre}*._ 🎴`)
-  if (p.estado === 'jugando') return m.reply('_La partida de UNO ya está empezada._ 🎴')
-  if (m.sender !== p.creador && !isAdmin && !isOwner) return m.reply(`_Solo ${tag(p.creador)} o los admins pueden arrancar la partida._ 👑`)
-  if (p.jugadores.length < minimo) return m.reply(`_Falta gente, se necesitan al menos ${minimo} jugadores._ 🙋`)
+  if (!p) return m.reply(`_¡No hay ninguna sala de UNO abierta! Abre una con *${pre}*._`)
+  if (p.estado === 'jugando') return m.reply('_¡La partida de UNO ya estaba empezada!_')
+  if (m.sender !== p.creador && !isAdmin && !isOwner) return m.reply(`_¡Solo ${tag(p.creador)} o los admins pueden arrancar la partida!_`)
+  if (p.jugadores.length < minimo) return m.reply(`_¡Falta gente! se necesitan al menos ${minimo} jugadores para empezar._`)
 
   p.estado = 'jugando'
   barajar(p.jugadores)
@@ -426,51 +436,52 @@ async function empezar(conn, m, p, pre, { isAdmin, isOwner }) {
 }
 
 function terminar(m, p, { isAdmin, isOwner }) {
-  if (!p) return m.reply('_No hay ninguna partida de UNO en este grupo._ 🎴')
-  if (m.sender !== p.creador && !isAdmin && !isOwner) return m.reply(`_Solo ${tag(p.creador)} o los admins pueden cancelar la partida._ 👑`)
+  if (!p) return m.reply('_¡No hay ninguna partida de UNO en este grupo!_')
+  if (m.sender !== p.creador && !isAdmin && !isOwner) return m.reply(`_¡Solo ${tag(p.creador)} o los admins pueden cancelar la partida!_`)
   const eraSala = p.estado === 'sala'
   cerrar(p)
-  return m.reply(eraSala ? '_Se cerró la sala de UNO._ 🛑' : '_Se canceló la partida de UNO, esta vez no hay premio._ 🛑')
+  return m.reply(eraSala ? '_¡Se cerró la sala de UNO exitosamente!_' : '_¡Se canceló la partida de UNO! Esta vez no hay premio._')
 }
 
 async function salir(conn, m, p, jugador) {
-  if (!m.isGroup || m.chat !== p.chat) await m.reply('_Listo, abandonaste el UNO._ 🚪')
-  if (p.estado !== 'sala') return quitarJugador(conn, p, jugador, [`- _*${tag(jugador)}* abandonó el UNO._ 🚪`])
+  if (!m.isGroup || m.chat !== p.chat) await m.reply('_Listo, abandonaste el UNO._')
+  if (p.estado !== 'sala') return quitarJugador(conn, p, jugador, [`- _*${tag(jugador)}* abandonó la sala de UNO._`])
   p.jugadores.splice(p.jugadores.indexOf(jugador), 1)
   if (!p.jugadores.length) {
     cerrar(p)
-    return decirGrupo(conn, p, `_*${tag(jugador)}* abandonó la sala de UNO y quedó vacía, así que la cerré._ 🚪`)
+    return decirGrupo(conn, p, `_*${tag(jugador)}* abandonó la sala de UNO y quedó vacía, así que la cerré._`)
   }
   if (p.creador === jugador) p.creador = p.jugadores[0]
-  return decirGrupo(conn, p, sala(p, `_*${tag(jugador)}* abandonó de la sala._ 🚪`))
+  return decirGrupo(conn, p, sala(p, `_*${tag(jugador)}* abandonó de la sala._`))
 }
 
 let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) => {
   const pre = usedPrefix + command
+  conMenciones(m)
   const op = limpiar(args[0])
   const { p: suya, jugador } = buscar(m)
 
   if (!m.isGroup) {
-    if (!suya) return m.reply(`_El UNO se arma en un grupo: escribe *${pre}* allá._ 🎴`)
+    if (!suya) return m.reply(`_El UNO se arma en un grupo: escribe *${pre}* allá._`)
     if (palabras.salir.includes(op)) return salir(conn, m, suya, jugador)
-    if (suya.estado !== 'jugando') return m.reply('_La partida todavía no ha empezado._ ⏳')
+    if (suya.estado !== 'jugando') return m.reply('_¡La partida todavía no ha empezado!_')
     if (!op) return mandarMano(conn, suya, jugador)
     if (await mover(conn, m, suya, jugador, args.join(' '))) return
-    return m.reply('_Escribe el número de la carta, *comer* o *pasar*._ 🎴')
+    return m.reply('_Escribe el número de la carta, *comer* o *pasar*._')
   }
 
   const p = partidas.get(m.chat)
   if (palabras.ayuda.includes(op)) return m.reply(panel(pre))
   if (palabras.empezar.includes(op)) return empezar(conn, m, p, pre, { isAdmin, isOwner })
   if (palabras.terminar.includes(op)) return terminar(m, p, { isAdmin, isOwner })
-  if (palabras.salir.includes(op)) return suya ? salir(conn, m, suya, jugador) : m.reply('_No estás en ninguna partida de UNO._ 🎴')
+  if (palabras.salir.includes(op)) return suya ? salir(conn, m, suya, jugador) : m.reply('_¡No estás en ninguna partida de UNO!_')
   if (palabras.cartas.includes(op)) {
-    if (suya?.estado !== 'jugando') return m.reply('_No estás jugando ninguna partida de UNO._ 🎴')
-    if (await mandarMano(conn, suya, jugador)) await m.reply('_Te mandé tus cartas por privado._ 📩')
+    if (suya?.estado !== 'jugando') return m.reply('_¡No estás jugando ninguna partida de UNO!_')
+    if (await mandarMano(conn, suya, jugador)) await m.reply('_Te mandé tus cartas por privado._')
     return
   }
   if (palabras.mesa.includes(op)) {
-    if (!p) return m.reply(`_No hay ninguna partida de UNO en este grupo, ábrela con *${pre}*._ 🎴`)
+    if (!p) return m.reply(`_¡No hay ninguna partida de UNO en este grupo! Abre una con *${pre}*._`)
     return m.reply(p.estado === 'sala' ? sala(p) : mesa(p))
   }
   if (!op || palabras.unirse.includes(op)) return entrar(conn, m, p, suya, pre)
@@ -484,6 +495,7 @@ handler.before = async (m, { conn }) => {
   const { p, jugador } = buscar(m)
   if (!p || p.estado !== 'jugando') return false
   if (m.isGroup && (m.chat !== p.chat || actual(p) !== jugador)) return false
+  conMenciones(m)
   return mover(conn, m, p, jugador, texto)
 }
 
