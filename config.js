@@ -62,8 +62,8 @@ key: '675acbcbe541ff934b3fe166'
 // --- STICKERS ---
 global.sticker = {
 packname: ({ grupo, usuario, cursiva }) => [
-grupo && `ᯓ 𝐆𝐫𝐮𝐩𝐨: ${grupo} 👥`,
-usuario && `ᯓ 𝐏𝐞𝐝𝐢𝐝𝐨 𝐩𝐨𝐫: ${usuario} 👤`,
+grupo && `ᯓ 𝐆𝐫𝐮𝐩𝐨: ${grupo}`,
+usuario && `ᯓ 𝐏𝐞𝐝𝐢𝐝𝐨 𝐩𝐨𝐫: ${usuario}`,
 (grupo || usuario) && '',
 `ᯓ 𝐁𝐨𝐭: ${global.config.bot.name}`,
 `ᯓ 𝐎𝐰𝐧𝐞𝐫: ${[].concat(global.config.owner)[0].name}`
