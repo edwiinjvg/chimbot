@@ -1,5 +1,6 @@
 import { getJson } from '../../lib/helpers/http.js'
 import { hacerMeme } from '../../lib/sticker.js'
+import { imagenConBotones } from '../../lib/helpers/media.js'
 
 const maxCaracteres = 120
 const esImagen = x => x && (/^image\//.test(x.mimetype || '') || x.mtype === 'stickerMessage')
@@ -24,12 +25,17 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   try {
     if (texto) return await memePropio(m, conn, texto, usedPrefix, command)
     await m.espera()
-    const url = (await getJson('https://g-mini-ia.vercel.app/api/meme'))?.url
-    if (!url) {
-      await m.reply('_No pude conseguir un meme, inténtalo de nuevo._ 🔄')
-      return false
+    for (let i = 0; i < 3; i++) {
+      const url = (await getJson('https://g-mini-ia.vercel.app/api/meme').catch(() => null))?.url
+      if (!url) continue
+      try {
+        return await imagenConBotones(conn, m.chat, { url }, '', [['🔁 𝘚𝘐𝘎𝘜𝘐𝘌𝘕𝘛𝘌 🔁', usedPrefix + command]], m)
+      } catch (e) {
+        console.error('❌ meme:', e.message)
+      }
     }
-    return conn.sendMessage(m.chat, { image: { url } }, { quoted: m })
+    await m.reply('_No pude conseguir un meme, inténtalo de nuevo._ 🔄')
+    return false
   } catch (e) {
     console.error('❌ meme:', e.message)
     await m.reply(global.messages.error)
