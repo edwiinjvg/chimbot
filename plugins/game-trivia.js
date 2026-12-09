@@ -19,13 +19,13 @@ const barajar = xs => {
 }
 
 const textoPregunta = t => [
-  `- _Trivia de *${t.categoria}*_ 🧠`,
+  `- _Categoría: *${t.categoria}*_ 🧠`,
   '',
-  `_${t.pregunta}_ ❓`,
+  `_${t.pregunta}_ ⁉️`,
   '',
   ...t.opciones.map((o, i) => `- _*${letras[i].toUpperCase()}.* ${o}_`),
   '',
-  `- _Responde con la letra o con la respuesta, tienen *${tiempoLimite / 1000}* segundos._ ⏳`,
+  `- _Tienen *${tiempoLimite / 1000}* segundos para responder._ ⏳`,
   `- _Premio: *${economia.trivia.monedas}* monedas._ 🪙`
 ].join('\n')
 
