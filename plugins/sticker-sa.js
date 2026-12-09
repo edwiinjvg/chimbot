@@ -12,9 +12,9 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
   const src = esMedia(m) ? m : esMedia(m.quoted) ? m.quoted : null
   if (!src) {
     await m.reply([
-      `- _Responde a una *foto, video o sticker* con *${usedPrefix + command}*._ 🔊`,
-      '- _Si es un video con sonido, el sticker usa ese mismo sonido._',
-      `- _Si no, después mandas un *audio o nota de voz* (máx. ${maxSegundos} s)._`
+      `- _Responde o manda una *foto*, *video* o *sticker* con *${usedPrefix + command}*._ 🔊`,
+      '- _Si el video tiene sonido, el sticker usa ese mismo sonido._',
+      `- _Si no, después mandas un *audio* o *nota de voz* (máx. ${maxSegundos} s)._`
     ].join('\n'))
     return false
   }

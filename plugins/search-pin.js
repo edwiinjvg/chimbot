@@ -51,7 +51,7 @@ const maxResultados = 5
 const porDefecto = 1
 
 let handler = async (m, { conn, text, args, usedPrefix, command }) => {
-  if (!text) return m.reply(`_Escribe *${usedPrefix + command} <texto> <1-5>* para buscar en Pinterest._ 🔍 (el número es la cantidad de resultados a mostrar, por defecto es 1)`)
+  if (!text) return m.reply(`_Escribe *${usedPrefix + command} <texto> <1-5>* para buscar en Pinterest. 📌 (el número es la cantidad de resultados a mostrar, por defecto es 1)_`)
 
   await m.espera(text.includes('https://') ? undefined : '🔍')
   try {

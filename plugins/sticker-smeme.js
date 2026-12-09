@@ -7,7 +7,7 @@ let handler = async (m, { conn, text, user, usedPrefix, command }) => {
   const src = esImagen(m) ? m : esImagen(m.quoted) ? m.quoted : null
   const [arriba = '', abajo = ''] = (text || '').split('|').map(t => t.trim())
   if (!src || (!arriba && !abajo)) {
-    await m.reply(`_Responde a una *foto o sticker* con *${usedPrefix + command} <arriba> | <abajo>* para crear un sticker de meme._ 🧩`)
+    await m.reply(`_Responde o manda una *foto* o *sticker* con *${usedPrefix + command} <arriba> | <abajo>* para crear un sticker meme._ 🧩`)
     return false
   }
   if (arriba.length + abajo.length > maxCaracteres) {
