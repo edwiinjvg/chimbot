@@ -1,14 +1,23 @@
 import { getJson } from '../../lib/helpers/http.js'
+import { imagenConBotones } from '../../lib/helpers/media.js'
 
 const jsonBase = 'https://raw.githubusercontent.com/davidprospero123/api-anime/main/BOT-JSON'
 const pickRandom = list => list[Math.floor(Math.random() * list.length)]
 
-let handler = async (m, { conn, command }) => {
+let handler = async (m, { conn, usedPrefix, command }) => {
   const esMessi = command === 'messi'
   await m.espera()
   try {
     const lista = await getJson(`${jsonBase}/${esMessi ? 'Messi' : 'CristianoRonaldo'}.json`)
-    return conn.sendMessage(m.chat, { image: { url: pickRandom(lista) }, ...(esMessi && { caption: '🐐' }) }, { quoted: m })
+    let error
+    for (let i = 0; i < 3; i++) {
+      try {
+        return await imagenConBotones(conn, m.chat, { url: pickRandom(lista) }, '', [['🔁 𝘚𝘐𝘎𝘜𝘐𝘌𝘕𝘛𝘌 🔁', usedPrefix + command]], m)
+      } catch (e) {
+        error = e
+      }
+    }
+    throw error
   } catch (e) {
     console.error('❌ futbol:', e.message)
     await m.reply(global.messages.error)
