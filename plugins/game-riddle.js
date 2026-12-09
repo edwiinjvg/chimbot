@@ -23,7 +23,7 @@ let handler = async (m) => {
     return enviar(m, `_${actual.pregunta}_ ⁉️\n\n- _Todavía nadie lo ha adivinado, ¡respondan!_ ⏳${actual.pista ? '' : `\n- _Reacciona con ${emojiPista} para ver una pista._`}`, actual)
   }
 
-  const acertijo = elegirSinRepetir(`acertijo:${m.chat}`, leerDatos('game/acertijos'))
+  const acertijo = elegirSinRepetir(`acertijo:${m.chat}`, leerDatos('game/riddle'))
   if (!acertijo?.respuestas?.length) return m.reply('_No hay acertijos guardados._')
 
   const { pregunta, respuestas } = acertijo

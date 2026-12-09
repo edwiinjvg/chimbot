@@ -60,7 +60,7 @@ let handler = async (m, { conn }) => {
   if (activos.has(m.chat)) return m.reply('_Ya hay una canción en juego, ¡adivinen!_ 🎵')
   if (preparando.has(m.chat)) return m.reply('_Ya estoy buscando una canción, espera un momento..._ ⏳')
 
-  const lista = leerDatos('game/canciones')
+  const lista = leerDatos('game/song')
   if (!lista.length) return m.reply('_No hay canciones guardadas._')
 
   preparando.add(m.chat)
