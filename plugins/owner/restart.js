@@ -16,7 +16,7 @@ let handler = async (m) => {
   }, 3000)
 }
 
-handler.command = ['rei', 'restart']
+handler.command = ['restart']
 handler.owner = true
 
 export default handler
