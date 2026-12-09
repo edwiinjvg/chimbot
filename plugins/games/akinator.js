@@ -60,12 +60,29 @@ const conGoogle = async texto => {
   const json = await getJson(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=id&tl=es&dt=t&q=${encodeURIComponent(texto)}`, { timeout: 6_000 })
   return json[0].map(x => x[0]).join('').trim()
 }
-const conIA = texto => preguntarIA(`Traduce del indonesio al español este texto del juego Akinator. Responde solo con la traducción, sin comillas:\n${texto}`)
+const pedidoTraduccion = texto => `Traduce al español este texto del juego Akinator, que está en indonesio. Si es una pregunta de sí o no sobre el personaje en el que piensa el jugador, escríbela corta y natural, como la diría alguien de Latinoamérica, con ¿ y ?, y sin decir "tu personaje" salvo que haga falta para entenderla. Si es una descripción corta del personaje, tradúcela tal cual. Responde solo con la traducción, sin comillas.\n\n${texto}`
+const conGroq = async texto => {
+  if (!global.ia?.groq?.key) throw new Error('sin key de Groq')
+  for (const modelo of ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']) {
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${global.ia.groq.key}` },
+        body: JSON.stringify({ model: modelo, messages: [{ role: 'user', content: pedidoTraduccion(texto) }], reasoning_effort: 'low', max_completion_tokens: 400 }),
+        signal: AbortSignal.timeout(6_000)
+      })
+      const salida = ((await res.json()).choices?.[0]?.message?.content || '').replace(/^["“]|["”]$/g, '').trim()
+      if (salida) return salida
+    } catch {}
+  }
+  throw new Error('Groq no respondió')
+}
+const conIA = texto => preguntarIA(pedidoTraduccion(texto))
 
 async function traducir(texto) {
   if (!texto) return ''
   if (traducciones.has(texto)) return traducciones.get(texto)
-  for (const traductor of [conGoogle, conIA]) {
+  for (const traductor of [conGroq, conGoogle, conIA]) {
     try {
       const es = await traductor(texto)
       if (!es) continue
@@ -75,6 +92,18 @@ async function traducir(texto) {
     } catch {}
   }
   return texto
+}
+
+const esIndonesia = pregunta => /indonesia/i.test(pregunta || '')
+
+async function saltarIndonesia(p, r) {
+  for (let i = 0; i < 5 && r.question && esIndonesia(r.question); i++) {
+    p.session = r.session || p.session
+    p.step = r.step ?? p.step
+    r = await llamar('answer', { server: p.server, session: p.session, step: p.step, answer: 1 })
+    p.historial.push({ pregunta: '¿Es de Indonesia o vive allá?', respuesta: 'no' })
+  }
+  return r
 }
 
 async function adivinarConIA(p) {
@@ -142,6 +171,7 @@ async function intentarAdivinar(conn, m, p, progreso, previo) {
 }
 
 async function siguiente(conn, m, p, r, { previo = '', sinIntento = false } = {}) {
+  r = await saltarIndonesia(p, r)
   p.session = r.session || p.session
   p.step = r.step ?? p.step
 
@@ -186,8 +216,12 @@ async function jugar(conn, m, p, accion) {
 
   if (accion === 'atras') {
     if (p.numero <= 1) return m.reply('_Esa es la primera pregunta, no hay cómo volver._ 🧞')
-    const r = await llamar('back', { server: p.server, session: p.session, step: p.step })
+    let r = await llamar('back', { server: p.server, session: p.session, step: p.step })
     p.historial.pop()
+    if (esIndonesia(r.question) && r.step > 0) {
+      r = await llamar('back', { server: p.server, session: r.session || p.session, step: r.step })
+      p.historial.pop()
+    }
     p.numero -= 2
     return siguiente(conn, m, p, r, { sinIntento: true })
   }
@@ -209,14 +243,18 @@ let handler = async (m, { conn, text }) => {
 
   await m.espera('🧞')
   try {
-    const r = await llamar('start')
+    let r = await llamar('start')
     const p = {
       chat: m.chat, jugador: m.sender, jugadorPn: m.pn?.(m.sender),
-      server: r.server, session: r.session, step: r.step,
-      pregunta: await traducir(r.question), numero: 1,
+      server: r.server, session: r.session, step: r.step, numero: 1,
       historial: [], descartados: [], intentos: 0, intentosIA: 0, ultimoIntento: -preguntasEntreIntentos,
       adivinando: null, ocupado: false
     }
+    r = await saltarIndonesia(p, r)
+    if (!r.question) throw new Error('sin pregunta')
+    p.session = r.session || p.session
+    p.step = r.step ?? p.step
+    p.pregunta = await traducir(r.question)
     partidas.set(m.chat, p)
     vigilar(conn, p)
     await m.reply(`- _Piensa en un personaje, real o ficticio, y yo lo adivino._ 🧞\n- _Responde con *sí*, *no*, *no sé*, *probablemente* o *probablemente no*._\n- _Escribe *atrás* para corregir o *parar* para terminar._\n\n${textoPregunta(p)}`)
