@@ -1,0 +1,19 @@
+{
+  "Comida": ["Pizza", "Hamburguesa", "Sushi", "Tacos", "Arepa", "Empanada", "Hot dog", "Helado", "Pollo frito", "Espaguetis", "Papas fritas", "Sancocho", "Bandeja paisa", "Torta", "Palomitas", "Ensalada", "Huevo frito", "Chocolate"],
+  "Frutas": ["Banano", "Manzana", "Fresa", "Sandía", "Piña", "Mango", "Uvas", "Naranja", "Limón", "Coco", "Aguacate", "Papaya"],
+  "Bebidas": ["Café", "Coca-Cola", "Cerveza", "Jugo de naranja", "Leche", "Agua", "Té", "Aguardiente", "Vino", "Limonada", "Chocolate caliente", "Red Bull"],
+  "Animales": ["Perro", "Gato", "León", "Elefante", "Jirafa", "Tiburón", "Delfín", "Pingüino", "Serpiente", "Mono", "Caballo", "Vaca", "Gallina", "Águila", "Araña", "Cocodrilo", "Oso", "Tortuga"],
+  "Lugares": ["Playa", "Hospital", "Colegio", "Aeropuerto", "Cine", "Iglesia", "Gimnasio", "Supermercado", "Discoteca", "Cárcel", "Estadio", "Biblioteca", "Parque", "Zoológico", "Cementerio", "Restaurante", "Peluquería", "Motel"],
+  "Profesiones": ["Doctor", "Policía", "Bombero", "Profesor", "Cocinero", "Piloto", "Abogado", "Mecánico", "Payaso", "Futbolista", "Youtuber", "Astronauta", "Taxista", "Peluquero", "Veterinario", "Dentista"],
+  "Objetos": ["Celular", "Televisor", "Nevera", "Cama", "Espejo", "Reloj", "Paraguas", "Llaves", "Cepillo de dientes", "Control remoto", "Lavadora", "Microondas", "Gafas", "Audífonos", "Almohada", "Tijeras", "Billetera", "Vela"],
+  "Ropa": ["Camiseta", "Jean", "Gorra", "Medias", "Zapatos", "Chaqueta", "Vestido", "Pijama", "Bufanda", "Corbata", "Chanclas", "Bóxer"],
+  "Transporte": ["Avión", "Bus", "Moto", "Bicicleta", "Barco", "Tren", "Taxi", "Helicóptero", "Metro", "Patineta", "Submarino", "Ambulancia"],
+  "Deportes": ["Fútbol", "Baloncesto", "Tenis", "Natación", "Boxeo", "Ciclismo", "Béisbol", "Voleibol", "Ajedrez", "Golf", "Atletismo", "Surf"],
+  "Famosos": ["Messi", "Cristiano Ronaldo", "Shakira", "Bad Bunny", "Taylor Swift", "Karol G", "Elon Musk", "Michael Jackson", "James Rodríguez", "Neymar", "Maluma", "Mr. Beast", "Rihanna", "Eminem", "Pablo Escobar", "Albert Einstein"],
+  "Personajes": ["Goku", "Pikachu", "Mario Bros", "Bob Esponja", "Harry Potter", "Spider-Man", "Batman", "Shrek", "Naruto", "Homero Simpson", "El Chavo", "Mickey Mouse", "Darth Vader", "Sonic", "Luffy", "Superman", "Iron Man", "Thanos"],
+  "Canciones": ["Despacito", "Gasolina", "La Bamba", "Macarena", "Waka Waka", "Thriller", "Bohemian Rhapsody", "Tusa", "Baby", "Shape of You", "Hips Don't Lie", "Feliz cumpleaños"],
+  "Películas": ["Titanic", "Toy Story", "El rey león", "Avengers", "Coco", "Rápidos y furiosos", "Star Wars", "Jurassic Park", "Frozen", "El Padrino", "Intensamente"],
+  "Países": ["Colombia", "México", "Argentina", "Brasil", "España", "Estados Unidos", "Japón", "China", "Francia", "Italia", "Egipto", "Rusia", "Venezuela", "Canadá"],
+  "Videojuegos": ["Minecraft", "Fortnite", "GTA", "Free Fire", "FIFA", "Among Us", "Call of Duty", "Roblox", "Clash Royale", "Pokémon", "Tetris", "Mario Kart"],
+  "Cosas de la vida": ["Cumpleaños", "Boda", "Navidad", "Vacaciones", "Examen", "Resaca", "Lunes", "Siesta", "Ex", "Crush", "Primer beso", "Chisme", "Tarea", "Despertador", "Tráfico"]
+}
