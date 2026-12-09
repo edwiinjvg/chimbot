@@ -207,7 +207,7 @@ function sinPista(conn, p) {
 async function darPista(conn, m, p, jugador, texto) {
   if (actual(p) !== jugador) return m.reply(`_Todavía no te toca, le toca a *${tag(actual(p))}*._ ⏳`)
   const pista = texto.replace(/\s+/g, ' ').trim()
-  if (pista.length > largoPista) return m.reply(`_Esa pista es muy larga, máximo *${max}* letras._`)
+  if (pista.length > largoPista) return m.reply(`_Esa pista es muy larga, máximo *${largoPista}* letras._`)
   const limpia = ` ${limpiar(pista)} `
   if (!esImpostor(p, jugador) && limpia.includes(` ${limpiar(p.palabra)} `)) return m.reply('_¡No puedes decir la palabra! Escribe otra pista._ 🤐')
   ;(p.pistas[jugador] ??= []).push(pista)
