@@ -125,9 +125,6 @@ npm start
 
 ## 𝐈𝐍𝐒𝐓𝐀𝐋𝐀𝐂𝐈𝐎𝐍 𝐃𝐄 𝐀𝐍𝐃𝐑𝐎𝐈𝐃 📱
 
-> [!WARNING]
-> **Todavía no está probado en un celular real.** `npm install` compila `sharp` (stickers) con la librería de Termux; si algo falla, abre un [issue](https://github.com/edwiinjvg/chimbot/issues/new?labels=bug) con el error.
-
 <details>
   <summary><b>𝐑𝐞𝐪𝐮𝐢𝐬𝐢𝐭𝐨𝐬</b></summary>
 <br>
