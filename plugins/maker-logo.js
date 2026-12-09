@@ -4,7 +4,7 @@ import { lolhumanArchivo } from '../lib/helpers/http.js'
 const maxLogo = 40
 
 let handler = async (m, { conn, text, usedPrefix }) => {
-  const logos = leerDatos('logos', {})
+  const logos = leerDatos('effects/logos', {})
   const [estilo, ...resto] = (text || '').trim().split(/\s+/)
   const ruta = logos[(estilo || '').toLowerCase()]
   const escrito = resto.join(' ').trim()

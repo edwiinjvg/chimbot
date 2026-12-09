@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="storage/img/menu.jpg" alt="ChimBot" width="85%">
+  <img src="media/menus/menu.jpg" alt="ChimBot" width="85%">
 </p>
 
 <h1 align="center">𝓒𝓱𝓲𝓶𝓑𝓸𝓽 🌵</h1>

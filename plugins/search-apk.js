@@ -1,9 +1,9 @@
 import fs from 'fs'
 import { fileURLToPath } from 'url'
 import { getJson } from '../lib/helpers/http.js'
-import { precios } from '../lib/economia.js'
+import { precios } from '../lib/economy.js'
 
-const banner = fileURLToPath(new URL('../storage/img/apk.jpg', import.meta.url))
+const banner = fileURLToPath(new URL('../media/search/aptoide.jpg', import.meta.url))
 
 const sessions = new Map()
 

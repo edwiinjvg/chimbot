@@ -1,4 +1,4 @@
-import { precios, siHayTexto } from '../lib/economia.js'
+import { precios, siHayTexto } from '../lib/economy.js'
 import path from 'path'
 import { getText, http } from '../lib/helpers/http.js'
 

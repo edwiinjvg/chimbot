@@ -1,5 +1,5 @@
 import crypto from 'crypto'
-import { economia } from '../lib/economia.js'
+import { economia } from '../lib/economy.js'
 import { initUser } from '../lib/database.js'
 import { caja, profileImage } from '../lib/helpers/caja.js'
 

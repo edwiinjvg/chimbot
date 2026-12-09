@@ -4,7 +4,7 @@ import { esImagen, guardarReciente, bufferFoto, linkFoto, comoArchivo, sinFoto }
 
 const api = 'https://api.some-random-api.com/canvas/'
 const maxCaracteres = 150
-const efectos = () => leerDatos('efectos', {})
+const efectos = () => leerDatos('effects/effects', {})
 
 let handler = async (m, { conn, text, command, usedPrefix }) => {
   const { foto = {}, texto = {}, lol = {}, alias = {} } = efectos()

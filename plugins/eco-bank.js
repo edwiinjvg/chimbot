@@ -1,4 +1,4 @@
-import { economia } from '../lib/economia.js'
+import { economia } from '../lib/economy.js'
 import { caja, conImagen } from '../lib/helpers/caja.js'
 
 const cfg = economia.banco

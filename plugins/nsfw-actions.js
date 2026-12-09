@@ -28,7 +28,7 @@ return false
 }
 
 const [, key] = accionesNsfw.find(([cmds]) => cmds.includes(command))
-const elegido = elegirSinRepetir(`accion:${key}:${m.chat}`, leerDatos('mensajes-acciones-nsfw', {})[key] ?? [])
+const elegido = elegirSinRepetir(`accion:${key}:${m.chat}`, leerDatos('game/actions-18', {})[key] ?? [])
 const { texto, emoji } = typeof elegido === 'string' ? { texto: elegido } : elegido ?? {}
 if (!texto) {
 await m.reply('_No hay mensajes guardados para esta acción._')
@@ -36,7 +36,7 @@ return false
 }
 const caption = `_${texto.replaceAll('{a}', `*${tag(m.sender)}*`).replaceAll('{b}', `*${tag(who)}*`).replaceAll('¡*', '*¡')}_${emoji ? ` ${emoji}` : ''}`
 
-const videoUrl = elegirSinRepetir(`video:${key}:${m.chat}`, leerDatos('acciones-nsfw', {})[key] ?? [])
+const videoUrl = elegirSinRepetir(`video:${key}:${m.chat}`, leerDatos('nsfw/nsfw-actions', {})[key] ?? [])
 if (!videoUrl) return m.reply(caption, { mentions: [m.sender, who] })
 
 await conn.sendMessage(m.chat, {

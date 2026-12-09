@@ -1,7 +1,7 @@
 import { getJson } from '../lib/helpers/http.js'
 import { sendMedias } from '../lib/helpers/media.js'
 import { descargar } from '../lib/helpers/ytdlp.js'
-import { precios } from '../lib/economia.js'
+import { precios } from '../lib/economy.js'
 
 async function downloadPin(url) {
   let id = url.match(/pin\/(\d+)/)?.[1]

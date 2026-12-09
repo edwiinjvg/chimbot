@@ -4,11 +4,12 @@ import { leerDatos } from '../lib/simple.js'
 import { getNeedExp } from '../lib/level.js'
 import { caja } from '../lib/helpers/caja.js'
 import { comandosMenu } from '../lib/helpers/nsfw.js'
-import { precios } from '../lib/economia.js'
+import { precios } from '../lib/economy.js'
 
-const carpetaImg = new URL('../storage/img/', import.meta.url)
+const carpetaImg = new URL('../media/menus/', import.meta.url)
+const archivoBanner = { economia: 'eco', grupos: 'group', juegos: 'game', efectos: 'effects', stickers: 'sticker', herramientas: 'tools', descargas: 'downloader', buscadores: 'search', '+18': '18' }
 const bannerDe = menu => {
-const propio = menu && fileURLToPath(new URL(`menu-${menu.nombre.replace('+', '')}.jpg`, carpetaImg))
+const propio = archivoBanner[menu?.nombre] && fileURLToPath(new URL(`menu-${archivoBanner[menu.nombre]}.jpg`, carpetaImg))
 return propio && fs.existsSync(propio) ? propio : fileURLToPath(new URL('menu.jpg', carpetaImg))
 }
 
@@ -32,7 +33,7 @@ casino: [' 🎰 *「 CASINO 」* 🎰', [
 'slot', 'raspadita', 'ruleta', 'dados', 'cf', 'ppt', 'cf *@user*', 'dados *@user*', 'ppt *@user*'
 ]],
 juegos: [' 🎮 *「 JUEGOS 」* 🎮', [
-'acertijo', 'cancion', 'akinator', 'ttt (opciones)', 'verdad *@user*', 'reto *@user*', 'vor *@user*', 'chiste', 'poema', 'frase',
+'acertijo', 'trivia', 'cancion', 'akinator', 'ttt (opciones)', 'verdad *@user*', 'reto *@user*', 'vor *@user*', 'chiste', 'poema', 'frase',
 'sorteo *<objeto>*', 'top *<texto>*', 'dox *@user*', 'meme', 'ppcouple', 'cr7', 'messi'
 ]],
 porcentajes: [' 📊 *「 PORCENTAJES 」* 📊', [
@@ -68,8 +69,8 @@ efectos: [' 🎨 *「 EFECTOS 」* 🎨', [
 'corazon', 'arcoiris', 'vidrio', 'byn', 'invertir', 'sepia', 'pixelar', 'borroso',
 'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*'
 ]],
-logos: () => [' 🔠 *「 LOGOS 」* 🔠', Object.keys(leerDatos('logos', {})).map(l => `logo ${l} *<texto>*`)],
-filtros: () => [' 🎞️ *「 FILTROS 」* 🎞️', leerDatos('filtros').map(f => `filtro ${f}`)]
+logos: () => [' 🔠 *「 LOGOS 」* 🔠', Object.keys(leerDatos('effects/logos', {})).map(l => `logo ${l} *<texto>*`)],
+filtros: () => [' 🎞️ *「 FILTROS 」* 🎞️', leerDatos('effects/filters').map(f => `filtro ${f}`)]
 }
 
 const seccionNsfw = [' 🔞 *「 ACCIONES +18 」* 🔞', [

@@ -1,6 +1,6 @@
 import { getTarget, tag } from '../lib/simple.js'
 import { cuentaDe } from '../lib/database.js'
-import { economia } from '../lib/economia.js'
+import { economia } from '../lib/economy.js'
 
 const cfg = economia.transferMonedas
 

@@ -1,6 +1,6 @@
 import { getTarget, tag, hms, leerDatos, elegirSinRepetir } from '../lib/simple.js'
 import { cuentaDe } from '../lib/database.js'
-import { economia, azar } from '../lib/economia.js'
+import { economia, azar } from '../lib/economy.js'
 
 const cfg = economia.rob
 const porDefecto = {
@@ -9,7 +9,7 @@ const porDefecto = {
 }
 
 const mensaje = (tipo, m, victima, monedas) => {
-  const elegido = elegirSinRepetir(`rob:${tipo}:${m.sender}`, leerDatos('robos', {})[tipo] ?? [])
+  const elegido = elegirSinRepetir(`rob:${tipo}:${m.sender}`, leerDatos('economy/rob', {})[tipo] ?? [])
   const item = typeof elegido === 'string' ? { texto: elegido } : elegido
   const { texto, emoji = porDefecto[tipo].emoji } = item?.texto ? item : porDefecto[tipo]
   const premio = `*${monedas}* monedas`

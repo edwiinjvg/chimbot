@@ -1,4 +1,4 @@
-import { precios, siHayTexto } from '../lib/economia.js'
+import { precios, siHayTexto } from '../lib/economy.js'
 import { createRequire } from 'module'
 import { descargar, avisoPrivado } from '../lib/helpers/ytdlp.js'
 import { getBuffer, getJson, lolhuman, hayLolhuman } from '../lib/helpers/http.js'

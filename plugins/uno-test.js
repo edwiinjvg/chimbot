@@ -1,7 +1,7 @@
 import { tag, formatTime } from '../lib/simple.js'
 import { normalizeJid } from '../lib/helpers/jid.js'
 import { caja, separador } from '../lib/helpers/caja.js'
-import { economia } from '../lib/economia.js'
+import { economia } from '../lib/economy.js'
 
 const minimo = 2
 const maximo = 10

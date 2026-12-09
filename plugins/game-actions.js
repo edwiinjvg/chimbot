@@ -2,13 +2,13 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import { getTarget, tag, leerDatos, elegirSinRepetir } from '../lib/simple.js'
 
-const mediaPath = fileURLToPath(new URL('../storage/actions/', import.meta.url))
+const mediaPath = fileURLToPath(new URL('../media/gifs/actions/', import.meta.url))
 
 const acciones = [
 {
 key: 'abrazar',
 cmds: ['abrazar', 'abrazo', 'abrazos', 'hug'],
-file: 'hug-darker-than-black.mp4'
+file: 'hug.mp4'
 },
 {
 key: 'besar',
@@ -18,7 +18,7 @@ file: 'kiss.mp4'
 {
 key: 'bofetada',
 cmds: ['bofetada', 'bofetear', 'bofetadas'],
-file: 'slap-jjk.mp4'
+file: 'slap.mp4'
 },
 {
 key: 'golpear',
@@ -33,7 +33,7 @@ file: 'sung-jin-woo-jinwoo.mp4'
 {
 key: 'matar',
 cmds: ['matar', 'mata', 'kill'],
-file: 'yumeko-mirai-nikki.mp4'
+file: 'kill.mp4'
 }
 ]
 
@@ -46,7 +46,7 @@ return false
 }
 
 const action = acciones.find(a => a.cmds.includes(command))
-const elegido = elegirSinRepetir(`accion:${action.key}:${m.chat}`, leerDatos('mensajes-acciones', {})[action.key] ?? [])
+const elegido = elegirSinRepetir(`accion:${action.key}:${m.chat}`, leerDatos('game/actions', {})[action.key] ?? [])
 const { texto, emoji } = typeof elegido === 'string' ? { texto: elegido } : elegido ?? {}
 if (!texto) {
 await m.reply('_No hay mensajes guardados para esta acción._')

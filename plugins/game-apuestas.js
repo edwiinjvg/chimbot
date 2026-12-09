@@ -2,7 +2,7 @@ import { rand } from '../lib/simple.js'
 import { sendResult, enEspera } from '../lib/helpers/media.js'
 import { caja, lineaResultado, lineaSaldo } from '../lib/helpers/caja.js'
 import { buscarRival, retar } from '../lib/pvp.js'
-import { economia } from '../lib/economia.js'
+import { economia } from '../lib/economy.js'
 
 const apuestaMinima = economia.apuestaMinima
 

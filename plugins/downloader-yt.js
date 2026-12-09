@@ -1,6 +1,6 @@
 import yts from 'yt-search'
 import { enviarYoutube, confirmarReaccion, bloqueoYoutube, avisoBloqueo } from '../lib/helpers/ytdlp.js'
-import { precios, mensajeSinDiamantes } from '../lib/economia.js'
+import { precios, mensajeSinDiamantes } from '../lib/economy.js'
 import { lolhuman } from '../lib/helpers/http.js'
 
 const comandosAudio = ['play', 'ytmp3', 'yt']

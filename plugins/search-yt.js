@@ -2,9 +2,9 @@ import fs from 'fs'
 import yts from 'yt-search'
 import { fileURLToPath } from 'url'
 import { enviarYoutube } from '../lib/helpers/ytdlp.js'
-import { precios } from '../lib/economia.js'
+import { precios } from '../lib/economy.js'
 
-const banner = fileURLToPath(new URL('../storage/img/ytsearch.jpg', import.meta.url))
+const banner = fileURLToPath(new URL('../media/search/ytsearch.jpg', import.meta.url))
 const maxResultados = 10
 const duracionSesion = 60 * 60 * 1000
 

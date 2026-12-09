@@ -4,7 +4,7 @@ let handler = async (m, { conn, text, command }) => {
   let tipo = command === 'verdad' ? 'verdad' : command === 'reto' ? 'reto' : null
   if (!tipo) tipo = Math.random() < 0.5 ? 'verdad' : 'reto'
 
-  const datos = leerDatos('verdadreto', { verdades: [], retos: [] })
+  const datos = leerDatos('game/vor', { verdades: [], retos: [] })
   const lista = tipo === 'verdad' ? datos.verdades : datos.retos
   const pregunta = elegirSinRepetir(`${tipo}:${m.chat}`, lista ?? [])
   if (!pregunta) return m.reply('_No hay verdades ni retos guardados._')

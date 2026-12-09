@@ -1,7 +1,7 @@
 import { leerDatos, elegirSinRepetir } from '../lib/simple.js'
 
 let handler = async m => {
-  const poema = elegirSinRepetir(`poema:${m.chat}`, leerDatos('poemas'))
+  const poema = elegirSinRepetir(`poema:${m.chat}`, leerDatos('game/poemas'))
   if (!poema) return m.reply('_No hay poemas guardados._')
   const versos = (poema.versos || poema).map(l => l ? `_${l}_` : '').join('\n')
   return m.reply(`${versos} 📜${poema.autor ? `\n\n_—${poema.autor}_` : ''}`)

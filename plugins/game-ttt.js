@@ -1,7 +1,7 @@
 import { buscarRival } from '../lib/pvp.js'
 import { contraBot, retar, jugar, partidaDe, reembolsarHuerfana } from '../lib/ttt.js'
 import { caja, separador } from '../lib/helpers/caja.js'
-import { economia } from '../lib/economia.js'
+import { economia } from '../lib/economy.js'
 
 const niveles = {
   facil: 'facil', easy: 'facil',

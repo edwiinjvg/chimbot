@@ -1,4 +1,4 @@
-import { precios, siHayTexto } from '../lib/economia.js'
+import { precios, siHayTexto } from '../lib/economy.js'
 import { descargar, resultados } from '../lib/helpers/ytdlp.js'
 
 const completa = r => r.formatos.some(f => !/preview/i.test(f))

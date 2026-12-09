@@ -1,10 +1,10 @@
-import { economia, azar } from '../lib/economia.js'
+import { economia, azar } from '../lib/economy.js'
 import { leerDatos, elegirSinRepetir } from '../lib/simple.js'
 
 const cfg = economia.work
 
 let handler = async (m, { user }) => {
-  const trabajo = elegirSinRepetir(`work:${m.sender}`, leerDatos('trabajos'))
+  const trabajo = elegirSinRepetir(`work:${m.sender}`, leerDatos('economy/work'))
   const { texto, emoji = '🪙' } = typeof trabajo === 'string' ? { texto: trabajo } : trabajo ?? {}
   if (!texto) {
     await m.reply('_No hay trabajos guardados._')

@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { precios } from '../lib/economia.js'
+import { precios } from '../lib/economy.js'
 import { lolhumanArchivo, hayLolhuman } from '../lib/helpers/http.js'
 
 const modeloImagen = '@cf/black-forest-labs/flux-1-schnell'

@@ -9,7 +9,7 @@ import { logMessage } from './lib/consola.js'
 import { addExp, mensajeNivel } from './lib/level.js'
 import { normalizeJid } from './lib/helpers/jid.js'
 import { validatePlugin } from './lib/pluginValidator.js'
-import { economia, processEconomy, refund, precioDe, mensajeCobro, mensajeCobroMonedas } from './lib/economia.js'
+import { economia, processEconomy, refund, precioDe, mensajeCobro, mensajeCobroMonedas } from './lib/economy.js'
 
 import { storeMessage } from './lib/events/antidelete.js'
 import antilinkEvent, { antipornoEvent } from './lib/events/antilink.js'

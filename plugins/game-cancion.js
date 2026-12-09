@@ -7,7 +7,7 @@ import yts from 'yt-search'
 import { tag, leerDatos, elegirSinRepetir } from '../lib/simple.js'
 import { fragmentoAudio } from '../lib/helpers/ytdlp.js'
 import { getJson, getBuffer } from '../lib/helpers/http.js'
-import { economia } from '../lib/economia.js'
+import { economia } from '../lib/economy.js'
 
 const run = promisify(execFile)
 
@@ -60,7 +60,7 @@ let handler = async (m, { conn }) => {
   if (activos.has(m.chat)) return m.reply('_Ya hay una canción en juego, ¡adivinen!_ 🎵')
   if (preparando.has(m.chat)) return m.reply('_Ya estoy buscando una canción, espera un momento..._ ⏳')
 
-  const lista = leerDatos('canciones')
+  const lista = leerDatos('game/canciones')
   if (!lista.length) return m.reply('_No hay canciones guardadas._')
 
   preparando.add(m.chat)

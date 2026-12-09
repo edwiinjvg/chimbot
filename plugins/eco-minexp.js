@@ -1,10 +1,10 @@
 import { hms, leerDatos, elegirSinRepetir } from '../lib/simple.js'
-import { economia, azar } from '../lib/economia.js'
+import { economia, azar } from '../lib/economy.js'
 
 const cfg = economia.minexp
 
 const mensaje = (m, premio) => {
-  const elegido = elegirSinRepetir(`minar:${m.sender}`, leerDatos('minas', []))
+  const elegido = elegirSinRepetir(`minar:${m.sender}`, leerDatos('economy/mine', []))
   const item = typeof elegido === 'string' ? { texto: elegido } : elegido
   const { texto, emoji = '⛏️' } = item?.texto ? item : { texto: 'Minaste y encontraste {premio}' }
   const frase = texto.includes('{premio}') ? texto.replace('{premio}', premio) : `${texto} ${premio}`
