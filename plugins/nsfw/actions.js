@@ -18,7 +18,7 @@ const who = m.pn(getTarget(m, ''))
 
 const categoria = compartidos.includes(command) && categorias()[command]
 if (!who && categoria) {
-if (!(await enviarCategoria(conn, m, categoria, user, usedPrefix))) return false
+if (!(await enviarCategoria(conn, m, categoria, user, usedPrefix, command))) return false
 return
 }
 

@@ -3,7 +3,7 @@ import { categorias, enviarCategoria, compartidos } from '../../lib/helpers/nsfw
 let handler = async (m, { conn, command, user, usedPrefix }) => {
   const archivo = categorias()[command.toLowerCase()]
   if (!archivo) return false
-  if (!(await enviarCategoria(conn, m, archivo, user, usedPrefix))) return false
+  if (!(await enviarCategoria(conn, m, archivo, user, usedPrefix, command))) return false
 }
 
 handler.command = Object.keys(categorias()).filter(c => !compartidos.includes(c))
