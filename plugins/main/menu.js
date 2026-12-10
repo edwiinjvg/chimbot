@@ -13,7 +13,6 @@ const propio = archivoBanner[menu?.nombre] && fileURLToPath(new URL(`menu-${arch
 return propio && fs.existsSync(propio) ? propio : fileURLToPath(new URL('menu.jpg', carpetaImg))
 }
 
-const vocesTts = () => Object.values(global.plugins).find(x => Array.isArray(x.voces))?.voces || []
 
 const secciones = {
 contacto: [' 📬 *「 CONTACTO 」* 📬', [
@@ -51,7 +50,7 @@ stickers: [' 🧩 *「 STICKERS 」* 🧩', [
 ]],
 herramientas: [' 🛠️ *「 HERRAMIENTAS 」* 🛠️', [
 'ia *<pregunta>*', 'iavoz *<pregunta>*', 'crear *<descripción>*', 'simi *<texto>*', 'resumen', 'tourl', 'toimg', 'tomp3', 'tomp4',
-'shazam', 'acortar *<link>*', 'qr *<texto>*', 'ssweb *<link>*', 'tts *<voz> <texto>*'
+'shazam', 'acortar *<link>*', 'qr *<texto>*', 'ssweb *<link>*', 'tts *<texto>*'
 ]],
 descargas: [` ⬇️ *「 DESCARGAS 」* ⬇️ (💎 ${precios.descarga})`, [
 'apk *<nombre>*', 'fb *<link>*', 'ig *<link>*', 'tiktok *<link>*', 'x *<link>*', 'pin *<link>*', 'igstory *<usuario>*', 'ttstory *<usuario>*',
@@ -61,7 +60,6 @@ buscadores: [' 🔎 *「 BUSCADORES 」* 🔎', [
 'letra *<canción>*', 'wiki *<texto>*', 'google *<texto>*', 'clima *<ciudad>*', 'imagen *<texto>*', 'pin *<texto>*', 'ytsearch *<texto>*',
 'anime *<nombre>*', 'personaje *<nombre>*', 'stalk *<red> <usuario>*'
 ]],
-voces: () => [' 🎙️ *「 VOCES 」* 🎙️', vocesTts().map(v => `tts ${v} *<texto>*`)],
 efectos: [' 🎨 *「 EFECTOS 」* 🎨', [
 'simp *@user*', 'horny *@user*', 'wasted *@user*', 'carcel *@user*', 'passed *@user*', 'comunista *@user*', 'triggered *@user*',
 'mentiroso *@user*', 'toanime *@user*', 'zombie *@user*', 'deepfry *@user*', 'sebusca *@user*', 'rip *@user*', 'lapiz *@user*', 'cachetada *@user*',
@@ -95,7 +93,7 @@ const menus = [
 { nombre: 'efectos', emoji: '🎨', partes: ['efectos', 'audios', 'logos', 'filtros'], alias: ['efecto', 'logo', 'logos', 'filtro', 'filtros', 'audio', 'audios'] },
 { nombre: 'anime', emoji: '🌸', partes: ['anime'], alias: ['animes', 'personajes', 'waifu', 'waifus'] },
 { nombre: 'stickers', emoji: '🧩', partes: ['stickers'], alias: ['sticker'] },
-{ nombre: 'herramientas', emoji: '🛠️', partes: ['herramientas', 'voces'], alias: ['herramienta', 'ia', 'tts', 'voz', 'voces'] },
+{ nombre: 'herramientas', emoji: '🛠️', partes: ['herramientas'], alias: ['herramienta', 'ia', 'tts', 'voz', 'voces'] },
 { nombre: 'descargas', emoji: '⬇️', partes: ['descargas'], alias: ['descarga', 'descargar'] },
 { nombre: 'buscadores', emoji: '🔎', partes: ['buscadores'], alias: ['buscador', 'buscar'] },
 { nombre: '+18', emoji: '🔞', nsfw: true, alias: ['18', 'nsfw', 'hentai'] },

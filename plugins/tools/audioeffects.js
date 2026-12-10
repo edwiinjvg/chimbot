@@ -8,7 +8,7 @@ const run = promisify(execFile)
 const maxMb = 30
 const tono = (factor, tempo = 1) => `aresample=44100,asetrate=44100*${factor},aresample=44100,atempo=${tempo}`
 
-export const efectos = {
+const efectos = {
   bass: 'equalizer=f=94:width_type=o:width=2:g=22,alimiter=limit=0.95',
   blown: 'acrusher=.1:1:64:0:log',
   deep: tono(0.75, 1 / 0.75),
@@ -35,7 +35,7 @@ export const efectos = {
   demon: `${tono(0.55, 1.3)},volume=2`
 }
 
-export const alias = { tupai: 'squirrel', chipmunk: 'squirrel' }
+const alias = { tupai: 'squirrel', chipmunk: 'squirrel' }
 
 const esAudio = x => x && (
   ['videoMessage', 'audioMessage'].includes(x.mtype) ||
