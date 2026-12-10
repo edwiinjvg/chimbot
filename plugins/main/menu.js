@@ -39,7 +39,7 @@ porcentajes: [' 📊 *「 PORCENTAJES 」* 📊', [
 'gay', 'lesbiana', 'imbecil', 'gilipollas', 'ship *@user*'
 ]],
 parejas: [' 💕 *「 PAREJAS 」* 💕', [
-'pareja', 'aceptar', 'rechazar', 'terminar', 'mipareja', 'parejas (lista)'
+'pareja', 'terminar', 'mipareja', 'parejas (lista)'
 ]],
 acciones: [' 🫂 *「 ACCIONES 」* 🫂', [
 'abrazar *@user*', 'besar *@user*', 'bofetada *@user*', 'golpear *@user*', 'luchar *@user*', 'matar *@user*'

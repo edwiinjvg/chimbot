@@ -1,4 +1,4 @@
-import { getTarget, tag, pendienteDe, respondedorDeMensaje } from '../../lib/simple.js'
+import { getTarget, tag, respondedorDeMensaje } from '../../lib/simple.js'
 import { parejasDe } from '../../lib/database.js'
 
 const pendingProposals = new Map()
@@ -60,13 +60,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
 
   if (['aceptar', 'rechazar'].includes(command)) {
     const proposal = [...pendingProposals.values()].find(p => p.target === m.sender && p.chat === m.chat)
-    if (!proposal) {
-      const pendiente = pendienteDe(m.sender)
-      if (pendiente) {
-        return command === 'aceptar' ? pendiente.aceptar(conn, m, usedPrefix) : pendiente.rechazar(conn, m, usedPrefix)
-      }
-      return m.reply('_No tienes ninguna propuesta de pareja pendiente._ 🥺')
-    }
+    if (!proposal) return
 
     const clave = `${proposal.chat}:${proposal.proposer}`
     pendingProposals.delete(clave)
@@ -144,6 +138,6 @@ handler.before = async (m, { conn }) => {
   return true
 }
 
-handler.command = ['pareja', 'proponer', 'aceptar', 'rechazar', 'terminar', 'romper', 'mipareja', 'parejas', 'listaparejas']
+handler.command = ['pareja', 'proponer', 'terminar', 'romper', 'mipareja', 'parejas', 'listaparejas']
 
 export default handler
