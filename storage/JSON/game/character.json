@@ -42,7 +42,14 @@
     {"personaje": "Joker", "titulo": "Persona", "acepta": ["persona 5"], "imagen": "https://upload.wikimedia.org/wikipedia/en/f/f7/Joker_Persona.png"},
     {"personaje": "Diddy Kong", "titulo": "Donkey Kong", "imagen": "https://upload.wikimedia.org/wikipedia/en/c/cc/Diddy_Kong.png"},
     {"personaje": "Sackboy", "titulo": "LittleBigPlanet", "acepta": ["little big planet"], "imagen": "https://upload.wikimedia.org/wikipedia/en/1/19/SackboySony.png"},
-    {"personaje": "Claptrap", "titulo": "Borderlands", "imagen": "https://upload.wikimedia.org/wikipedia/en/7/73/Claptrap-render.png"}
+    {"personaje": "Claptrap", "titulo": "Borderlands", "imagen": "https://upload.wikimedia.org/wikipedia/en/7/73/Claptrap-render.png"},
+    {"personaje": "Link", "titulo": "The Legend of Zelda", "acepta": ["zelda"], "imagen": "https://upload.wikimedia.org/wikipedia/en/2/21/Link_of_the_Wild.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Jak", "titulo": "Jak and Daxter", "acepta": ["jak y daxter", "jak daxter"], "imagen": "https://upload.wikimedia.org/wikipedia/en/7/72/Jak_and_Daxter_PSASBR.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Chun-Li", "titulo": "Street Fighter", "imagen": "https://upload.wikimedia.org/wikipedia/en/5/53/Chun-Li.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Leon S. Kennedy", "titulo": "Resident Evil", "imagen": "https://upload.wikimedia.org/wikipedia/en/5/54/Leon_S._Kennedy.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Aloy", "titulo": "Horizon", "acepta": ["horizon zero dawn", "horizon forbidden west"], "imagen": "https://upload.wikimedia.org/wikipedia/en/b/b0/Aloy_%28Horizon_Zero_Dawn%29.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Tracer", "titulo": "Overwatch", "imagen": "https://upload.wikimedia.org/wikipedia/en/3/30/Tracer_Overwatch_2_portrait.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Frank West", "titulo": "Dead Rising", "imagen": "https://upload.wikimedia.org/wikipedia/en/5/58/Frank_West_%28Dead_Rising_Remake%29.webp?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"}
   ],
   "Anime": [
     {"personaje": "Sasuke Uchiha", "titulo": "Naruto", "acepta": ["naruto shippuden"], "imagen": "https://s4.anilist.co/file/anilistcdn/character/large/b13-SISLEw1oAD7a.png"},
@@ -106,7 +113,7 @@
     {"personaje": "Jack Sparrow", "titulo": "Piratas del Caribe", "acepta": ["pirates of the caribbean"], "imagen": "https://upload.wikimedia.org/wikipedia/commons/6/64/Johnny_Depp_as_Captain_Jack_Sparrow_in_Queensland%2C_Australia.jpg"},
     {"personaje": "Hermione Granger", "titulo": "Harry Potter", "imagen": "https://upload.wikimedia.org/wikipedia/en/d/d3/Hermione_Granger_poster.jpg"},
     {"personaje": "Dumbledore", "titulo": "Harry Potter", "imagen": "https://upload.wikimedia.org/wikipedia/en/e/e8/Dumbledore_-_Prisoner_of_Azkaban.jpg"},
-    {"personaje": "Gollum", "titulo": "El Señor de los Anillos", "acepta": ["senor de los anillos", "lord of the rings", "the lord of the rings", "el hobbit", "the hobbit", "lotr"], "imagen": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Gollum_%2814425300495%29_%28cropped%29.jpg"},
+    {"personaje": "Gollum", "titulo": "El Señor de los Anillos", "acepta": ["senor de los anillos", "lord of the rings", "the lord of the rings", "el hobbit", "the hobbit", "lotr"], "imagen": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Gollum_s_journey_commences_by_Frederic_Bennett_%28detail%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
     {"personaje": "Neo", "titulo": "Matrix", "acepta": ["the matrix"], "imagen": "https://upload.wikimedia.org/wikipedia/en/c/c6/NeoTheMatrix.jpg"},
     {"personaje": "Marty McFly", "titulo": "Volver al Futuro", "acepta": ["back to the future"], "imagen": "https://upload.wikimedia.org/wikipedia/en/d/d8/Michael_J._Fox_as_Marty_McFly_in_Back_to_the_Future%2C_1985.jpg"},
     {"personaje": "Doc Brown", "titulo": "Volver al Futuro", "acepta": ["back to the future"], "imagen": "https://upload.wikimedia.org/wikipedia/en/9/97/Doc_Brown.JPG"},
@@ -114,7 +121,7 @@
     {"personaje": "Jason Voorhees", "titulo": "Viernes 13", "acepta": ["friday the 13th", "viernes trece"], "imagen": "https://upload.wikimedia.org/wikipedia/en/f/f7/Jason_Voorhees_%28Ken_Kirzinger%29.jpg"},
     {"personaje": "Hannibal Lecter", "titulo": "El Silencio de los Inocentes", "acepta": ["silencio de los inocentes", "the silence of the lambs", "silence of the lambs", "hannibal"], "imagen": "https://upload.wikimedia.org/wikipedia/en/6/6e/Hannibal_Lecter_in_Silence_of_the_Lambs.jpg"},
     {"personaje": "Joker", "titulo": "Batman", "acepta": ["the dark knight", "el caballero de la noche", "caballero oscuro", "el caballero oscuro"], "imagen": "https://upload.wikimedia.org/wikipedia/en/5/5f/Batman_Three_Jokers.jpg"},
-    {"personaje": "Woody", "titulo": "Toy Story", "imagen": "https://upload.wikimedia.org/wikipedia/commons/0/03/Woody_at_Toy_Story_Land%2C_Hong_Kong.jpg"},
+    {"personaje": "Woody", "titulo": "Toy Story", "imagen": "https://upload.wikimedia.org/wikipedia/commons/0/03/Woody_at_Toy_Story_Land%2C_Hong_Kong.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
     {"personaje": "Buzz Lightyear", "titulo": "Toy Story", "imagen": "https://upload.wikimedia.org/wikipedia/commons/0/02/Buzz_Lightyear_sculpture_of_Toy_Story_Hotel_Shanghai_%28cropped%29.jpg"},
     {"personaje": "Elsa", "titulo": "Frozen", "imagen": "https://upload.wikimedia.org/wikipedia/en/5/5e/Elsa_from_Disney%27s_Frozen.png"},
     {"personaje": "Olaf", "titulo": "Frozen", "imagen": "https://upload.wikimedia.org/wikipedia/en/6/6d/Olaf_from_Disney%27s_Frozen.png"},
@@ -137,7 +144,15 @@
     {"personaje": "Thanos", "titulo": "Avengers", "acepta": ["los vengadores", "vengadores", "avengers endgame", "infinity war", "marvel"], "imagen": "https://upload.wikimedia.org/wikipedia/en/b/b7/Thanos_%28Infobox_image%29.png"},
     {"personaje": "Groot", "titulo": "Guardianes de la Galaxia", "acepta": ["guardianes de la galaxia", "guardians of the galaxy"], "imagen": "https://upload.wikimedia.org/wikipedia/en/3/3b/Groot.png"},
     {"personaje": "Hagrid", "titulo": "Harry Potter", "imagen": "https://upload.wikimedia.org/wikipedia/en/1/10/RubeusHagrid.jpg"},
-    {"personaje": "Han Solo", "titulo": "Star Wars", "acepta": ["la guerra de las galaxias", "guerra de las galaxias"], "imagen": "https://upload.wikimedia.org/wikipedia/en/c/c9/Han_Solo_with_Blaster.jpg"}
+    {"personaje": "Han Solo", "titulo": "Star Wars", "acepta": ["la guerra de las galaxias", "guerra de las galaxias"], "imagen": "https://upload.wikimedia.org/wikipedia/en/c/c9/Han_Solo_with_Blaster.jpg"},
+    {"personaje": "Voldemort", "titulo": "Harry Potter", "imagen": "https://upload.wikimedia.org/wikipedia/en/f/f2/Voldemort_in_Movie_1.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Gandalf", "titulo": "El Señor de los Anillos", "acepta": ["senor de los anillos", "lord of the rings", "the lord of the rings", "el hobbit", "the hobbit", "lotr"], "imagen": "https://upload.wikimedia.org/wikipedia/en/c/c3/BakshiGandalf.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Willy Wonka", "titulo": "Charlie y la Fábrica de Chocolate", "acepta": ["charlie y la fabrica de chocolate", "la fabrica de chocolate", "fabrica de chocolate", "charlie and the chocolate factory", "wonka"], "imagen": "https://upload.wikimedia.org/wikipedia/en/8/85/Gene_Wilder_as_Willy_Wonka.jpeg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Dorothy", "titulo": "El Mago de Oz", "acepta": ["mago de oz", "the wizard of oz", "wizard of oz"], "imagen": "https://upload.wikimedia.org/wikipedia/commons/9/98/The_Wizard_of_Oz_Judy_Garland_1939.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Frodo", "titulo": "El Señor de los Anillos", "acepta": ["senor de los anillos", "lord of the rings", "the lord of the rings", "el hobbit", "the hobbit", "lotr"], "imagen": "https://upload.wikimedia.org/wikipedia/en/4/4e/Elijah_Wood_as_Frodo_Baggins.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Ghostface", "titulo": "Scream", "acepta": ["grita antes de morir"], "imagen": "https://upload.wikimedia.org/wikipedia/en/7/74/Ghostface_costume_cutout_%28Scream_VI%29.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Jessica Rabbit", "titulo": "¿Quién engañó a Roger Rabbit?", "acepta": ["quien engano a roger rabbit", "roger rabbit", "who framed roger rabbit"], "imagen": "https://upload.wikimedia.org/wikipedia/en/7/78/Jessica_Rabbit_%28Who_Framed_Roger_Rabbit_character%29.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Legolas", "titulo": "El Señor de los Anillos", "acepta": ["senor de los anillos", "lord of the rings", "the lord of the rings", "el hobbit", "the hobbit", "lotr"], "imagen": "https://upload.wikimedia.org/wikipedia/en/2/2b/Legolas600ppx.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"}
   ],
   "Series": [
     {"personaje": "Walter White", "titulo": "Breaking Bad", "imagen": "https://upload.wikimedia.org/wikipedia/en/0/03/Walter_White_S5B.png"},
@@ -169,7 +184,9 @@
     {"personaje": "Jim Halpert", "titulo": "The Office", "acepta": ["office"], "imagen": "https://upload.wikimedia.org/wikipedia/en/7/7e/Jim-halpert.jpg"},
     {"personaje": "Kramer", "titulo": "Seinfeld", "imagen": "https://upload.wikimedia.org/wikipedia/en/b/b7/Cosmo_Kramer.jpg"},
     {"personaje": "Dale Cooper", "titulo": "Twin Peaks", "imagen": "https://upload.wikimedia.org/wikipedia/en/5/50/Agentdalecooper.jpg"},
-    {"personaje": "Fox Mulder", "titulo": "Los Expedientes X", "acepta": ["expedientes x", "the x files", "x files"], "imagen": "https://upload.wikimedia.org/wikipedia/en/6/60/Mulder2016.png"}
+    {"personaje": "Fox Mulder", "titulo": "Los Expedientes X", "acepta": ["expedientes x", "the x files", "x files"], "imagen": "https://upload.wikimedia.org/wikipedia/en/6/60/Mulder2016.png"},
+    {"personaje": "Michael Scott", "titulo": "The Office", "acepta": ["office"], "imagen": "https://upload.wikimedia.org/wikipedia/en/d/dc/MichaelScott.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Barney Stinson", "titulo": "How I Met Your Mother", "acepta": ["himym", "como conoci a tu madre"], "imagen": "https://upload.wikimedia.org/wikipedia/en/c/c4/Barney_Stinson_HIMYM.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"}
   ],
   "Caricaturas": [
     {"personaje": "Homero", "titulo": "Los Simpson", "acepta": ["the simpsons", "simpsons", "simpson"], "imagen": "https://upload.wikimedia.org/wikipedia/en/0/02/Homer_Simpson_2006.png"},
@@ -203,6 +220,10 @@
     {"personaje": "Fry", "titulo": "Futurama", "imagen": "https://upload.wikimedia.org/wikipedia/en/2/28/Philip_Fry.png"},
     {"personaje": "Ben Tennyson", "titulo": "Ben 10", "acepta": ["ben ten", "ben diez"], "imagen": "https://upload.wikimedia.org/wikipedia/en/b/bf/Ben_Tennyson.png"},
     {"personaje": "Rocko", "titulo": "La Vida Moderna de Rocko", "acepta": ["la vida moderna de rocko", "rocko s modern life", "rockos modern life"], "imagen": "https://upload.wikimedia.org/wikipedia/commons/9/99/Rocko_%28intro%29.png"},
-    {"personaje": "Starfire", "titulo": "Los Jóvenes Titanes", "acepta": ["jovenes titanes", "teen titans", "teen titans go"], "imagen": "https://upload.wikimedia.org/wikipedia/en/7/7e/Modern_Starfire_Teen_Titans.jpg"}
+    {"personaje": "Starfire", "titulo": "Los Jóvenes Titanes", "acepta": ["jovenes titanes", "teen titans", "teen titans go"], "imagen": "https://upload.wikimedia.org/wikipedia/en/7/7e/Modern_Starfire_Teen_Titans.jpg"},
+    {"personaje": "Mordecai", "titulo": "Un Show Más", "acepta": ["un show mas", "regular show"], "imagen": "https://upload.wikimedia.org/wikipedia/en/5/54/Mordecai_%28Regular_Show%29.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Timmy Turner", "titulo": "Los Padrinos Mágicos", "acepta": ["padrinos magicos", "the fairly oddparents", "fairly oddparents"], "imagen": "https://upload.wikimedia.org/wikipedia/commons/2/26/Timmy_Turner.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Bombón, Burbuja y Bellota", "titulo": "Las Chicas Superpoderosas", "acepta": ["chicas superpoderosas", "the powerpuff girls", "powerpuff girls"], "imagen": "https://upload.wikimedia.org/wikipedia/en/9/95/Powerpuff_girls_characters.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"},
+    {"personaje": "Marge", "titulo": "Los Simpson", "acepta": ["the simpsons", "simpsons", "simpson"], "imagen": "https://upload.wikimedia.org/wikipedia/en/0/0b/Marge_Simpson.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"}
   ]
 }
