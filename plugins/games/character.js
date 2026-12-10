@@ -23,13 +23,18 @@ const sinRelleno = t => t.replace(/^(creo que |pues |obvio |seguro |ya se )?(es 
 const huecos = titulo => titulo.split(' ').map(p => [...p].map((c, i) => i === 0 || !/[\p{L}\p{N}]/u.test(c) ? c : '_').join(' ')).join('   ')
 const temaDe = arg => Object.keys(temas).find(t => temas[t].alias.includes(limpiar(arg)))
 
+const difuminado = { inicio: 22, pista: 10 }
+
 async function prepararImagen(url) {
   const buffer = await getBuffer(url, { timeout: 20_000 })
-  return sharp(buffer, { density: 150 })
+  const { data: nitida, info } = await sharp(buffer, { density: 150 })
     .flatten({ background: '#ffffff' })
     .resize(720, 720, { fit: 'inside', withoutEnlargement: true })
     .jpeg({ quality: 88 })
-    .toBuffer()
+    .toBuffer({ resolveWithObject: true })
+  const escala = Math.max(info.width, info.height) / 720
+  const borrosa = nivel => sharp(nitida).blur(Math.max(1, nivel * escala)).jpeg({ quality: 85 }).toBuffer()
+  return { nitida, foto: await borrosa(difuminado.inicio), fotoPista: await borrosa(difuminado.pista) }
 }
 
 async function elegir(chat, tema) {
@@ -40,7 +45,7 @@ async function elegir(chat, tema) {
     const p = elegirSinRepetir(`personaje:${chat}:${cual}`, datos[cual] || [])
     if (!p?.imagen) continue
     try {
-      return { ...p, tema: cual, foto: await prepararImagen(p.imagen) }
+      return { ...p, tema: cual, ...await prepararImagen(p.imagen) }
     } catch (e) {
       console.error('❌ personaje:', p.personaje, e.message)
     }
@@ -53,7 +58,7 @@ const opciones = usedPrefix => `- _Elige un tema: ${Object.values(temas).map(t =
 let handler = async (m, { conn, args, usedPrefix }) => {
   const actual = activos.get(m.chat)
   if (actual) {
-    const enviado = await conn.sendMessage(m.chat, { image: actual.foto, caption: `- _Todavía nadie adivina, ¡respondan!_ ⏳${actual.pista ? '' : `\n- _Reacciona con ${emojiPista} para ver una pista._`}` }, { quoted: m })
+    const enviado = await conn.sendMessage(m.chat, { image: actual.pista ? actual.fotoPista : actual.foto, caption: `- _Todavía nadie adivina, ¡respondan!_ ⏳${actual.pista ? '' : `\n- _Reacciona con ${emojiPista} para ver una pista._`}` }, { quoted: m })
     if (enviado?.key?.id) actual.mensajes.add(enviado.key.id)
     return
   }
@@ -93,7 +98,7 @@ let handler = async (m, { conn, args, usedPrefix }) => {
   juego.timer = setTimeout(() => {
     if (activos.get(m.chat) !== juego) return
     activos.delete(m.chat)
-    m.reply(`- _¡Se acabó el tiempo! Nadie lo adivinó._ ⏰\n- _Era *${juego.personaje}* de *${juego.titulo}*._ ${emoji}`)
+    conn.sendMessage(m.chat, { image: juego.nitida, caption: `- _¡Se acabó el tiempo! Nadie lo adivinó._ ⏰\n- _Era *${juego.personaje}* de *${juego.titulo}*._ ${emoji}` }, { quoted: m }).catch(e => console.error('❌ personaje:', e.message))
   }, tiempoLimite)
   activos.set(m.chat, juego)
 }
@@ -105,7 +110,8 @@ handler.before = async (m, { conn, user }) => {
   if (m.mtype === 'reactionMessage') {
     if (!juego.mensajes.has(m.msg?.key?.id) || !m.msg?.text?.startsWith(emojiPista) || juego.pista) return false
     juego.pista = huecos(juego.titulo)
-    await conn.sendMessage(m.chat, { text: `- _Pista: *${juego.pista}*_ 💡\n- _El personaje es *${juego.personaje}*._ 👤\n- _Ahora el premio es de *${Math.floor(premioBase / 2)}* monedas._ 🪙` }, { quoted: juego.origen })
+    const enviado = await conn.sendMessage(m.chat, { image: juego.fotoPista, caption: `- _Pista: *${juego.pista}*_ 💡\n- _El personaje es *${juego.personaje}*._ 👤\n- _Ahora el premio es de *${Math.floor(premioBase / 2)}* monedas._ 🪙` }, { quoted: juego.origen })
+    if (enviado?.key?.id) juego.mensajes.add(enviado.key.id)
     return true
   }
 
@@ -128,7 +134,8 @@ handler.before = async (m, { conn, user }) => {
   }
 
   await conn.sendMessage(m.chat, {
-    text: `- _*¡${tag(m.sender)}* acertó! Era *${juego.personaje}* de *${juego.titulo}*._ 🎉\n${premio}`,
+    image: juego.nitida,
+    caption: `- _*¡${tag(m.sender)}* acertó! Era *${juego.personaje}* de *${juego.titulo}*._ 🎉\n${premio}`,
     mentions: [m.sender]
   }, { quoted: m })
   return true
