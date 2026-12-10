@@ -1,4 +1,4 @@
-import { getTarget, tag, pendienteDe } from '../../lib/simple.js'
+import { getTarget, tag, pendienteDe, respondedorDeMensaje } from '../../lib/simple.js'
 import { parejasDe } from '../../lib/database.js'
 
 const pendingProposals = new Map()
@@ -37,7 +37,8 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     }
 
     const clave = `${m.chat}:${m.sender}`
-    pendingProposals.set(clave, { proposer: m.sender, target, chat: m.chat, timestamp: Date.now() })
+    const propuesta = { proposer: m.sender, target, chat: m.chat, timestamp: Date.now() }
+    pendingProposals.set(clave, propuesta)
 
     const proposer = tag(m.sender)
     const targetTag = tag(target)
@@ -49,10 +50,12 @@ let handler = async (m, { conn, usedPrefix, command }) => {
       }
     }, tiempoPropuesta)
 
-    return m.reply(
-      `_*${proposer}* le propuso a ${targetTag} ser su pareja._ 💕\n\n_*${targetTag}*, tienes 1 minuto para aceptar con *${usedPrefix}aceptar* o rechazar con *${usedPrefix}rechazar*._`,
+    const enviado = await m.reply(
+      `_*${proposer}* le propuso a ${targetTag} ser su pareja._ 💕\n\n_*${targetTag}*, tienes 1 minuto para responder a este mensaje con *aceptar* o *rechazar*._`,
       { mentions: [m.sender, target] }
     )
+    propuesta.mensaje = enviado?.key?.id
+    return enviado
   }
 
   if (['aceptar', 'rechazar'].includes(command)) {
@@ -122,6 +125,23 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     return m.reply(`_Tu pareja en este grupo es ${tag(miPareja)}._ 💕`, { mentions: [miPareja] })
   }
   return m.reply('_No tienes pareja en este grupo, perdedor._ 😹')
+}
+
+const respuestas = { aceptar: 'aceptar', acepto: 'aceptar', rechazar: 'rechazar', rechazo: 'rechazar' }
+
+handler.before = async (m, { conn }) => {
+  const command = respuestas[String(m.text || '').trim().toLowerCase().replace(/[^a-z]/g, '')]
+  const id = m.quoted?.key?.id
+  if (!command || !id || !m.quoted.key.fromMe) return false
+  const usedPrefix = global.config.prefixes[0]
+  if ([...pendingProposals.values()].some(p => p.target === m.sender && p.chat === m.chat && p.mensaje === id)) {
+    await handler(m, { conn, usedPrefix, command })
+    return true
+  }
+  const respondedor = respondedorDeMensaje(m.sender, id)
+  if (!respondedor) return false
+  await respondedor[command](conn, m, usedPrefix)
+  return true
 }
 
 handler.command = ['pareja', 'proponer', 'aceptar', 'rechazar', 'terminar', 'romper', 'mipareja', 'parejas', 'listaparejas']
