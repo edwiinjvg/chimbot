@@ -32,7 +32,7 @@ casino: [' 🎰 *「 CASINO 」* 🎰', [
 'slot', 'raspadita', 'ruleta', 'dados', 'cf', 'ppt', 'cf *@user*', 'dados *@user*', 'ppt *@user*'
 ]],
 juegos: [' 🎮 *「 JUEGOS 」* 🎮', [
-'acertijo', 'trivia', 'impostor', 'cancion', 'pelicula', 'bandera', 'mates (opciones)', 'ahorcado (opciones)', 'akinator', 'ttt (opciones)', 'verdad *@user*', 'reto *@user*', 'vor *@user*', 'chiste', 'poema', 'frase',
+'acertijo', 'trivia', 'impostor', 'cancion', 'pelicula', 'personaje (opciones)', 'bandera', 'mates (opciones)', 'ahorcado (opciones)', 'akinator', 'ttt (opciones)', 'verdad *@user*', 'reto *@user*', 'vor *@user*', 'chiste', 'poema', 'frase',
 'sorteo *<objeto>*', 'top *<texto>*', 'dox *@user*', 'meme', 'ppcouple', 'cr7', 'messi'
 ]],
 porcentajes: [' 📊 *「 PORCENTAJES 」* 📊', [
@@ -58,7 +58,7 @@ descargas: [` ⬇️ *「 DESCARGAS 」* ⬇️ (💎 ${precios.descarga})`, [
 ]],
 buscadores: [' 🔎 *「 BUSCADORES 」* 🔎', [
 'letra *<canción>*', 'wiki *<texto>*', 'google *<texto>*', 'clima *<ciudad>*', 'imagen *<texto>*', 'pin *<texto>*', 'ytsearch *<texto>*',
-'anime *<nombre>*', 'personaje *<nombre>*', 'stalk *<red> <usuario>*'
+'anime *<nombre>*', 'pj *<nombre>*', 'stalk *<red> <usuario>*'
 ]],
 efectos: [' 🎨 *「 EFECTOS 」* 🎨', [
 'simp *@user*', 'horny *@user*', 'wasted *@user*', 'carcel *@user*', 'passed *@user*', 'comunista *@user*', 'triggered *@user*',
