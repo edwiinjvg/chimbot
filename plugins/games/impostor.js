@@ -43,6 +43,12 @@ function barajar(lista) {
   return lista
 }
 
+function categoriaDe(palabra) {
+  const datos = leerDatos('game/impostor', {})
+  const opciones = Object.keys(datos).filter(k => datos[k]?.includes(palabra))
+  return opciones[Math.floor(Math.random() * opciones.length)] || null
+}
+
 function todasLasPalabras() {
   const datos = leerDatos('game/impostor', {})
   return [...new Set(Object.values(datos).flat().filter(Boolean))]
@@ -122,7 +128,7 @@ const panel = (usedPrefix, command) => `${caja(' 🕵️ *「 IMPOSTOR 」* 🕵
 const orden = p => p.vivos.map((j, i) => `- _${i + 1}. ${tag(j)}_`).join('\n')
 
 const tuPalabra = (p, jugador) => esImpostor(p, jugador)
-  ? '- _*¡Eres el impostor!* No sabes la palabra._ 🕵️'
+  ? `- _*¡Eres el impostor!* No sabes la palabra${p.categoria ? `, pero es de la categoría *${p.categoria}*` : ''}._ 🕵️`
   : `- _Tu palabra es *${p.palabra}*._ 🤫`
 
 function resumen(p) {
@@ -388,6 +394,7 @@ async function empezar(conn, m, p, usedPrefix, command, { isAdmin, isOwner }) {
 
   barajar(p.jugadores)
   p.palabra = palabra
+  p.categoria = categoriaDe(palabra)
   p.vivos = [...p.jugadores]
   p.impostores = barajar([...p.jugadores]).slice(0, cantidadImpostores(p.jugadores.length))
   const n = p.impostores.length
