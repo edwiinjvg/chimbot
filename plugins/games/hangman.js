@@ -8,11 +8,11 @@ const activos = new Map()
 
 const ancho = 1000
 const alto = 620
-const fondo = '#1f3d2e'
-const tiza = '#f2f2ea'
-const gris = '#b9c8bd'
-const rojo = '#ff6b6b'
-const verde = '#7ee08a'
+const fondo = '#ffffff'
+const tiza = '#222222'
+const gris = '#6b6b6b'
+const rojo = '#e03131'
+const verde = '#2f9e44'
 const fuente = 'Arial, Helvetica, sans-serif'
 
 const normalizar = t => String(t).toLowerCase().trim().replace(/ñ/g, '\u0000')
@@ -101,7 +101,7 @@ async function imagen(j) {
   const estado = gano ? texto(410, 185, '¡GANASTE!', 40, verde) : perdio ? texto(410, 185, '¡AHORCADO!', 40, rojo) : ''
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}">` +
     `<rect width="${ancho}" height="${alto}" fill="${fondo}"/>` +
-    `<rect x="16" y="16" width="${ancho - 32}" height="${alto - 32}" rx="18" fill="none" stroke="#8b5a2b" stroke-width="14"/>` +
+    `<rect x="16" y="16" width="${ancho - 32}" height="${alto - 32}" rx="18" fill="none" stroke="#d5d8dc" stroke-width="14"/>` +
     texto(410, 105, 'AHORCADO', 44, tiza) + vidas +
     `<text x="410" y="140" font-family="${fuente}" font-size="26" fill="${gris}">${esc(j.categoria.nombre)} · ${j.errores}/${maxErrores} fallos</text>` +
     estado + svgMuneco(j.errores) + svgPalabra(j) +
