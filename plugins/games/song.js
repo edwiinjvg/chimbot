@@ -11,7 +11,7 @@ import { economia } from '../../lib/economy.js'
 
 const run = promisify(execFile)
 
-const tiempoLimite = 60 * 1000
+const tiempoLimite = 30 * 1000
 const segundosClip = 15
 const emojiPista = '👍'
 
@@ -90,13 +90,12 @@ let handler = async (m, { conn }) => {
   const juego = { cancion, respuestas: [cancion.titulo, ...(cancion.acepta || [])].map(limpiar), pista: false, mensajes: new Set(), origen: m }
   activos.set(m.chat, juego)
 
+  const audio = await conn.sendMessage(m.chat, { audio: clip, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
   juego.timer = setTimeout(() => {
     if (activos.get(m.chat) !== juego) return
     activos.delete(m.chat)
     m.reply(`- _¡Se acabó el tiempo! Nadie la adivinó._ ⏰\n- _Era *${cancion.titulo}* de *${cancion.artista}*._ 🎵`)
   }, tiempoLimite)
-
-  const audio = await conn.sendMessage(m.chat, { audio: clip, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
   const texto = await m.reply(`_¿Qué canción es?_ 🎵\n\n- _Tienen *${tiempoLimite / 1000}* segundos._ ⏳\n- _Premio: *${premio}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`)
   for (const enviado of [audio, texto]) if (enviado?.key?.id) juego.mensajes.add(enviado.key.id)
 }

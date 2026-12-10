@@ -1,0 +1,86 @@
+{
+  "animales": {
+    "nombre": "Animales",
+    "emoji": "🐾",
+    "palabras": [
+      "perro", "gato", "elefante", "jirafa", "cocodrilo", "tiburón", "delfín", "ballena", "pingüino", "canguro",
+      "murciélago", "mariposa", "hormiga", "araña", "serpiente", "tortuga", "conejo", "caballo", "burro", "vaca",
+      "gallina", "pato", "loro", "águila", "búho", "lobo", "zorro", "oso", "panda", "tigre",
+      "león", "leopardo", "rinoceronte", "hipopótamo", "camello", "mono", "gorila", "ardilla", "ratón", "hámster",
+      "pulpo", "medusa", "cangrejo", "camarón", "caracol", "lagartija", "iguana", "flamenco", "pavo real", "colibrí",
+      "abeja", "mosquito", "cucaracha", "chigüiro", "oso perezoso", "armadillo", "tucán", "cóndor", "zancudo", "luciérnaga"
+    ]
+  },
+  "comida": {
+    "nombre": "Comida",
+    "emoji": "🍔",
+    "palabras": [
+      "hamburguesa", "pizza", "perro caliente", "empanada", "arepa", "sancocho", "bandeja paisa", "arroz con pollo", "patacón", "buñuelo",
+      "tamal", "lasaña", "espagueti", "sushi", "taco", "burrito", "ensalada", "sopa", "chocolate", "helado",
+      "galleta", "torta", "pastel", "flan", "gelatina", "palomitas", "papas fritas", "salchicha", "chorizo", "morcilla",
+      "queso", "mantequilla", "aguacate", "plátano", "mango", "piña", "sandía", "fresa", "manzana", "naranja",
+      "limonada", "jugo de mora", "café", "aguapanela", "pandebono", "almojábana", "mojarra frita", "ceviche", "chicharrón", "lentejas",
+      "huevo frito", "cereal", "yogur", "panqueque", "waffle", "nachos", "quesadilla", "costillas", "alitas", "mazorca"
+    ]
+  },
+  "paises": {
+    "nombre": "Países",
+    "emoji": "🌎",
+    "palabras": [
+      "Colombia", "Venezuela", "Argentina", "Brasil", "México", "Perú", "Chile", "Ecuador", "Uruguay", "Paraguay",
+      "Bolivia", "Panamá", "Costa Rica", "Cuba", "Puerto Rico", "República Dominicana", "Guatemala", "Honduras", "Nicaragua", "El Salvador",
+      "Estados Unidos", "Canadá", "España", "Portugal", "Francia", "Italia", "Alemania", "Inglaterra", "Irlanda", "Holanda",
+      "Bélgica", "Suiza", "Suecia", "Noruega", "Dinamarca", "Finlandia", "Polonia", "Rusia", "Ucrania", "Grecia",
+      "Turquía", "Egipto", "Marruecos", "Nigeria", "Sudáfrica", "Japón", "China", "Corea del Sur", "India", "Tailandia",
+      "Vietnam", "Filipinas", "Indonesia", "Australia", "Nueva Zelanda", "Arabia Saudita", "Catar", "Israel", "Jamaica", "Haití"
+    ]
+  },
+  "futbol": {
+    "nombre": "Fútbol",
+    "emoji": "⚽",
+    "palabras": [
+      "Messi", "Cristiano Ronaldo", "Neymar", "Mbappé", "Haaland", "James Rodríguez", "Falcao", "Luis Díaz", "Valderrama", "Higuita",
+      "Maradona", "Pelé", "Ronaldinho", "Zidane", "Beckham", "Iniesta", "Xavi", "Ibrahimović", "Lewandowski", "Modrić",
+      "Vinícius", "Bellingham", "Salah", "Kane", "Benzema", "Suárez", "Cavani", "Buffon", "Casillas", "Ramos",
+      "Real Madrid", "Barcelona", "Manchester United", "Liverpool", "Chelsea", "Arsenal", "Juventus", "Bayern Múnich", "Boca Juniors", "River Plate",
+      "Atlético Nacional", "Millonarios", "América de Cali", "Junior", "Santa Fe", "Inter Miami", "Paris Saint Germain", "Atlético de Madrid", "Manchester City", "Milan",
+      "Mundial", "Champions League", "Copa América", "Balón de Oro", "penalti", "fuera de juego", "tiro libre", "tarjeta roja", "portero", "chilena"
+    ]
+  },
+  "anime": {
+    "nombre": "Anime",
+    "emoji": "🌸",
+    "palabras": [
+      "Naruto", "Sasuke", "Kakashi", "Itachi", "Hinata", "Madara", "Goku", "Vegeta", "Bulma", "Broly",
+      "Luffy", "Zoro", "Sanji", "Nami", "Chopper", "Shanks", "Eren", "Mikasa", "Levi", "Armin",
+      "Gojo", "Sukuna", "Itadori", "Megumi", "Tanjiro", "Nezuko", "Zenitsu", "Inosuke", "Rengoku", "Light Yagami",
+      "Ryuk", "Edward Elric", "Gon", "Killua", "Hisoka", "Saitama", "Genos", "Anya", "Makima", "Denji",
+      "Kaneki", "Guts", "Griffith", "Asuka", "Shinji", "Jotaro", "Dio", "Giorno", "Pikachu", "Doraemon",
+      "One Piece", "Dragon Ball", "Death Note", "Attack on Titan", "Demon Slayer", "Jujutsu Kaisen", "Evangelion", "Chainsaw Man", "Spy x Family", "Tokyo Ghoul"
+    ]
+  },
+  "objetos": {
+    "nombre": "Objetos",
+    "emoji": "📦",
+    "palabras": [
+      "celular", "computador", "televisor", "nevera", "lavadora", "microondas", "licuadora", "ventilador", "audífonos", "cargador",
+      "control remoto", "lámpara", "almohada", "cobija", "colchón", "espejo", "cepillo de dientes", "peine", "toalla", "jabón",
+      "sombrilla", "mochila", "billetera", "llaves", "reloj", "gafas", "zapatos", "chanclas", "camiseta", "pantalón",
+      "cuaderno", "lápiz", "borrador", "tijeras", "regla", "calculadora", "guitarra", "acordeón", "tambor", "maraca",
+      "bicicleta", "patineta", "balón", "raqueta", "cámara", "parlante", "teclado", "impresora", "silla", "escritorio",
+      "olla", "sartén", "cuchara", "tenedor", "cuchillo", "vaso", "taza", "botella", "nevera portátil", "hamaca"
+    ]
+  },
+  "profesiones": {
+    "nombre": "Profesiones",
+    "emoji": "👷",
+    "palabras": [
+      "médico", "enfermera", "abogado", "ingeniero", "arquitecto", "profesor", "policía", "bombero", "soldado", "piloto",
+      "azafata", "cocinero", "mesero", "panadero", "carnicero", "peluquero", "barbero", "mecánico", "electricista", "plomero",
+      "carpintero", "albañil", "pintor", "fotógrafo", "periodista", "locutor", "actor", "cantante", "músico", "bailarín",
+      "futbolista", "árbitro", "entrenador", "veterinario", "dentista", "psicólogo", "farmaceuta", "científico", "astronauta", "programador",
+      "diseñador", "youtuber", "streamer", "contador", "secretaria", "vendedor", "cajero", "taxista", "conductor", "repartidor",
+      "agricultor", "pescador", "ganadero", "jardinero", "celador", "detective", "juez", "alcalde", "presidente", "payaso"
+    ]
+  }
+}
