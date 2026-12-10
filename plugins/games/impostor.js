@@ -100,9 +100,9 @@ const aTodos = (conn, p, texto, extra = []) => Promise.all([...p.vivos, ...extra
 function sala(p, encabezado = '') {
   const llena = p.jugadores.length >= maximo
   const pie = llena
-    ? [`_Sala llena, ${tag(p.creador)} arranca con *${p.usedPrefix + p.command} empezar* o respondiendo *empezar*._`]
+    ? [`_Sala llena, ${tag(p.creador)} la arranca respondiendo *empezar* a este mensaje._`]
     : [`_Únete con *${p.usedPrefix + p.command}* o respondiendo *unirme* a este mensaje, pueden jugar de ${minimo} a ${maximo}._`]
-  if (!llena && p.jugadores.length >= minimo) pie.push(`_${tag(p.creador)} la arranca con *${p.usedPrefix + p.command} empezar* o respondiendo *empezar*._`)
+  if (!llena && p.jugadores.length >= minimo) pie.push(`_${tag(p.creador)} la arranca respondiendo *empezar* a este mensaje._`)
   if (p.jugadores.length >= minimo) pie.push(`_Con ${p.jugadores.length} jugadores habría ${impostoresTexto(cantidadImpostores(p.jugadores.length))}._ 🕵️`)
   pie.push('_Las palabras les llegan por privado y desde allá se juega._')
   const partes = [
@@ -115,7 +115,6 @@ function sala(p, encabezado = '') {
 
 const panel = (usedPrefix, command) => `${caja(' 🕵️ *「 IMPOSTOR 」* 🕵️', [
   ` _${usedPrefix + command} → abrir la sala o unirte._`,
-  ` _${usedPrefix + command} empezar → arrancar la partida._`,
   ` _${usedPrefix + command} palabra → te recuerdo tu palabra._`,
   ` _${usedPrefix + command} salir → salirte._`,
   ` _${usedPrefix + command} terminar → cancelarla._`
@@ -522,7 +521,6 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
 
   const p = partidas.get(m.chat)
   if (palabras.ayuda.includes(op)) return m.reply(panel(usedPrefix, command))
-  if (palabras.empezar.includes(op)) return empezar(conn, m, p, usedPrefix, command, { isAdmin, isOwner })
   if (palabras.terminar.includes(op)) return terminar(conn, m, p, { isAdmin, isOwner })
   if (palabras.salir.includes(op)) return suya ? salir(conn, m, suya, jugador) : m.reply('_¡No estás en ninguna partida del impostor!_')
   if (palabras.palabra.includes(op)) {

@@ -1,7 +1,7 @@
 import { rand } from '../../lib/simple.js'
 import { sendResult, enEspera } from '../../lib/helpers/media.js'
 import { caja, lineaResultado, lineaSaldo } from '../../lib/helpers/caja.js'
-import { buscarRival, retar } from '../../lib/pvp.js'
+import { buscarRival, retar, elegir, estaEligiendo } from '../../lib/pvp.js'
 import { economia } from '../../lib/economy.js'
 
 const apuestaMinima = economia.apuestaMinima
@@ -130,6 +130,16 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
 
   await m.react(emojiJuego[cmd])
   return sendResult(conn, m, gif, corto, { wait: esperaGif[cmd], fallback: completo })
+}
+
+const manos = { piedra: 'piedra', papel: 'papel', tijera: 'tijera', tijeras: 'tijera' }
+
+handler.before = async (m, { conn }) => {
+  if (m.isGroup || m.fromMe || !m.text) return false
+  const mano = manos[m.text.trim().toLowerCase().replace(/[^a-z]/g, '')]
+  if (!mano || !estaEligiendo(m.sender)) return false
+  await elegir(conn, m, mano)
+  return true
 }
 
 handler.command = Object.keys(aliasJuegos)

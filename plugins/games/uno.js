@@ -142,9 +142,10 @@ async function privado(conn, p, jugador, texto) {
 function sala(p, encabezado = '') {
   const llena = p.jugadores.length >= maximo
   const pie = llena
-    ? [`_Sala llena, ${tag(p.creador)} arranca con *${p.usedPrefix + p.command} empezar* o respondiendo *empezar*._`, '_Las cartas les llegan por privado y desde allá se juega._']
+    ? [`_Sala llena, ${tag(p.creador)} la arranca respondiendo *empezar* a este mensaje._`, '_Las cartas les llegan por privado y desde allá se juega._']
     : [`_Únete con *${p.usedPrefix + p.command}* o respondiendo *unirme* a este mensaje, pueden jugar de ${minimo} a ${maximo}._`]
-  if (p.jugadores.length === 1) pie.push(`_${tag(p.creador)} la arranca con *${p.usedPrefix + p.command} empezar* o respondiendo *empezar*._`, '_Las cartas les llegan por privado y desde allá se juega._')
+  if (!llena) pie.push(`_${tag(p.creador)} la arranca respondiendo *empezar* a este mensaje._`)
+  if (p.jugadores.length === 1) pie.push('_Las cartas les llegan por privado y desde allá se juega._')
   if (p.apuesta) pie.push(`_Apuesta: *${p.apuesta}* monedas cada uno, el que gane se lleva el pozo (*${p.pozo}* hasta ahora)._ 💰`)
   else if (p.jugadores.length === 1) pie.push(`_Sala sin apuesta: el que gane se lleva *${economia.uno.monedasPorJugador}* monedas por jugador. Para apostar, ábrela con *${p.usedPrefix + p.command} <monedas>* (mínimo *${economia.uno.apuestaMinima}*)._ 💰`)
   const guion = pie.length > 1 ? '- ' : ''
@@ -169,7 +170,6 @@ function mesa(p) {
 const panel = (usedPrefix, command) => `${caja(' 🎴 *「 UNO 」* 🎴', [
   ` _${usedPrefix + command} → abrir la sala o unirte._`,
   ` _${usedPrefix + command} 500 → abrir una sala apostando 500._`,
-  ` _${usedPrefix + command} empezar → arrancar la partida._`,
   ` _${usedPrefix + command} mesa → ver cómo va._`,
   ` _${usedPrefix + command} cartas → te mando tus cartas._`,
   ` _${usedPrefix + command} salir → salirte._`,
@@ -557,7 +557,6 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
 
   const p = partidas.get(m.chat)
   if (palabras.ayuda.includes(op)) return m.reply(panel(usedPrefix, command))
-  if (palabras.empezar.includes(op)) return empezar(conn, m, p, usedPrefix, command, { isAdmin, isOwner })
   if (palabras.terminar.includes(op)) return terminar(conn, m, p, { isAdmin, isOwner })
   if (palabras.salir.includes(op)) return suya ? salir(conn, m, suya, jugador) : m.reply('_¡No estás en ninguna partida de UNO!_')
   if (palabras.cartas.includes(op)) {
