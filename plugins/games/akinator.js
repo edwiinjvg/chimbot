@@ -2,7 +2,7 @@ import { getJson, claveLolhuman } from '../../lib/helpers/http.js'
 import { tag } from '../../lib/simple.js'
 
 const api = 'https://api.lolhuman.xyz/api/akinator'
-const inactividad = 3 * 60 * 1000
+const inactividad = 60 * 1000
 const maxPreguntas = 80
 const maxIntentos = 3
 const maxIntentosIA = 2

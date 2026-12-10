@@ -1,7 +1,7 @@
 import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
 import { economia } from '../../lib/economy.js'
 
-const tiempoLimite = 45 * 1000
+const tiempoLimite = 30 * 1000
 const premioBase = economia.bandera.monedas
 const emojiPista = '👍'
 const activos = new Map()

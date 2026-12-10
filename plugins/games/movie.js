@@ -1,7 +1,7 @@
 import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
 import { economia } from '../../lib/economy.js'
 
-const tiempoLimite = 60 * 1000
+const tiempoLimite = 45 * 1000
 const premioBase = economia.pelicula.monedas
 
 const limpiar = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')

@@ -3,7 +3,7 @@ import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
 import { economia } from '../../lib/economy.js'
 
 const maxErrores = 6
-const inactividad = 5 * 60 * 1000
+const inactividad = 60 * 1000
 const activos = new Map()
 
 const ancho = 1000
