@@ -3,7 +3,7 @@ import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
 import { getBuffer } from '../../lib/helpers/http.js'
 import { economia } from '../../lib/economy.js'
 
-const tiempoLimite = 60 * 1000
+const tiempoLimite = 45 * 1000
 const premioBase = economia.personaje.monedas
 const emojiPista = '👍'
 const activos = new Map()
