@@ -17,7 +17,8 @@ const emojiPista = '👍'
 
 const limpiar = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
-const contiene = (texto, buscado) => ` ${limpiar(texto)} `.includes(` ${limpiar(buscado)} `)
+const huecos = titulo => titulo.split(' ').map(p => [...p].map((c, i) => i === 0 || !/[\p{L}\p{N}]/u.test(c) ? c : '_').join(' ')).join('   ')
+const contiene =(texto, buscado) => ` ${limpiar(texto)} `.includes(` ${limpiar(buscado)} `)
 
 const activos = new Map()
 const preparando = new Set()
@@ -107,7 +108,7 @@ handler.before = async (m, { conn, user }) => {
   if (m.mtype === 'reactionMessage') {
     if (!juego.mensajes.has(m.msg?.key?.id) || !m.msg?.text?.startsWith(emojiPista) || juego.pista) return false
     juego.pista = true
-    await conn.sendMessage(m.chat, { text: `- _Pista: es de *${juego.cancion.artista}*._ 💡\n- _Ahora el premio es de *${Math.floor(economia.cancion.monedas / 2)}* monedas._ 🪙` }, { quoted: juego.origen })
+    await conn.sendMessage(m.chat, { text: `- _Pista: *${huecos(juego.cancion.titulo)}*_ 💡\n- _Género: *${juego.cancion.genero}*._ 🎶\n- _Ahora el premio es de *${Math.floor(economia.cancion.monedas / 2)}* monedas._ 🪙` }, { quoted: juego.origen })
     return true
   }
 
