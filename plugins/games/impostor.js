@@ -132,7 +132,7 @@ const tuPalabra = (p, jugador) => esImpostor(p, jugador)
   : `- _Tu palabra es *${p.palabra}*._ 🤫`
 
 function resumen(p) {
-  return p.vivos.map((j, i) => {
+  return (p.desempate || p.vivos).map((j, i) => {
     const dichas = p.pistas[j]?.length ? p.pistas[j].join(', ') : 'nada'
     return `- _*${i + 1}.* ${tag(j)}: ${dichas}_`
   }).join('\n')
@@ -190,6 +190,7 @@ function nuevaRonda(conn, p, lineas) {
   p.ronda++
   p.turno = 0
   p.votos = {}
+  p.desempate = null
   const extra = [
     p.ronda === 1 ? '- _*Empieza la ronda 1.*_ 🔁' : `- _*Empieza la ronda ${p.ronda}.* ${quedan(p)}_ 🔁`,
     '',
@@ -233,6 +234,7 @@ function votacion(conn, p, lineas = [], autor = null) {
   p.estado = 'votacion'
   p.votos = {}
   p.cambiaron = []
+  p.desempate = null
   reloj(p, economia.impostor.voto, () => contar(conn, p))
   return aTodos(conn, p, j => [
     ...sinDijo(lineas, j, autor),
@@ -246,7 +248,7 @@ function votacion(conn, p, lineas = [], autor = null) {
 }
 
 async function votar(conn, m, p, jugador, texto) {
-  const elegido = p.vivos[Number(limpiar(texto)) - 1]
+  const elegido = (p.desempate || p.vivos)[Number(limpiar(texto)) - 1]
   if (!/^\d{1,2}$/.test(limpiar(texto)) || !elegido) return false
   if (elegido === jugador) {
     await m.reply('_No puedes votarte a ti mismo._')
@@ -284,13 +286,38 @@ function contar(conn, p) {
   if (p.estado !== 'votacion') return
   const votos = conteo(p)
   const detalle = votos.length ? `\n- _Votos: ${enLista(votos.map(([j, n]) => `*${tag(j)}* ${n}`))}._` : ''
-  if (!votos.length || (votos[1] && votos[1][1] === votos[0][1])) {
-    const motivo = votos.length ? '- _Hubo empate, nadie sale esta ronda._ 🤝' : '- _Nadie votó, nadie sale esta ronda._ 🤷'
-    return nuevaRonda(conn, p, [motivo + detalle, ''])
+  if (!votos.length) return nuevaRonda(conn, p, ['- _Nadie votó, nadie sale esta ronda._ 🤷', ''])
+  const empatados = votos.filter(([, n]) => n === votos[0][1]).map(([j]) => j)
+  if (empatados.length > 1 && !p.desempate) return desempate(conn, p, empatados, detalle)
+  if (empatados.length > 1) {
+    const elegido = empatados[Math.floor(Math.random() * empatados.length)]
+    return expulsar(conn, p, elegido, `- _Volvieron a empatar, así que la suerte eligió a *${tag(elegido)}*... ${esImpostor(p, elegido) ? '*¡y era impostor!*_ 😱' : 'y era inocente._ 😬'}${detalle}`, '- _Empataron otra vez y la suerte te sacó de la partida._ 🎲')
   }
   const [elegido, n] = votos[0]
+  return expulsar(conn, p, elegido, `- _Sacaron a *${tag(elegido)}* con *${n}* voto${n === 1 ? '' : 's'}... ${esImpostor(p, elegido) ? '*¡y era impostor!*_ 😱' : 'y era inocente._ 😬'}${detalle}`, `- _Te sacaron de la partida con *${n}* voto${n === 1 ? '' : 's'}._ 🚪`)
+}
+
+function expulsar(conn, p, elegido, aviso, propio) {
+  p.desempate = null
   p.historial.push(elegido)
-  return sacar(conn, p, elegido, `- _Sacaron a *${tag(elegido)}* con *${n}* voto${n === 1 ? '' : 's'}... ${esImpostor(p, elegido) ? '*¡y era impostor!*_ 😱' : 'y era inocente._ 😬'}${detalle}`, true, `- _Te sacaron de la partida con *${n}* voto${n === 1 ? '' : 's'}._ 🚪`)
+  return sacar(conn, p, elegido, aviso, true, propio)
+}
+
+function desempate(conn, p, empatados, detalle) {
+  p.votos = {}
+  p.cambiaron = []
+  p.desempate = empatados
+  reloj(p, economia.impostor.voto, () => contar(conn, p))
+  return aTodos(conn, p, [
+    `- _Hubo empate entre ${enLista(empatados.map(j => `*${tag(j)}*`))}._ 🤝${detalle}`,
+    '- _*¡Desempate!* Sin más pistas, voten solo entre ellos._ ⚖️',
+    '',
+    resumen(p),
+    '',
+    '- _Escribe el número de quien quieras sacar._',
+    '- _Si vuelven a empatar, la suerte decide._ 🎲',
+    `- _Tienen *${tiempoTexto(economia.impostor.voto)}* para votar._ ⏳`
+  ].join('\n'))
 }
 
 const alGrupo = '- _Cuando termine la partida, el resultado sale en el grupo._ 📊'
@@ -308,6 +335,10 @@ async function sacar(conn, p, jugador, aviso, porVoto = false, propio = null) {
   if (propio) await privado(conn, p, jugador, `${propio}\n${alGrupo}`)
 
   if (porVoto) return nuevaRonda(conn, p, [aviso, ''])
+  if (p.desempate) {
+    p.desempate = p.desempate.filter(j => j !== jugador)
+    if (p.desempate.length < 2) return nuevaRonda(conn, p, [aviso, ''])
+  }
   if (p.estado === 'votacion') {
     if (p.vivos.every(j => p.votos[j])) return contar(conn, p)
     return aTodos(conn, p, [aviso, '', resumen(p), '', '- _Sigue la votación, escribe el número de quien quieras sacar._ 🗳️'].join('\n'))
