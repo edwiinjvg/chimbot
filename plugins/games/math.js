@@ -40,7 +40,7 @@ const nivelDe = texto => {
   return t ? null : 'normal'
 }
 
-const textoCuenta = j => `🧮 *¿Cuánto es?* 🧮\n\n*${j.cuenta}*\n\n- _Nivel: *${nombres[j.nivel]}*._ 📊\n- _Tienen *${tiempos[j.nivel]}* segundos para responder._ ⏳\n- _Premio: *${economia.mates[j.nivel]}* monedas._ 🪙`
+const textoCuenta = j => ` *¿Cuánto es?* 🧮\n\n*${j.cuenta}*\n\n- _Nivel: *${nombres[j.nivel]}*._ 📊\n- _Tienen *${tiempos[j.nivel]}* segundos para responder._ ⏳\n- _Premio: *${economia.mates[j.nivel]}* monedas._ 🪙`
 
 let handler = async (m, { text, usedPrefix, command }) => {
   const actual = activos.get(m.chat)

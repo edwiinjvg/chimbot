@@ -32,7 +32,7 @@ let handler = async (m, { conn }) => {
   try {
     const enviado = await conn.sendMessage(m.chat, {
       image: { url: imagen(pais.codigo) },
-      caption: `🚩 *¿De qué país es esta bandera?* 🚩\n\n- _Tienen *${tiempoLimite / 1000}* segundos para responder._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`
+      caption: `*¿De qué país es esta bandera?* 🚩\n\n- _Tienen *${tiempoLimite / 1000}* segundos para responder._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`
     }, { quoted: m })
     if (enviado?.key?.id) juego.mensajes.add(enviado.key.id)
   } catch (e) {
