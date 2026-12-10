@@ -23,7 +23,7 @@ const sinRelleno = t => t.replace(/^(creo que |pues |obvio |seguro |ya se )?(es 
 const huecos = titulo => titulo.split(' ').map(p => [...p].map((c, i) => i === 0 || !/[\p{L}\p{N}]/u.test(c) ? c : '_').join(' ')).join('   ')
 const temaDe = arg => Object.keys(temas).find(t => temas[t].alias.includes(limpiar(arg)))
 
-const difuminado = { inicio: 22, pista: 10 }
+const difuminado = 22
 
 async function prepararImagen(url) {
   const buffer = await getBuffer(url, { timeout: 20_000 })
@@ -33,8 +33,8 @@ async function prepararImagen(url) {
     .jpeg({ quality: 88 })
     .toBuffer({ resolveWithObject: true })
   const escala = Math.max(info.width, info.height) / 720
-  const borrosa = nivel => sharp(nitida).blur(Math.max(1, nivel * escala)).jpeg({ quality: 85 }).toBuffer()
-  return { nitida, foto: await borrosa(difuminado.inicio), fotoPista: await borrosa(difuminado.pista) }
+  const foto = await sharp(nitida).blur(Math.max(1, difuminado * escala)).jpeg({ quality: 85 }).toBuffer()
+  return { nitida, foto }
 }
 
 async function elegir(chat, tema) {
@@ -105,8 +105,7 @@ handler.before = async (m, { conn, user }) => {
   if (m.mtype === 'reactionMessage') {
     if (!juego.mensajes.has(m.msg?.key?.id) || !m.msg?.text?.startsWith(emojiPista) || juego.pista) return false
     juego.pista = huecos(juego.titulo)
-    const enviado = await conn.sendMessage(m.chat, { image: juego.fotoPista, caption: `- _Pista: *${juego.pista}*_ 💡\n- _El personaje es *${juego.personaje}*._ 👤\n- _Ahora el premio es de *${Math.floor(premioBase / 2)}* monedas._ 🪙` }, { quoted: juego.origen })
-    if (enviado?.key?.id) juego.mensajes.add(enviado.key.id)
+    await conn.sendMessage(m.chat, { text: `- _Pista: *${juego.pista}*_ 💡\n- _Ahora el premio es de *${Math.floor(premioBase / 2)}* monedas._ 🪙` }, { quoted: juego.origen })
     return true
   }
 
