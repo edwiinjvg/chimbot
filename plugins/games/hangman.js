@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
 import { economia } from '../../lib/economy.js'
 
@@ -5,19 +6,19 @@ const maxErrores = 6
 const inactividad = 5 * 60 * 1000
 const activos = new Map()
 
-const dibujos = [
-  ['  +---+', '  |   |', '      |', '      |', '      |', '      |', '========='],
-  ['  +---+', '  |   |', '  O   |', '      |', '      |', '      |', '========='],
-  ['  +---+', '  |   |', '  O   |', '  |   |', '      |', '      |', '========='],
-  ['  +---+', '  |   |', '  O   |', ' /|   |', '      |', '      |', '========='],
-  ['  +---+', '  |   |', '  O   |', ' /|\\  |', '      |', '      |', '========='],
-  ['  +---+', '  |   |', '  O   |', ' /|\\  |', ' /    |', '      |', '========='],
-  ['  +---+', '  |   |', '  O   |', ' /|\\  |', ' / \\  |', '      |', '=========']
-]
+const ancho = 1000
+const alto = 620
+const fondo = '#1f3d2e'
+const tiza = '#f2f2ea'
+const gris = '#b9c8bd'
+const rojo = '#ff6b6b'
+const verde = '#7ee08a'
+const fuente = 'Arial, Helvetica, sans-serif'
 
 const normalizar = t => String(t).toLowerCase().trim().replace(/ñ/g, '\u0000')
   .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0000/g, 'ñ')
 const soloLetras = t => normalizar(t).replace(/[^a-zñ]/g, '')
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 const alias = {
   animales: 'animales', animal: 'animales',
@@ -38,77 +39,159 @@ function oculta(j) {
 
 const completa = j => !oculta(j).includes('_')
 
-function tablero(j) {
-  const usadas = [...j.letras].sort().join(' ').toUpperCase()
-  return `\`\`\`\n${dibujos[j.errores].join('\n')}\n\n${oculta(j)}\n\`\`\`\n- _Categoría: *${j.categoria.nombre}*_ ${j.categoria.emoji}\n- _Fallos: *${j.errores}* de *${maxErrores}*_ 💀${usadas ? `\n- _Letras usadas: *${usadas}*_ 🔤` : ''}`
+const linea = (x1, y1, x2, y2, color = tiza) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="9" stroke-linecap="round"/>`
+const texto = (x, y, t, tam, color, extra = '') => `<text x="${x}" y="${y}" font-family="${fuente}" font-weight="bold" font-size="${tam}" fill="${color}" ${extra}>${esc(t)}</text>`
+
+function svgMuneco(errores) {
+  const perdio = errores >= maxErrores
+  const c = perdio ? rojo : tiza
+  const partes = [
+    `<circle cx="300" cy="175" r="34" fill="none" stroke="${c}" stroke-width="9"/>`,
+    linea(300, 209, 300, 320, c),
+    linea(300, 235, 252, 285, c),
+    linea(300, 235, 348, 285, c),
+    linea(300, 320, 258, 385, c),
+    linea(300, 320, 342, 385, c)
+  ]
+  const ojos = perdio ? texto(300, 186, 'x  x', 26, rojo, 'text-anchor="middle"') : ''
+  return [linea(70, 440, 250, 440), linea(130, 440, 130, 70), linea(130, 70, 300, 70), linea(130, 125, 185, 70), linea(300, 70, 300, 141), ...partes.slice(0, errores), ojos].join('')
 }
+
+function svgPalabra(j) {
+  const perdio = j.errores >= maxErrores
+  const filas = []
+  let fila = []
+  for (const p of j.palabra.toUpperCase().split(' ')) {
+    if (fila.length && [...fila, p].join(' ').length > 13) {
+      filas.push(fila)
+      fila = []
+    }
+    fila.push(p)
+  }
+  filas.push(fila)
+  const paso = Math.min(46, 530 / Math.max(...filas.map(f => f.join(' ').length)))
+  const yBase = 300 - (filas.length - 1) * 38
+  return filas.map((f, i) => {
+    const y = yBase + i * paso * 1.55
+    return [...f.join(' ')].map((c, k) => {
+      if (c === ' ') return ''
+      const x = 410 + k * paso + paso / 2
+      const visible = j.letras.has(normalizar(c))
+      const letra = visible || perdio ? texto(x, y, c, paso * 0.78, visible ? tiza : rojo, 'text-anchor="middle"') : ''
+      return `${letra}<line x1="${x - paso * 0.36}" y1="${y + 10}" x2="${x + paso * 0.36}" y2="${y + 10}" stroke="${tiza}" stroke-width="4" stroke-linecap="round"/>`
+    }).join('')
+  }).join('')
+}
+
+function svgUsadas(j) {
+  const objetivo = soloLetras(j.palabra)
+  return [...j.letras].sort().map((l, i) => {
+    const x = 410 + (i % 14) * 40
+    const y = 470 + Math.floor(i / 14) * 44
+    const bien = objetivo.includes(l)
+    return texto(x, y, l.toUpperCase(), 30, bien ? verde : rojo) + (bien ? '' : `<line x1="${x - 3}" y1="${y - 10}" x2="${x + 24}" y2="${y - 10}" stroke="${rojo}" stroke-width="3"/>`)
+  }).join('')
+}
+
+async function imagen(j) {
+  const gano = completa(j)
+  const perdio = j.errores >= maxErrores
+  const quedan = maxErrores - j.errores
+  const vidas = Array.from({ length: maxErrores }, (_, i) => `<circle cx="${800 + i * 30}" cy="95" r="10" fill="${i < quedan ? verde : 'none'}" stroke="${i < quedan ? verde : rojo}" stroke-width="3"/>`).join('')
+  const estado = gano ? texto(410, 185, '¡GANASTE!', 40, verde) : perdio ? texto(410, 185, '¡AHORCADO!', 40, rojo) : ''
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}">` +
+    `<rect width="${ancho}" height="${alto}" fill="${fondo}"/>` +
+    `<rect x="16" y="16" width="${ancho - 32}" height="${alto - 32}" rx="18" fill="none" stroke="#8b5a2b" stroke-width="14"/>` +
+    texto(410, 105, 'AHORCADO', 44, tiza) + vidas +
+    `<text x="410" y="140" font-family="${fuente}" font-size="26" fill="${gris}">${esc(j.categoria.nombre)} · ${j.errores}/${maxErrores} fallos</text>` +
+    estado + svgMuneco(j.errores) + svgPalabra(j) +
+    `<text x="410" y="430" font-family="${fuente}" font-size="22" fill="${gris}">${j.letras.size ? 'Letras usadas:' : 'Escribe una letra para empezar'}</text>` +
+    svgUsadas(j) + '</svg>'
+  return sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toBuffer()
+}
+
+const resumen = j => `\`\`\`${oculta(j)}\`\`\`\n- _Fallos: *${j.errores}* de *${maxErrores}*_ 💀`
+
+async function mandar(conn, j, texto, quoted, mentions = []) {
+  try {
+    return await conn.sendMessage(j.chat, { image: await imagen(j), caption: texto, mentions }, { quoted })
+  } catch (e) {
+    console.error('❌ ahorcado: no se pudo dibujar,', e.message)
+    return conn.sendMessage(j.chat, { text: `${resumen(j)}${texto ? `\n\n${texto}` : ''}`, mentions }, { quoted })
+  }
+}
+
+const esJugador = (m, j) => m.sender === j.jugador || (j.jugadorPn && m.pn?.(m.sender) === j.jugadorPn)
+const buscar = m => (activos.get(m.chat) || []).find(j => esJugador(m, j))
+const sigue = j => (activos.get(j.chat) || []).includes(j)
 
 function terminar(j) {
   clearTimeout(j.timer)
-  if (activos.get(j.chat) === j) activos.delete(j.chat)
+  const resto = (activos.get(j.chat) || []).filter(x => x !== j)
+  if (resto.length) activos.set(j.chat, resto)
+  else activos.delete(j.chat)
 }
 
 function vigilar(conn, j) {
   clearTimeout(j.timer)
   j.timer = setTimeout(() => {
-    if (activos.get(j.chat) !== j) return
-    activos.delete(j.chat)
-    conn.sendMessage(j.chat, { text: `- _El ahorcado se cerró porque nadie siguió jugando._ ⏰\n- _Era *${j.palabra.toUpperCase()}*._ 🪢` }).catch(() => {})
+    if (!sigue(j)) return
+    terminar(j)
+    conn.sendMessage(j.chat, { text: `- _El ahorcado de *${tag(j.jugador)}* se cerró porque no siguió jugando._ ⏰\n- _Era *${j.palabra.toUpperCase()}*._ 🪢`, mentions: [j.jugador] }).catch(() => {})
   }, inactividad)
 }
 
-let handler = async (m, { conn, text, usedPrefix, command, isAdmin, isOwner }) => {
-  const actual = activos.get(m.chat)
+let handler = async (m, { conn, text, usedPrefix, command }) => {
+  const actual = buscar(m)
   const orden = normalizar(text)
   const categorias = leerDatos('game/hangman', {})
 
   if (actual) {
     if (/^(parar|rendirse|me rindo|terminar|salir)$/.test(orden)) {
-      if (m.sender !== actual.creador && !isAdmin && !isOwner) return m.reply(`_Solo *${tag(actual.creador)}* o los admins pueden terminar el ahorcado._ 🪢`, { mentions: [actual.creador] })
       terminar(actual)
       return m.reply(`- _Ahorcado terminado._ 🏳️\n- _Era *${actual.palabra.toUpperCase()}*._ 🪢`)
     }
-    return m.reply(`*Ahorcado* 🪢\n\n${tablero(actual)}\n\n- _Para rendirse: *${usedPrefix + command} parar*_`)
+    return mandar(conn, actual, `_*Tu ahorcado*_ 🪢\n\n- _Ya tienes uno en juego. Para rendirte: *${usedPrefix + command} parar*_`, m)
   }
 
   const disponibles = Object.keys(categorias).filter(k => categorias[k]?.palabras?.length)
   if (!disponibles.length) return m.reply('_No hay palabras guardadas._')
-  let clave = orden ? alias[orden] : disponibles[Math.floor(Math.random() * disponibles.length)]
+  const clave = orden ? alias[orden] : disponibles[Math.floor(Math.random() * disponibles.length)]
   if (!clave || !disponibles.includes(clave)) {
     const lista = disponibles.map(k => `- _*${usedPrefix + command} ${k}* ${categorias[k].emoji}_`).join('\n')
-    return m.reply(`*Categorías del ahorcado* 🪢\n\n${lista}\n\n_O escribe solo *${usedPrefix + command}* para una al azar._`)
+    return m.reply(`_*Categorías del ahorcado*_ 🪢\n\n${lista}\n\n_O escribe solo *${usedPrefix + command}* para una al azar._`)
   }
 
   const categoria = categorias[clave]
   const palabra = elegirSinRepetir(`ahorcado:${clave}:${m.chat}`, categoria.palabras)
-  const juego = { chat: m.chat, creador: m.sender, palabra, categoria, letras: new Set(), errores: 0 }
-  activos.set(m.chat, juego)
+  const juego = { chat: m.chat, jugador: m.sender, jugadorPn: m.pn?.(m.sender), palabra, categoria, letras: new Set(), errores: 0 }
+  activos.set(m.chat, [...(activos.get(m.chat) || []), juego])
   vigilar(conn, juego)
-  return m.reply(`*Ahorcado* 🪢\n\n${tablero(juego)}\n\n- _Escriban *una letra* para probarla, o la *palabra completa* si ya la saben._ ✍️\n- _Pierden si fallan *${maxErrores}* veces._ 💀\n- _Premio: *${economia.ahorcado.monedas}* monedas para quien la complete._ 🪙`)
+  return mandar(conn, juego, `_*Ahorcado de ${tag(m.sender)}*_ 🪢\n\n- _Escribe *una letra* para probarla, o la *palabra completa* si ya la sabes. Solo tú puedes jugar este._ ✍️\n- _Pierdes si fallas *${maxErrores}* veces._ 💀\n- _Premio: *${economia.ahorcado.monedas}* monedas si la completas._ 🪙`, m, [m.sender])
 }
 
 handler.before = async (m, { conn, user }) => {
-  const juego = activos.get(m.chat)
-  if (!juego || m.fromMe || !m.text) return false
+  if (m.fromMe || !m.text) return false
+  const juego = buscar(m)
+  if (!juego) return false
   if (global.config.prefixes.some(p => m.text.trim().startsWith(p))) return false
 
-  const texto = normalizar(m.text)
+  const intento = normalizar(m.text)
   const objetivo = soloLetras(juego.palabra)
-  const esLetra = /^[a-zñ]$/.test(texto)
-  const esPalabra = !esLetra && /^[a-zñ ]+$/.test(texto) && soloLetras(texto).length === objetivo.length && texto.split(/\s+/).length === juego.palabra.split(' ').length
+  const esLetra = /^[a-zñ]$/.test(intento)
+  const esPalabra = !esLetra && /^[a-zñ ]+$/.test(intento) && soloLetras(intento).length === objetivo.length && intento.split(/\s+/).length === juego.palabra.split(' ').length
   if (!esLetra && !esPalabra) return false
 
-  const reaccionar = emoji => conn.sendMessage(m.chat, { react: { text: emoji, key: m.key } }).catch(() => {})
   vigilar(conn, juego)
 
   if (esLetra) {
-    if (juego.letras.has(texto)) {
-      await reaccionar('🔁')
+    if (juego.letras.has(intento)) {
+      await conn.sendMessage(m.chat, { react: { text: '🔁', key: m.key } }).catch(() => {})
       return true
     }
-    juego.letras.add(texto)
-    if (!objetivo.includes(texto)) juego.errores++
-  } else if (soloLetras(texto) === objetivo) {
+    juego.letras.add(intento)
+    if (!objetivo.includes(intento)) juego.errores++
+  } else if (soloLetras(intento) === objetivo) {
     objetivo.split('').forEach(l => juego.letras.add(l))
   } else {
     juego.errores++
@@ -124,21 +207,18 @@ handler.before = async (m, { conn, user }) => {
     } else {
       premio = '- _No está registrado, no recibe premio._'
     }
-    return conn.sendMessage(m.chat, {
-      text: `*Ahorcado* 🪢\n\n${tablero(juego)}\n\n- _*¡${tag(m.sender)}* la completó! Era *${juego.palabra.toUpperCase()}*._ 🎉\n${premio}`,
-      mentions: [m.sender]
-    }, { quoted: m })
+    return mandar(conn, juego, `_*Ahorcado de ${tag(m.sender)}*_ 🪢\n\n- _*¡${tag(m.sender)}* la completó! Era *${juego.palabra.toUpperCase()}*._ 🎉\n${premio}`, m, [m.sender])
   }
 
   if (juego.errores >= maxErrores) {
     terminar(juego)
-    return conn.sendMessage(m.chat, { text: `*Ahorcado* 🪢\n\n${tablero(juego)}\n\n- _¡Lo ahorcaron!_ 💀\n- _Era *${juego.palabra.toUpperCase()}*._ 🪢` }, { quoted: m })
+    return mandar(conn, juego, `_*Ahorcado de ${tag(m.sender)}*_ 🪢\n\n- _*¡${tag(m.sender)}* quedó ahorcado!_ 💀\n- _Era *${juego.palabra.toUpperCase()}*._ 🪢`, m, [m.sender])
   }
 
-  return conn.sendMessage(m.chat, { text: tablero(juego) }, { quoted: m })
+  return mandar(conn, juego, '', m)
 }
 
-handler.command = ['ahorcado', 'hangman']
+handler.command = ['676767']
 handler.exp = 0
 
 export default handler
