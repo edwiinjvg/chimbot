@@ -108,7 +108,7 @@ handler.before = async (m, { conn, user }) => {
   if (m.mtype === 'reactionMessage') {
     if (!juego.mensajes.has(m.msg?.key?.id) || !m.msg?.text?.startsWith(emojiPista) || juego.pista) return false
     juego.pista = true
-    await conn.sendMessage(m.chat, { text: `- _Pista: *${huecos(juego.cancion.titulo)}*_ 💡\n- _Autor: *${juego.cancion.artista}*_\n- _Género: *${juego.cancion.genero}*._ 🎶\n- _Ahora el premio es de *${Math.floor(economia.cancion.monedas / 2)}* monedas._ 🪙` }, { quoted: juego.origen })
+    await conn.sendMessage(m.chat, { text: `- _Pista: *${huecos(juego.cancion.titulo)}*_ 💡\n- _Autor: *${juego.cancion.artista}*_ 🎤\n- _Género: *${juego.cancion.genero}*._ 🎶\n- _Ahora el premio es de *${Math.floor(economia.cancion.monedas / 2)}* monedas._ 🪙` }, { quoted: juego.origen })
     return true
   }
 
