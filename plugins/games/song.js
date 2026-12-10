@@ -138,7 +138,7 @@ handler.before = async (m, { conn, user }) => {
   return true
 }
 
-handler.command = ['cancion', 'adivinalacancion']
+handler.command = ['cancion', 'canción', 'song', 'adivinalacancion']
 handler.exp = 0
 
 export default handler
