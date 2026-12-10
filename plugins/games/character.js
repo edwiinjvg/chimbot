@@ -56,12 +56,7 @@ async function elegir(chat, tema) {
 const opciones = usedPrefix => `- _Elige un tema: ${Object.values(temas).map(t => `*${usedPrefix}personaje ${t.alias[0]}*`).join(', ')}._\n- _O solo *${usedPrefix}personaje* para uno al azar._ 🎲`
 
 let handler = async (m, { conn, args, usedPrefix }) => {
-  const actual = activos.get(m.chat)
-  if (actual) {
-    const enviado = await conn.sendMessage(m.chat, { image: actual.pista ? actual.fotoPista : actual.foto, caption: `- _Todavía nadie adivina, ¡respondan!_ ⏳${actual.pista ? '' : `\n- _Reacciona con ${emojiPista} para ver una pista._`}` }, { quoted: m })
-    if (enviado?.key?.id) actual.mensajes.add(enviado.key.id)
-    return
-  }
+  if (activos.has(m.chat)) return m.reply('_Ya hay un personaje en juego, ¡adivinen!_ 👤')
   if (preparando.has(m.chat)) return m.reply('_Ya estoy buscando un personaje, espera._ ⏳')
 
   const tema = args[0] ? temaDe(args.join(' ')) : null
