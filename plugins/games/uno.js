@@ -142,9 +142,9 @@ async function privado(conn, p, jugador, texto) {
 function sala(p, encabezado = '') {
   const llena = p.jugadores.length >= maximo
   const pie = llena
-    ? [`_Sala llena, ${tag(p.creador)} arranca con *${p.usedPrefix + p.command} empezar*._`, '_Las cartas les llegan por privado y desde allá se juega._']
-    : [`_Únete con *${p.usedPrefix + p.command}*, pueden jugar de ${minimo} a ${maximo}._`]
-  if (p.jugadores.length === 1) pie.push(`_${tag(p.creador)} la arranca con *${p.usedPrefix + p.command} empezar*._`, '_Las cartas les llegan por privado y desde allá se juega._')
+    ? [`_Sala llena, ${tag(p.creador)} arranca con *${p.usedPrefix + p.command} empezar* o respondiendo *empezar*._`, '_Las cartas les llegan por privado y desde allá se juega._']
+    : [`_Únete con *${p.usedPrefix + p.command}* o respondiendo *unirme* a este mensaje, pueden jugar de ${minimo} a ${maximo}._`]
+  if (p.jugadores.length === 1) pie.push(`_${tag(p.creador)} la arranca con *${p.usedPrefix + p.command} empezar* o respondiendo *empezar*._`, '_Las cartas les llegan por privado y desde allá se juega._')
   if (p.apuesta) pie.push(`_Apuesta: *${p.apuesta}* monedas cada uno, el que gane se lleva el pozo (*${p.pozo}* hasta ahora)._ 💰`)
   else if (p.jugadores.length === 1) pie.push(`_Sala sin apuesta: el que gane se lleva *${economia.uno.monedasPorJugador}* monedas por jugador. Para apostar, ábrela con *${p.usedPrefix + p.command} <monedas>* (mínimo *${economia.uno.apuestaMinima}*)._ 💰`)
   const guion = pie.length > 1 ? '- ' : ''
@@ -439,7 +439,7 @@ async function mover(conn, m, p, jugador, texto) {
   return true
 }
 
-function entrar(conn, m, p, suya, usedPrefix, command, apuesta = 0) {
+async function entrar(conn, m, p, suya, usedPrefix, command, apuesta = 0) {
   if (!suya && enOtroJuego(m)) return m.reply(`_Ya estás jugando al impostor, termina esa partida o sal con *${usedPrefix}impostor salir* para entrar al UNO._ 🎮`)
   if (p?.estado === 'jugando') {
     return m.reply(suya === p ? '_Ya estás jugando, la partida va por privado._ 📩' : '_Ya hay una partida de UNO en curso en este grupo, espera a que se termine para poder entrar en la próxima._')
@@ -454,16 +454,16 @@ function entrar(conn, m, p, suya, usedPrefix, command, apuesta = 0) {
     if (apuesta && !cobrar(m, nueva, apuesta)) return
     programarSala(conn, nueva)
     partidas.set(m.chat, nueva)
-    return m.reply(sala(nueva, `_*${tag(m.sender)}* abrió una sala de UNO${apuesta ? ` apostando *${apuesta}* monedas` : ''}._ 🎴`))
+    return guardarSala(nueva, await m.reply(sala(nueva, `_*${tag(m.sender)}* abrió una sala de UNO${apuesta ? ` apostando *${apuesta}* monedas` : ''}._ 🎴`)))
   }
-  if (suya === p) return m.reply(sala(p))
+  if (suya === p) return guardarSala(p, await m.reply(sala(p)))
   if (p.jugadores.length >= maximo) return m.reply(`_¡Sala llena! el límite es de ${maximo} jugadores._`)
   if (p.apuesta && !cobrar(m, p, p.apuesta)) return
   p.jugadores.push(m.sender)
   if (!p.vistos.includes(m.sender)) p.vistos.push(m.sender)
   programarSala(conn, p)
   const aviso = apuesta && apuesta !== p.apuesta ? ` La sala ya estaba abierta ${p.apuesta ? `con apuesta de *${p.apuesta}*` : 'sin apuesta'}.` : ''
-  return m.reply(sala(p, `_*${tag(m.sender)}* se unió a la sala de UNO.${aviso}_ 🎴`))
+  return guardarSala(p, await m.reply(sala(p, `_*${tag(m.sender)}* se unió a la sala de UNO.${aviso}_ 🎴`)))
 }
 
 async function empezar(conn, m, p, usedPrefix, command, { isAdmin, isOwner }) {
@@ -515,7 +515,30 @@ async function salir(conn, m, p, jugador) {
     return decirGrupo(conn, p, `_*${tag(jugador)}* abandonó la sala de UNO y quedó vacía, así que la cerré._`)
   }
   if (p.creador === jugador) p.creador = p.jugadores[0]
-  return decirGrupo(conn, p, sala(p, `_*${tag(jugador)}* abandonó de la sala._`))
+  return guardarSala(p, await decirGrupo(conn, p, sala(p, `_*${tag(jugador)}* abandonó de la sala._`)))
+}
+
+const respuestasSala = {
+  unirse: ['unirme', 'unirse', 'me uno', 'yo', 'entro', 'entrar'],
+  empezar: palabras.empezar
+}
+
+const guardarSala = (p, enviado) => {
+  if (p && enviado?.key?.id) (p.salas ??= new Set()).add(enviado.key.id)
+  return enviado
+}
+
+async function responderSala(conn, m, user) {
+  const p = partidas.get(m.chat)
+  const id = m.quoted?.key?.id
+  if (!p || p.estado !== 'sala' || !id || !m.quoted.key.fromMe || !p.salas?.has(id)) return false
+  const op = limpiar(m.text).replace(/[^a-z0-9ñ ]/g, '').trim()
+  const accion = Object.keys(respuestasSala).find(k => respuestasSala[k].includes(op))
+  if (!accion) return false
+  conMenciones(m)
+  if (accion === 'empezar') await empezar(conn, m, p, p.usedPrefix, p.command, { isAdmin: m.isAdmin, isOwner: m.isOwner })
+  else await entrar(conn, m, p, buscar(m).p, p.usedPrefix, p.command)
+  return true
 }
 
 let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) => {
@@ -544,7 +567,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
   }
   if (palabras.mesa.includes(op)) {
     if (!p) return m.reply(`_¡No hay ninguna partida de UNO en este grupo! Abre una con *${usedPrefix + command}*._`)
-    if (p.estado === 'sala') return m.reply(sala(p))
+    if (p.estado === 'sala') return guardarSala(p, await m.reply(sala(p)))
     if (suya !== p) return m.reply('_Hay una partida de UNO en curso, espera a que se termine para entrar en la próxima._')
     if (await privado(conn, p, jugador, mesa(p))) await m.reply('_Te mandé la mesa por privado._ 📩')
     return
@@ -554,8 +577,9 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
   return m.reply(panel(usedPrefix, command))
 }
 
-handler.before = async (m, { conn }) => {
-  if (!partidas.size || m.fromMe || m.isGroup || !m.text) return false
+handler.before = async (m, { conn, user }) => {
+  if (!partidas.size || m.fromMe || !m.text) return false
+  if (m.isGroup) return responderSala(conn, m, user)
   const texto = m.text.trim()
   if (texto.length > 20 || global.config.prefixes.some(x => texto.startsWith(x))) return false
   const { p, jugador } = buscar(m)
