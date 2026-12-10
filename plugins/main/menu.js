@@ -69,6 +69,7 @@ efectos: [' 🎨 *「 EFECTOS 」* 🎨', [
 'corazon', 'arcoiris', 'vidrio', 'byn', 'invertir', 'sepia', 'pixelar', 'borroso',
 'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*'
 ]],
+audios: () => [' 🎧 *「 AUDIOS 」* 🎧', (Object.values(global.plugins).find(x => Array.isArray(x.efectos))?.efectos || [])],
 anime: () => [' 🌸 *「 ANIME 」* 🌸', Object.entries(leerDatos('random/anime', {})).filter(([, p]) => p?.imagenes?.length).map(([c]) => c)],
 logos: () => [' 🔠 *「 LOGOS 」* 🔠', Object.keys(leerDatos('effects/logos', {})).map(l => `logo ${l} *<texto>*`)],
 filtros: () => [' 🎞️ *「 FILTROS 」* 🎞️', leerDatos('effects/filters').map(f => `filtro ${f}`)]
@@ -91,7 +92,7 @@ const menus = [
 { nombre: 'economia', emoji: '💰', partes: ['perfiles', 'economia'], alias: ['perfil', 'perfiles', 'nivel', 'rpg'] },
 { nombre: 'grupos', emoji: '👥', partes: ['grupos'], alias: ['grupo', 'admin', 'admins'] },
 { nombre: 'juegos', emoji: '🎮', partes: ['juegos', 'casino', 'parejas', 'acciones', 'porcentajes'], alias: ['juego', 'casino', 'social', 'pareja', 'parejas', 'acciones', 'porcentajes'] },
-{ nombre: 'efectos', emoji: '🎨', partes: ['efectos', 'logos', 'filtros'], alias: ['efecto', 'logo', 'logos', 'filtro', 'filtros'] },
+{ nombre: 'efectos', emoji: '🎨', partes: ['efectos', 'audios', 'logos', 'filtros'], alias: ['efecto', 'logo', 'logos', 'filtro', 'filtros', 'audio', 'audios'] },
 { nombre: 'anime', emoji: '🌸', partes: ['anime'], alias: ['animes', 'personajes', 'waifu', 'waifus'] },
 { nombre: 'stickers', emoji: '🧩', partes: ['stickers'], alias: ['sticker'] },
 { nombre: 'herramientas', emoji: '🛠️', partes: ['herramientas', 'voces'], alias: ['herramienta', 'ia', 'tts', 'voz', 'voces'] },

@@ -5,6 +5,7 @@ import crypto from 'crypto'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
 import { vozGoogle } from '../../lib/helpers/vozGoogle.js'
+import { efectos, alias as aliasEfectos } from './audioeffects.js'
 
 const run = promisify(execFile)
 const maxCaracteres = 500
@@ -52,14 +53,20 @@ async function aNotaDeVoz(mp3, efecto) {
 
 const comoUsar = p => `- _Escribe *${p} <texto>* para usar la voz normal._
 - _Escribe *${p} <voz> <texto>* para elegir otra._
+- _Escribe *${p} <efecto> <texto>* para ponerle un efecto, como *${p} deep hola*._
 - _Ejemplo: *${p} robot hola a todos*_`
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   let [primera, ...resto] = (text || '').trim().split(/\s+/)
   let voz = vozPorDefecto
   let texto = (text || '').trim()
-  if (primera && vocesDisponibles[limpiar(primera)]) {
-    voz = limpiar(primera)
+  let extra = null
+  const nombre = primera ? limpiar(primera) : ''
+  if (vocesDisponibles[nombre]) {
+    voz = nombre
+    texto = resto.join(' ')
+  } else if (efectos[aliasEfectos[nombre] || nombre]) {
+    extra = efectos[aliasEfectos[nombre] || nombre]
     texto = resto.join(' ')
   }
   if (!texto) texto = (m.quoted?.text || '').trim()
@@ -76,7 +83,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   await m.espera('🎙️')
   try {
     const { idioma, efecto } = vocesDisponibles[voz]
-    const audio = await aNotaDeVoz(await vozGoogle(texto, idioma), efecto)
+    const audio = await aNotaDeVoz(await vozGoogle(texto, idioma), [efecto, extra].filter(Boolean).join(','))
     await conn.sendMessage(m.chat, { audio, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
   } catch (e) {
     console.error('❌ tts:', e.code === 'ENOENT' ? 'ffmpeg no está instalado' : e.message)
