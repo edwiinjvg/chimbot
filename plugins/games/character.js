@@ -134,7 +134,7 @@ handler.before = async (m, { conn, user }) => {
   return true
 }
 
-handler.command = ['personaje', 'adivinapersonaje']
+handler.command = ['personaje', 'character', 'adivinapersonaje']
 handler.exp = 0
 
 export default handler

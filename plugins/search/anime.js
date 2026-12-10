@@ -60,7 +60,7 @@ async function personaje(m, conn, texto) {
 }
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-  const esPersonaje = ['pj', 'character'].includes(command)
+  const esPersonaje = command === 'pj'
   const texto = (text || '').trim()
   if (!texto) {
     await m.reply(esPersonaje ? `_Escribe *${usedPrefix + command} <nombre>* para buscar un personaje de anime._ 🌸` : `_Escribe *${usedPrefix + command} <nombre>* para buscar un anime._ 🌸`)
@@ -77,6 +77,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   }
 }
 
-handler.command = ['anime', 'animeinfo', 'pj', 'character']
+handler.command = ['anime', 'animeinfo', 'pj']
 
 export default handler
