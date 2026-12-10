@@ -113,12 +113,15 @@ async function imagen(j) {
 const resumen = j => `\`\`\`${oculta(j)}\`\`\`\n- _Fallos: *${j.errores}* de *${maxErrores}*_ 💀`
 
 async function mandar(conn, j, texto, quoted, mentions = []) {
+  let enviado
   try {
-    return await conn.sendMessage(j.chat, { image: await imagen(j), caption: texto, mentions }, { quoted })
+    enviado = await conn.sendMessage(j.chat, { image: await imagen(j), caption: texto, mentions }, { quoted })
   } catch (e) {
     console.error('❌ ahorcado: no se pudo dibujar,', e.message)
-    return conn.sendMessage(j.chat, { text: `${resumen(j)}${texto ? `\n\n${texto}` : ''}`, mentions }, { quoted })
+    enviado = await conn.sendMessage(j.chat, { text: `${resumen(j)}${texto ? `\n\n${texto}` : ''}`, mentions }, { quoted })
   }
+  if (enviado?.key?.id) j.mensajes.add(enviado.key.id)
+  return enviado
 }
 
 const esJugador = (m, j) => m.sender === j.jugador || (j.jugadorPn && m.pn?.(m.sender) === j.jugadorPn)
@@ -151,7 +154,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
       terminar(actual)
       return m.reply(`- _Ahorcado terminado._ 🏳️\n- _Era *${actual.palabra.toUpperCase()}*._ 🪢`)
     }
-    return mandar(conn, actual, `_*Tu ahorcado*_ 🪢\n\n- _Ya tienes uno en juego. Para rendirte: *${usedPrefix + command} parar*_`, m)
+    return mandar(conn, actual, `- _Ya tienes uno en juego. Para rendirte: *${usedPrefix + command} parar*_ 🪢`, m)
   }
 
   const disponibles = Object.keys(categorias).filter(k => categorias[k]?.palabras?.length)
@@ -164,17 +167,30 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   const categoria = categorias[clave]
   const palabra = elegirSinRepetir(`ahorcado:${clave}:${m.chat}`, categoria.palabras)
-  const juego = { chat: m.chat, jugador: m.sender, jugadorPn: m.pn?.(m.sender), palabra, categoria, letras: new Set(), errores: 0 }
+  const juego = { chat: m.chat, jugador: m.sender, jugadorPn: m.pn?.(m.sender), palabra, categoria, letras: new Set(), errores: 0, mensajes: new Set(), avisados: new Set() }
   activos.set(m.chat, [...(activos.get(m.chat) || []), juego])
   vigilar(conn, juego)
-  return mandar(conn, juego, `_*Ahorcado de ${tag(m.sender)}*_ 🪢\n\n- _Escribe *una letra* para probarla, o la *palabra completa* si ya la sabes. Solo tú puedes jugar este._ ✍️\n- _Pierdes si fallas *${maxErrores}* veces._ 💀\n- _Premio: *${economia.ahorcado.monedas}* monedas si la completas._ 🪙`, m, [m.sender])
+  return mandar(conn, juego, `- _Escribe *una letra* para probarla, o la *palabra completa* si ya la sabes._ ✍️\n- _Pierdes si fallas *${maxErrores}* veces._ 💀\n- _Premio: *${economia.ahorcado.monedas}* monedas si la completas._ 🪙`, m)
+}
+
+async function avisarAjeno(m, conn) {
+  const juegos = activos.get(m.chat) || []
+  if (!juegos.length) return false
+  const texto = normalizar(m.text)
+  const citado = m.quoted?.id && juegos.find(j => j.mensajes.has(m.quoted.id))
+  if (citado ? !/^[a-zñ ]{1,30}$/.test(texto) || /^(ja|je|xd)/.test(texto) : !/^[a-zñ]$/.test(texto)) return false
+  const juego = citado || juegos[juegos.length - 1]
+  if (juego.avisados.has(m.sender)) return true
+  juego.avisados.add(m.sender)
+  await conn.sendMessage(m.chat, { text: `_Este ahorcado es de *${tag(juego.jugador)}*, empieza el tuyo para jugar._ 🪢`, mentions: [juego.jugador] }, { quoted: m })
+  return true
 }
 
 handler.before = async (m, { conn, user }) => {
   if (m.fromMe || !m.text) return false
-  const juego = buscar(m)
-  if (!juego) return false
   if (global.config.prefixes.some(p => m.text.trim().startsWith(p))) return false
+  const juego = buscar(m)
+  if (!juego) return avisarAjeno(m, conn)
 
   const intento = normalizar(m.text)
   const objetivo = soloLetras(juego.palabra)
@@ -207,12 +223,12 @@ handler.before = async (m, { conn, user }) => {
     } else {
       premio = '- _No está registrado, no recibe premio._'
     }
-    return mandar(conn, juego, `_*Ahorcado de ${tag(m.sender)}*_ 🪢\n\n- _*¡${tag(m.sender)}* la completó! Era *${juego.palabra.toUpperCase()}*._ 🎉\n${premio}`, m, [m.sender])
+    return mandar(conn, juego, `- _*¡${tag(m.sender)}* ganó! Era *${juego.palabra.toUpperCase()}*._ 🎉\n${premio}`, m, [m.sender])
   }
 
   if (juego.errores >= maxErrores) {
     terminar(juego)
-    return mandar(conn, juego, `_*Ahorcado de ${tag(m.sender)}*_ 🪢\n\n- _*¡${tag(m.sender)}* quedó ahorcado!_ 💀\n- _Era *${juego.palabra.toUpperCase()}*._ 🪢`, m, [m.sender])
+    return mandar(conn, juego, `- _*¡${tag(m.sender)}* quedó ahorcado!_ 💀\n- _Era *${juego.palabra.toUpperCase()}*._ 🪢`, m, [m.sender])
   }
 
   return mandar(conn, juego, '', m)

@@ -22,7 +22,7 @@ file: 'slap.mp4'
 },
 {
 key: 'golpear',
-cmds: ['golpear', 'golpe', 'puñetazo', 'puñetazazo', 'puño'],
+cmds: ['golpear', 'golpe', 'puñetazo', 'puñetazazo', 'puño', 'punch'],
 file: 'some-guy-getting-punch-anime-punching-some-guy-anime.mp4'
 },
 {
