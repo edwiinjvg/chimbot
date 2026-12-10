@@ -234,7 +234,7 @@ handler.before = async (m, { conn, user }) => {
   return mandar(conn, juego, '', m)
 }
 
-handler.command = ['676767']
+handler.command = ['ahorcado', 'hangman']
 handler.exp = 0
 
 export default handler
