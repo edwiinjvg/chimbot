@@ -33,9 +33,11 @@ const difuminado = 22
 
 async function prepararImagen(url) {
   const buffer = await getBuffer(url, { timeout: 20_000 })
-  const nitida = await sharp(buffer, { density: 150 })
-    .flatten({ background: '#ffffff' })
-    .resize(720, 720, { fit: 'contain', background: '#ffffff' })
+  const plano = await sharp(buffer, { density: 150 }).flatten({ background: '#ffffff' }).toBuffer()
+  const fondo = await sharp(plano).resize(720, 720, { fit: 'cover' }).blur(30).toBuffer()
+  const frente = await sharp(plano).resize(720, 720, { fit: 'inside' }).toBuffer()
+  const nitida = await sharp(fondo)
+    .composite([{ input: frente, gravity: 'center' }])
     .jpeg({ quality: 88 })
     .toBuffer()
   const foto = await sharp(nitida).blur(difuminado).jpeg({ quality: 85 }).toBuffer()
