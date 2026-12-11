@@ -10,17 +10,23 @@ const activos = new Map()
 const preparando = new Set()
 
 const temas = {
-  Videojuegos: { pregunta: '¿De qué videojuego es este personaje?', emoji: '🎮', alias: ['videojuegos', 'videojuego', 'juegos', 'juego', 'games', 'vj'] },
-  Anime: { pregunta: '¿De qué anime es este personaje?', emoji: '🍥', alias: ['anime', 'animes'] },
-  'Películas': { pregunta: '¿De qué película es este personaje?', emoji: '🎬', alias: ['peliculas', 'pelicula', 'pelis', 'peli', 'cine'] },
-  Series: { pregunta: '¿De qué serie es este personaje?', emoji: '📺', alias: ['series', 'serie'] },
-  Caricaturas: { pregunta: '¿De qué caricatura es este personaje?', emoji: '🎨', alias: ['caricaturas', 'caricatura', 'dibujos', 'cartoons', 'monitos'] }
+  Videojuegos: { de: 'un *videojuego*', emoji: '🎮', alias: ['videojuegos', 'videojuego', 'juegos', 'juego', 'games', 'vj'] },
+  Anime: { de: 'un *anime*', emoji: '🍥', alias: ['anime', 'animes'] },
+  'Películas': { de: 'una *película*', emoji: '🎬', alias: ['peliculas', 'pelicula', 'pelis', 'peli', 'cine'] },
+  Series: { de: 'una *serie*', emoji: '📺', alias: ['series', 'serie'] },
+  Caricaturas: { de: 'una *caricatura*', emoji: '🎨', alias: ['caricaturas', 'caricatura', 'dibujos', 'cartoons', 'monitos'] }
 }
 
 const limpiar = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
 const sinRelleno = t => t.replace(/^(creo que |pues |obvio |seguro |ya se )?(es |son )?(de )?(el |la |los |las )?/, '').trim()
 const huecos = titulo => titulo.split(' ').map(p => [...p].map((c, i) => i === 0 || !/[\p{L}\p{N}]/u.test(c) ? c : '_').join(' ')).join('   ')
+const sueltas = ['el', 'la', 'los', 'las', 'de', 'del', 'y', 'senor', 'don', 'super', 'agente', 'the']
+const nombresDe = p => {
+  const completos = [p.personaje, ...(p.nombres || [])].map(n => sinRelleno(limpiar(n)))
+  const palabras = limpiar(p.personaje).split(' ').filter(w => w.length >= 3 && !sueltas.includes(w))
+  return [...new Set([...completos, ...palabras].filter(Boolean))]
+}
 const temaDe = arg => Object.keys(temas).find(t => temas[t].alias.includes(limpiar(arg)))
 
 const difuminado = 22
@@ -72,16 +78,16 @@ let handler = async (m, { conn, args, usedPrefix }) => {
   }
   if (!p) return m.reply(global.messages.error)
 
-  const { pregunta, emoji } = temas[p.tema]
+  const { de, emoji } = temas[p.tema]
   const juego = {
     ...p,
-    respuestas: [p.titulo, ...(p.acepta || [])].map(r => sinRelleno(limpiar(r))),
+    respuestas: nombresDe(p),
     pista: null, mensajes: new Set(), origen: m
   }
   try {
     const enviado = await conn.sendMessage(m.chat, {
       image: p.foto,
-      caption: `_*${pregunta}*_ ${emoji}\n\n- _Tienen *${tiempoLimite / 1000}* segundos para responder._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`
+      caption: `_*¿Cuál es el nombre de este personaje?*_ ${emoji}\n\n- _Es de ${de}._\n- _Tienen *${tiempoLimite / 1000}* segundos para responder._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`
     }, { quoted: m })
     if (enviado?.key?.id) juego.mensajes.add(enviado.key.id)
   } catch (e) {
@@ -104,8 +110,11 @@ handler.before = async (m, { conn, user }) => {
 
   if (m.mtype === 'reactionMessage') {
     if (!juego.mensajes.has(m.msg?.key?.id) || !m.msg?.text?.startsWith(emojiPista) || juego.pista) return false
-    juego.pista = huecos(juego.titulo)
-    await conn.sendMessage(m.chat, { text: `- _Pista: *${juego.pista}*_ 💡\n- _Ahora el premio es de *${Math.floor(premioBase / 2)}* monedas._ 🪙` }, { quoted: juego.origen })
+    juego.pista = huecos(juego.personaje)
+    const titulo = limpiar(juego.titulo).split(' ')
+    const delata = juego.respuestas.some(r => r.split(' ').every(w => titulo.includes(w)))
+    const origen = delata ? '' : `\n- _Es de *${juego.titulo}*._ ${temas[juego.tema].emoji}`
+    await conn.sendMessage(m.chat, { text: `- _Pista: *${juego.pista}*_ 💡${origen}\n- _Ahora el premio es de *${Math.floor(premioBase / 2)}* monedas._ 🪙` }, { quoted: juego.origen })
     return true
   }
 
