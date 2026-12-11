@@ -33,13 +33,12 @@ const difuminado = 22
 
 async function prepararImagen(url) {
   const buffer = await getBuffer(url, { timeout: 20_000 })
-  const { data: nitida, info } = await sharp(buffer, { density: 150 })
+  const nitida = await sharp(buffer, { density: 150 })
     .flatten({ background: '#ffffff' })
-    .resize(720, 720, { fit: 'inside', withoutEnlargement: true })
+    .resize(720, 720, { fit: 'contain', background: '#ffffff' })
     .jpeg({ quality: 88 })
-    .toBuffer({ resolveWithObject: true })
-  const escala = Math.max(info.width, info.height) / 720
-  const foto = await sharp(nitida).blur(Math.max(1, difuminado * escala)).jpeg({ quality: 85 }).toBuffer()
+    .toBuffer()
+  const foto = await sharp(nitida).blur(difuminado).jpeg({ quality: 85 }).toBuffer()
   return { nitida, foto }
 }
 
