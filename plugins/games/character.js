@@ -10,11 +10,11 @@ const activos = new Map()
 const preparando = new Set()
 
 const temas = {
-  Videojuegos: { de: 'un *videojuego*', emoji: '🎮', alias: ['videojuegos', 'videojuego', 'juegos', 'juego', 'games', 'vj'] },
-  Anime: { de: 'un *anime*', emoji: '🍥', alias: ['anime', 'animes'] },
-  'Películas': { de: 'una *película*', emoji: '🎬', alias: ['peliculas', 'pelicula', 'pelis', 'peli', 'cine'] },
-  Series: { de: 'una *serie*', emoji: '📺', alias: ['series', 'serie'] },
-  Caricaturas: { de: 'una *caricatura*', emoji: '🎨', alias: ['caricaturas', 'caricatura', 'dibujos', 'cartoons', 'monitos'] }
+  Videojuegos: { de: 'Videojuego', emoji: '🎮', alias: ['videojuegos', 'videojuego', 'juegos', 'juego', 'games', 'vj'] },
+  Anime: { de: 'Anime', emoji: '🍥', alias: ['anime', 'animes'] },
+  'Películas': { de: 'Película', emoji: '🎬', alias: ['peliculas', 'pelicula', 'pelis', 'peli', 'cine'] },
+  Series: { de: 'Serie', emoji: '📺', alias: ['series', 'serie'] },
+  Caricaturas: { de: 'Caricatura', emoji: '🎨', alias: ['caricaturas', 'caricatura', 'dibujos', 'cartoons', 'monitos'] }
 }
 
 const limpiar = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -88,7 +88,7 @@ let handler = async (m, { conn, args, usedPrefix }) => {
   try {
     const enviado = await conn.sendMessage(m.chat, {
       image: p.foto,
-      caption: `_*¿Cuál es el nombre de este personaje?*_ ${emoji}\n\n- _Es de ${de}._\n- _Tienen *${tiempoLimite / 1000}* segundos para responder._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`
+      caption: `_*¿Cuál es el nombre de este personaje?*_ ${emoji}\n\n- _Categoría: *${de}*._\n- _Tienen *${tiempoLimite / 1000}* segundos._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`
     }, { quoted: m })
     if (enviado?.key?.id) juego.mensajes.add(enviado.key.id)
   } catch (e) {

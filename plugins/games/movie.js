@@ -38,7 +38,7 @@ let handler = async (m) => {
   activos.set(m.chat, juego)
 
   return enviar(m,
-    `*¿Qué película es?* 🎬\n\n${emojis}\n\n- _Tienen *${tiempoLimite / 1000}* segundos para responder._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`,
+    `*¿Qué película es?* 🎬\n\n${emojis}\n\n- _Tienen *${tiempoLimite / 1000}* segundos._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`,
     juego
   )
 }

@@ -25,7 +25,7 @@ const textoPregunta = t => [
   '',
   ...t.opciones.map((o, i) => `- _*${letras[i].toUpperCase()}.* ${o}_`),
   '',
-  `- _Tienen *${tiempoLimite / 1000}* segundos para responder._ ⏳`,
+  `- _Tienen *${tiempoLimite / 1000}* segundos._ ⏳`,
   `- _Premio: *${economia.trivia.monedas}* monedas._ 🪙`
 ].join('\n')
 
