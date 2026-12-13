@@ -89,6 +89,16 @@ function trazo(marca, cx, cy, r, grosor) {
   return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${colorMarca.O}" stroke-width="${grosor}"/>`
 }
 
+async function medir(t) {
+  try {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="60"><rect width="100%" height="100%" fill="#ffffff"/><text x="10" y="44" font-family="${fuente}" font-size="30" font-weight="bold" fill="#000000">${esc(t)}</text></svg>`
+    const { info } = await sharp(Buffer.from(svg)).trim().toBuffer({ resolveWithObject: true })
+    return info.width
+  } catch {
+    return [...t].length * 17
+  }
+}
+
 async function imagen(p, estado) {
   const ancho = 1000
   const alto = 960
@@ -121,8 +131,8 @@ async function imagen(p, estado) {
   }
   const ly = by + 3 * celda + 80
   const lado = [0, 1].map(i => `${apodo(p, i)}`)
-  const anchoTexto = t => t.length * 17
-  const bloque = i => 60 + anchoTexto(lado[i])
+  const anchos = await Promise.all(lado.map(medir))
+  const bloque = i => 54 + anchos[i]
   const sep = 70
   let x = (ancho - (bloque(0) + sep + bloque(1))) / 2
   ;[0, 1].forEach(i => {
