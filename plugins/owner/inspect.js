@@ -5,9 +5,9 @@ import crypto from 'crypto'
 import sharp from 'sharp'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
-import { downloadMediaMessage, prepareWAMessageMedia } from '@whiskeysockets/baileys'
+import { downloadMediaMessage } from '@whiskeysockets/baileys'
 import { mensajeGuardado } from '../../lib/events/antidelete.js'
-import { stickersEnviados, leerExif, ponerExif, addExif, aM4a, enviarStickerArmado } from '../../lib/sticker.js'
+import { stickersEnviados, leerExif } from '../../lib/sticker.js'
 
 const run = promisify(execFile)
 
@@ -64,107 +64,7 @@ async function analizar(conn, key, mensaje) {
   return { texto: lineas.join('\n'), archivos }
 }
 
-const medios = ['url', 'directPath', 'mediaKey', 'fileSha256', 'fileEncSha256', 'fileLength', 'mediaKeyTimestamp']
-
-function copiar(original, nuevo) {
-  const copia = { ...original }
-  for (const k of medios) copia[k] = nuevo[k]
-  return copia
-}
-
-const tablaCrc = Array.from({ length: 256 }, (_, n) => {
-  let r = n << 24
-  for (let k = 0; k < 8; k++) r = r & 0x80000000 ? (r << 1) ^ 0x04c11db7 : r << 1
-  return r >>> 0
-})
-
-function crcOgg(bytes) {
-  let crc = 0
-  for (const b of bytes) crc = ((crc << 8) ^ tablaCrc[((crc >>> 24) ^ b) & 0xff]) >>> 0
-  return crc
-}
-
-function retocarOgg(audio) {
-  const tags = audio.indexOf('OpusTags')
-  if (audio.toString('ascii', 0, 4) !== 'OggS' || tags < 0) return null
-  const copia = Buffer.from(audio)
-  const largo = copia.readUInt32LE(tags + 8)
-  if (!largo) return null
-  const pos = tags + 12 + largo - 1
-  copia[pos] = copia[pos] === 0x2e ? 0x21 : 0x2e
-  const inicio = copia.lastIndexOf('OggS', tags)
-  const segmentos = copia[inicio + 26]
-  let fin = inicio + 27 + segmentos
-  for (let k = 0; k < segmentos; k++) fin += copia[inicio + 27 + k]
-  copia.writeUInt32LE(0, inicio + 22)
-  copia.writeUInt32LE(crcOgg(copia.subarray(inicio, fin)), inicio + 22)
-  return copia
-}
-
-async function aOgg(audio) {
-  const entrada = path.join(os.tmpdir(), crypto.randomUUID())
-  const salida = entrada + '.ogg'
-  await fs.promises.writeFile(entrada, audio)
-  try {
-    await run('ffmpeg', ['-y', '-i', entrada, '-vn', '-t', '10', '-c:a', 'libopus', '-b:a', '32k', '-ac', '1', '-ar', '48000', '-application', 'voip', '-f', 'ogg', salida], { timeout: 60_000 })
-    return await fs.promises.readFile(salida)
-  } finally {
-    fs.promises.rm(entrada, { force: true })
-    fs.promises.rm(salida, { force: true })
-  }
-}
-
-const conHuella = (webp, audio) => ponerExif(webp, { ...(leerExif(webp) || {}), 'sound-sha256': sha(audio) })
-
-async function subir(conn, mensaje, webp, audio, mimetype) {
-  const opciones = { upload: conn.waUploadToServer }
-  const { stickerMessage } = await prepareWAMessageMedia({ sticker: webp }, opciones)
-  const { audioMessage } = await prepareWAMessageMedia({ audio, mimetype, seconds: mensaje.stickerAudio.seconds }, opciones)
-  return { stickerMessage, audioMessage }
-}
-
-async function comoOriginal(conn, m, mensaje, webp, audio, mimetype) {
-  const { stickerMessage, audioMessage } = await subir(conn, mensaje, webp, audio, mimetype)
-  const sticker = copiar(mensaje.stickerMessage, stickerMessage)
-  delete sticker.firstFrameLength
-  delete sticker.firstFrameSidecar
-  sticker.stickerSentTs = Date.now()
-  const sonido = copiar(mensaje.stickerAudio, audioMessage)
-  sonido.mimetype = mimetype
-  return enviarStickerArmado(conn, m.chat, sticker, sonido)
-}
-
-async function probar(conn, m, mensaje, archivos) {
-  const retocado = retocarOgg(archivos.audio)
-  if (!retocado) return m.reply('_Para esta prueba necesito un sticker cuyo audio sea ogg (en el análisis sale como "audio/ogg")._')
-  const mime = mensaje.stickerAudio.mimetype
-  const paso = async (titulo, enviar) => {
-    await conn.sendMessage(m.chat, { text: titulo })
-    await enviar().catch(e => conn.sendMessage(m.chat, { text: `_Falló: ${e.message}_` }))
-  }
-  await paso('- _*1.* El mismo audio, solo con otra huella._ 🔁', () =>
-    comoOriginal(conn, m, mensaje, conHuella(archivos.webp, retocado), retocado, mime))
-  await paso('- _*2.* Audio convertido por el bot a ogg._ 🎙️', async () => {
-    const ogg = await aOgg(archivos.audio)
-    await comoOriginal(conn, m, mensaje, conHuella(archivos.webp, ogg), ogg, 'audio/ogg; codecs=opus')
-  })
-  await paso('- _*3.* Audio convertido por el bot a m4a, como lo hace .sa._ 🎧', async () => {
-    const { m4a } = await aM4a(archivos.audio)
-    await comoOriginal(conn, m, mensaje, conHuella(archivos.webp, m4a), m4a, 'audio/mp4')
-  })
-  await paso('- _*4.* Los datos del mensaje como los pone .sa._ 🧾', async () => {
-    const { stickerMessage, audioMessage } = await subir(conn, mensaje, conHuella(archivos.webp, retocado), retocado, mime)
-    stickerMessage.isAnimated = Boolean(mensaje.stickerMessage.isAnimated)
-    stickerMessage.width ||= 512
-    stickerMessage.height ||= 512
-    stickerMessage.stickerSentTs = Date.now()
-    await enviarStickerArmado(conn, m.chat, stickerMessage, audioMessage)
-  })
-  await paso('- _*5.* El paquete y el autor del sticker como los pone .sa._ 🏷️', () =>
-    comoOriginal(conn, m, mensaje, addExif(archivos.webp, undefined, undefined, { 'sound-sha256': sha(retocado) }), retocado, mime))
-}
-
-let handler = async (m, { conn, args }) => {
+let handler = async (m, { conn }) => {
   if (!m.quoted) return m.reply('_Responde al mensaje que quieres inspeccionar._ 🔍')
   const guardado = mensajeGuardado(m.quoted.key.id)?.message
   const enviado = stickersEnviados.get(m.quoted.key.id)
@@ -172,12 +72,8 @@ let handler = async (m, { conn, args }) => {
   const origen = guardado ? 'mensaje original' : enviado ? 'sticker enviado por el bot' : 'copia citada'
   const texto = JSON.stringify(resumir(mensaje), null, 1)
   await m.reply(`- _Origen: ${origen}_ 🔍\n\`\`\`${texto.slice(0, 5000)}\`\`\``)
-  const { texto: analisis, archivos } = await analizar(conn, m.quoted.key, mensaje)
+  const { texto: analisis } = await analizar(conn, m.quoted.key, mensaje)
   if (analisis) await m.reply(analisis)
-  if (['probar', 'rearmar'].includes(args[0])) {
-    if (!archivos.webp || !archivos.audio) return m.reply('_No pude bajar el sticker o su audio, así que no puedo hacer la prueba._')
-    await probar(conn, m, mensaje, archivos)
-  }
 }
 
 handler.command = ['inspeccionar', 'inspect']
