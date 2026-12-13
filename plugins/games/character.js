@@ -10,11 +10,11 @@ const activos = new Map()
 const preparando = new Set()
 
 const temas = {
-  Videojuegos: { de: 'Videojuego', emoji: '🎮', alias: ['videojuegos', 'videojuego', 'juegos', 'juego', 'games', 'vj'] },
-  Anime: { de: 'Anime', emoji: '🍥', alias: ['anime', 'animes'] },
-  'Películas': { de: 'Película', emoji: '🎬', alias: ['peliculas', 'pelicula', 'pelis', 'peli', 'cine'] },
-  Series: { de: 'Serie', emoji: '📺', alias: ['series', 'serie'] },
-  Caricaturas: { de: 'Caricatura', emoji: '🎨', alias: ['caricaturas', 'caricatura', 'dibujos', 'cartoons', 'monitos'] }
+  Videojuegos: { de: 'Videojuego', emoji: '🎮' },
+  Anime: { de: 'Anime', emoji: '🍥' },
+  'Películas': { de: 'Película', emoji: '🎬' },
+  Series: { de: 'Serie', emoji: '📺' },
+  Caricaturas: { de: 'Caricatura', emoji: '🎨' }
 }
 
 const limpiar = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -27,7 +27,6 @@ const nombresDe = p => {
   const palabras = limpiar(p.personaje).split(' ').filter(w => w.length >= 3 && !sueltas.includes(w))
   return [...new Set([...completos, ...palabras].filter(Boolean))]
 }
-const temaDe = arg => Object.keys(temas).find(t => temas[t].alias.includes(limpiar(arg)))
 
 const difuminado = 22
 
@@ -44,11 +43,11 @@ async function prepararImagen(url) {
   return { nitida, foto }
 }
 
-async function elegir(chat, tema) {
+async function elegir(chat) {
   const datos = leerDatos('game/character', {})
   const conDatos = Object.keys(temas).filter(t => datos[t]?.length)
   for (let intento = 0; intento < 3; intento++) {
-    const cual = tema || conDatos[Math.floor(Math.random() * conDatos.length)]
+    const cual = conDatos[Math.floor(Math.random() * conDatos.length)]
     const p = elegirSinRepetir(`personaje:${chat}:${cual}`, datos[cual] || [])
     if (!p?.imagen) continue
     try {
@@ -60,22 +59,17 @@ async function elegir(chat, tema) {
   return null
 }
 
-const opciones = usedPrefix => `- _Elige un tema: ${Object.values(temas).map(t => `*${usedPrefix}personaje ${t.alias[0]}*`).join(', ')}._\n- _O solo *${usedPrefix}personaje* para uno al azar._ 🎲`
-
 const borrar = (conn, j) => j.claves.splice(0).forEach(k => conn.sendMessage(k.remoteJid, { delete: k }).catch(() => {}))
 
-let handler = async (m, { conn, args, usedPrefix }) => {
+let handler = async (m, { conn }) => {
   if (activos.has(m.chat)) return m.reply('_Ya hay un personaje en juego, ¡adivinen!_ 👤')
   if (preparando.has(m.chat)) return m.reply('_Ya estoy buscando un personaje, espera._ ⏳')
-
-  const tema = args[0] ? temaDe(args.join(' ')) : null
-  if (args[0] && !tema) return m.reply(opciones(usedPrefix))
 
   preparando.add(m.chat)
   let p
   try {
     await m.espera()
-    p = await elegir(m.chat, tema)
+    p = await elegir(m.chat)
   } finally {
     preparando.delete(m.chat)
   }

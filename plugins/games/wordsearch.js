@@ -11,17 +11,6 @@ const colores = ['#2f9e44', '#1c7ed6', '#e8590c', '#ae3ec9', '#e8b923', '#0ca678
 const rojo = '#e03131'
 
 const nivel = { lado: 10, palabras: 7, dirs: [[1, 0], [0, 1], [1, 1], [1, -1]], tiempo: 4 * minuto }
-const aliasTema = {
-  animales: 'animales', animal: 'animales',
-  comida: 'comida', comidas: 'comida',
-  paises: 'paises', pais: 'paises',
-  futbol: 'futbol', futbolistas: 'futbol',
-  anime: 'anime', animes: 'anime',
-  objetos: 'objetos', objeto: 'objetos', cosas: 'objetos',
-  profesiones: 'profesiones', profesion: 'profesiones', trabajos: 'profesiones',
-  peliculas: 'peliculas', pelicula: 'peliculas', pelis: 'peliculas', peli: 'peliculas', cine: 'peliculas',
-  cantantes: 'cantantes', cantante: 'cantantes', musica: 'cantantes', artistas: 'cantantes'
-}
 
 const normalizar = t => String(t).toLowerCase().trim().replace(/ñ/g, '\u0000')
   .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0000/g, 'ñ')
@@ -160,35 +149,26 @@ function cerrar(conn, j, motivo, quoted) {
   return mandar(conn, j, [motivo, '', ...lineas].join('\n'), quoted, mentions, true)
 }
 
-let handler = async (m, { conn, args, usedPrefix, command }) => {
+let handler = async (m, { conn }) => {
   const actual = activos.get(m.chat)
   if (actual) {
     const segundos = Math.max(1, Math.ceil((actual.fin - Date.now()) / 1000))
     const queda = segundos < 60 ? `${segundos} segundos` : `${Math.ceil(segundos / 60)} ${Math.ceil(segundos / 60) === 1 ? 'minuto' : 'minutos'}`
     return m.reply(`_Ya hay una sopa de letras en juego, termínenla para abrir otra. Si no, se cierra sola en *${queda}*._ 🔠`)
   }
-  const opciones = args.map(normalizar)
-
   const categorias = leerDatos('game/hangman', {})
-  const disponibles = Object.keys(categorias).filter(k => Object.values(gruposDe(categorias[k])).flat().length)
+  const sirven = lista => [...new Map(lista.map(w => normalizar(w).replace(/\s+/g, ' ')).filter(w => /^[a-zñ ]+$/.test(w)).map(w => [w.replace(/ /g, ''), w.toUpperCase()]).filter(([p]) => p.length >= 3 && p.length <= nivel.lado)).entries()]
+  const utiles = c => Object.entries(gruposDe(c)).map(([genero, lista]) => [genero, sirven(lista)]).filter(([, lista]) => lista.length >= nivel.palabras)
+  const disponibles = Object.keys(categorias).filter(k => utiles(categorias[k]).length)
   if (!disponibles.length) return m.reply('_No hay palabras guardadas._')
 
-  let clave = disponibles[azar(disponibles.length)]
-  if (opciones.length) {
-    clave = aliasTema[opciones.join(' ')]
-    if (!clave || !disponibles.includes(clave)) {
-      const lista = disponibles.map(k => `- _*${usedPrefix + command} ${k}* ${categorias[k].emoji || ''}_`).join('\n')
-      return m.reply(`_*Temas de la sopa de letras*_ 🔠\n\n${lista}\n\n_O escribe solo *${usedPrefix + command}* para uno al azar._`)
-    }
-  }
+  const clave = disponibles[azar(disponibles.length)]
   const categoria = categorias[clave]
-  const sirven = lista => [...new Map(lista.map(w => normalizar(w).replace(/\s+/g, ' ')).filter(w => /^[a-zñ ]+$/.test(w)).map(w => [w.replace(/ /g, ''), w.toUpperCase()]).filter(([p]) => p.length >= 3 && p.length <= nivel.lado)).entries()]
-  const grupos = Object.entries(gruposDe(categoria)).map(([genero, lista]) => [genero, sirven(lista)]).filter(([, lista]) => lista.length >= nivel.palabras)
-  if (!grupos.length) return m.reply('_No pude armar la sopa de letras, intenta con otro tema._')
+  const grupos = utiles(categoria)
   const [genero, candidatas] = grupos[azar(grupos.length)]
   const mostrar = Object.fromEntries(candidatas.map(([p, w]) => [p.toUpperCase(), w]))
   const { grid, puestas } = armar(Object.keys(mostrar))
-  if (puestas.length < 3) return m.reply('_No pude armar la sopa de letras, intenta con otro tema._')
+  if (puestas.length < 3) return m.reply('_No pude armar la sopa de letras, intenta otra vez._')
 
   const juego = {
     chat: m.chat, tema: categoria.nombre || clave, genero: categoria.generos ? genero : null, grupo: categoria.grupo || 'Género', grid,
@@ -249,7 +229,7 @@ handler.before = async (m, { conn, user }) => {
   return true
 }
 
-handler.command = ['6767']
+handler.command = ['sopa', 'sopadeletras', 'wordsearch']
 handler.exp = 0
 
 export default handler

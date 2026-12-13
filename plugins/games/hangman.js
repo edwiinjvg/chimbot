@@ -21,18 +21,6 @@ const normalizar = t => String(t).toLowerCase().trim().replace(/ñ/g, '\u0000')
 const soloLetras = t => normalizar(t).replace(/[^a-zñ]/g, '')
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-const alias = {
-  animales: 'animales', animal: 'animales',
-  comida: 'comida', comidas: 'comida',
-  paises: 'paises', pais: 'paises',
-  futbol: 'futbol', futbolistas: 'futbol',
-  anime: 'anime', animes: 'anime',
-  objetos: 'objetos', objeto: 'objetos', cosas: 'objetos',
-  profesiones: 'profesiones', profesion: 'profesiones', trabajos: 'profesiones',
-  peliculas: 'peliculas', pelicula: 'peliculas', pelis: 'peliculas', peli: 'peliculas', cine: 'peliculas',
-  cantantes: 'cantantes', cantante: 'cantantes', musica: 'cantantes', artistas: 'cantantes'
-}
-
 function oculta(j) {
   return j.palabra.split(' ').map(p => p.split('').map(c => {
     const n = normalizar(c)
@@ -154,20 +142,15 @@ function vigilar(conn, j) {
   }, inactividad)
 }
 
-let handler = async (m, { conn, text, usedPrefix, command }) => {
+let handler = async (m, { conn }) => {
   const actual = buscar(m)
-  const orden = normalizar(text)
   const categorias = leerDatos('game/hangman', {})
 
   if (actual) return m.reply(`_Ya tienes un ahorcado en juego, termínalo para abrir otro. Si lo dejas *${inactividad / 60000}* minuto sin jugar, se cierra solo._ 🪢`)
 
   const disponibles = Object.keys(categorias).filter(k => palabrasDe(categorias[k]).length)
   if (!disponibles.length) return m.reply('_No hay palabras guardadas._')
-  const clave = orden ? alias[orden] : disponibles[Math.floor(Math.random() * disponibles.length)]
-  if (!clave || !disponibles.includes(clave)) {
-    const lista = disponibles.map(k => `- _*${usedPrefix + command} ${k}* ${categorias[k].emoji}_`).join('\n')
-    return m.reply(`_*Categorías del ahorcado*_ 🪢\n\n${lista}\n\n_O escribe solo *${usedPrefix + command}* para una al azar._`)
-  }
+  const clave = disponibles[Math.floor(Math.random() * disponibles.length)]
 
   const categoria = categorias[clave]
   const palabra = elegirSinRepetir(`ahorcado:${clave}:${m.chat}`, palabrasDe(categoria))
