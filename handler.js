@@ -8,7 +8,6 @@ import { smsg, formatTime, descargando, mensajeDescargando } from './lib/simple.
 import { logMessage } from './lib/consola.js'
 import { addExp, mensajeNivel } from './lib/level.js'
 import { normalizeJid } from './lib/helpers/jid.js'
-import { validatePlugin } from './lib/pluginValidator.js'
 import { economia, processEconomy, refund, precioDe, mensajeCobro, mensajeCobroMonedas } from './lib/economy.js'
 
 import { storeMessage } from './lib/events/antidelete.js'
@@ -19,6 +18,39 @@ const escapar = s => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const esOnBot = text => {
   const prefijos = global.config.prefixes.map(escapar).join('|')
   return new RegExp(`^\\s*(${prefijos})\\s*(on|enable)\\s+bot\\s*$`, 'i').test(text || '')
+}
+
+function validatePlugin({ plugin, m, user, chat, settings }) {
+  const msg = global.messages
+
+  if (!m.isGroup && settings.antiprivate && !m.isOwner && !plugin.allowPrivate)
+    return msg.antiprivate
+
+  if (plugin.owner && !m.isOwner)
+    return msg.owner
+
+  if (plugin.group && !m.isGroup)
+    return msg.group
+
+  if (plugin.private && m.isGroup)
+    return msg.private
+
+  if (plugin.registered && !user.registered)
+    return msg.registered
+
+  if (plugin.nsfw && !chat.nsfw)
+    return msg.nsfw
+
+  if (plugin.adult && !(user.registered && user.age >= 18))
+    return msg.adult
+
+  if ((plugin.admin || plugin.groupAdmin) && !(m.isAdmin || m.isOwner))
+    return msg.admin
+
+  if (plugin.botAdmin && !m.isBotAdmin)
+    return msg.botAdmin
+
+  return null
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
