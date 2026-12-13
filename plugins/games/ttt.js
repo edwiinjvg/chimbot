@@ -173,7 +173,7 @@ async function empezar(sock, p, quoted) {
     lineaTurno(p),
     `- _${contraElBot(p) ? 'Tienes' : 'Tienen'} *${economia.ttt.turno / 1000}* segundos por turno._ ⏳`
   ]
-  if (p.apuesta) lineas.push(`- _Apuesta: *${p.apuesta}* monedas c/u._ 💰`)
+  if (p.apuesta) lineas.push(`- _Apuesta: *${p.apuesta}* monedas cada uno._ 💰`)
   if (contraElBot(p)) lineas.push(`- _Premio: *${economia.ttt.bot}* monedas si le ganas._ 🤖`)
 
   return mandar(sock, p, lineas, quoted)
