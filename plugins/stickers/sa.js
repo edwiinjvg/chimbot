@@ -28,7 +28,7 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
   await m.espera()
   const buffer = await src.download()
   const esSticker = src.mtype === 'stickerMessage'
-  const webp = esSticker && buffer.length <= maxBytesConAudio ? buffer : await createSticker(buffer, { isVideo: esVideo, maxBytes: maxBytesConAudio, ...autorSticker(m, user) })
+  const webp = esSticker && buffer.length <= maxBytesConAudio ? buffer : await createSticker(buffer, { isVideo: esVideo, maxBytes: maxBytesConAudio, cuadrado: true, ...autorSticker(m, user) })
   const animado = esSticker ? !!src.msg?.isAnimated : esVideo
 
   if (esVideo && !src.msg?.gifPlayback && await tieneSonido(buffer)) {
