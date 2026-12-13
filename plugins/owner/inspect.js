@@ -5,9 +5,9 @@ import crypto from 'crypto'
 import sharp from 'sharp'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
-import { downloadMediaMessage } from '@whiskeysockets/baileys'
+import { downloadMediaMessage, prepareWAMessageMedia } from '@whiskeysockets/baileys'
 import { mensajeGuardado } from '../../lib/events/antidelete.js'
-import { stickersEnviados, leerExif, enviarStickerAudio } from '../../lib/sticker.js'
+import { stickersEnviados, leerExif, enviarStickerAudio, enviarStickerArmado, reenviarStickerAudio } from '../../lib/sticker.js'
 
 const run = promisify(execFile)
 
@@ -64,6 +64,34 @@ async function analizar(conn, key, mensaje) {
   return { texto: lineas.join('\n'), archivos }
 }
 
+const medios = ['url', 'directPath', 'mediaKey', 'fileSha256', 'fileEncSha256', 'fileLength', 'mediaKeyTimestamp']
+
+function copiar(original, nuevo) {
+  const copia = { ...original }
+  for (const k of medios) copia[k] = nuevo[k]
+  return copia
+}
+
+async function probar(conn, m, mensaje, archivos) {
+  const paso = async (titulo, enviar) => {
+    await conn.sendMessage(m.chat, { text: titulo })
+    await enviar().catch(e => conn.sendMessage(m.chat, { text: `_Falló: ${e.message}_` }))
+  }
+  if (mensaje.stickerAudioBytes) await paso('- _*1.* Copia exacta del original._ 🔁', () => reenviarStickerAudio(conn, m.chat, mensaje.stickerMessage, mensaje.stickerAudioBytes))
+  else await conn.sendMessage(m.chat, { text: '- _*1.* No tengo el original guardado, así que no puedo hacer la copia exacta._' })
+  await paso('- _*2.* Los mismos archivos, subidos por el bot._ 📤', async () => {
+    const opciones = { upload: conn.waUploadToServer }
+    const { stickerMessage: subido } = await prepareWAMessageMedia({ sticker: archivos.webp }, opciones)
+    const { audioMessage: audio } = await prepareWAMessageMedia({ audio: archivos.audio, mimetype: mensaje.stickerAudio.mimetype }, opciones)
+    const sticker = copiar(mensaje.stickerMessage, subido)
+    delete sticker.firstFrameLength
+    delete sticker.firstFrameSidecar
+    sticker.stickerSentTs = Date.now()
+    await enviarStickerArmado(conn, m.chat, sticker, copiar(mensaje.stickerAudio, audio))
+  })
+  await paso('- _*3.* Armado como lo hace .sa._ 🛠️', () => enviarStickerAudio(conn, m.chat, archivos.webp, archivos.audio, { animado: Boolean(mensaje.stickerMessage?.isAnimated) }))
+}
+
 let handler = async (m, { conn, args }) => {
   if (!m.quoted) return m.reply('_Responde al mensaje que quieres inspeccionar._ 🔍')
   const guardado = mensajeGuardado(m.quoted.key.id)?.message
@@ -74,9 +102,9 @@ let handler = async (m, { conn, args }) => {
   await m.reply(`- _Origen: ${origen}_ 🔍\n\`\`\`${texto.slice(0, 5000)}\`\`\``)
   const { texto: analisis, archivos } = await analizar(conn, m.quoted.key, mensaje)
   if (analisis) await m.reply(analisis)
-  if (args[0] === 'rearmar' && archivos.webp && archivos.audio) {
-    await enviarStickerAudio(conn, m.chat, archivos.webp, archivos.audio, { animado: Boolean(mensaje.stickerMessage?.isAnimated) })
-      .catch(e => m.reply(`_No pude rearmarlo: ${e.message}_`))
+  if (['probar', 'rearmar'].includes(args[0])) {
+    if (!archivos.webp || !archivos.audio) return m.reply('_No pude bajar el sticker o su audio, así que no puedo hacer la prueba._')
+    await probar(conn, m, mensaje, archivos)
   }
 }
 
