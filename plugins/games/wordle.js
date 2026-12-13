@@ -65,7 +65,7 @@ async function imagen(j) {
   const y0 = 135
   const perdio = !gano(j) && j.intentos.length >= maxIntentos
   const subtitulo = gano(j) ? '¡GANASTE!' : perdio ? `ERA ${j.objetivo.toUpperCase()}` : `Intento ${j.intentos.length + 1} de ${maxIntentos}`
-  const colorSub = gano(j) ? colores.verde : perdio ? '#e03131' : '#6b6b6b'
+  const colorSub = gano(j) ? colores.verde : perdio ? '#e03131' : '#c2255c'
   let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}"><rect width="100%" height="100%" fill="#ffffff"/>`
   svg += `<rect x="16" y="16" width="${ancho - 32}" height="${alto - 32}" rx="18" fill="none" stroke="#d5d8dc" stroke-width="14"/>`
   svg += `<text x="500" y="82" font-family="${fuente}" font-size="46" font-weight="bold" text-anchor="middle" fill="#222222">WORDLE</text>`

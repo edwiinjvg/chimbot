@@ -10,7 +10,8 @@ const ancho = 1000
 const alto = 620
 const fondo = '#ffffff'
 const tiza = '#222222'
-const gris = '#6b6b6b'
+const gris = '#495057'
+const morado = '#5f3dc4'
 const rojo = '#e03131'
 const verde = '#2f9e44'
 const fuente = 'Arial, Helvetica, sans-serif'
@@ -107,8 +108,8 @@ async function imagen(j) {
     `<rect width="${ancho}" height="${alto}" fill="${fondo}"/>` +
     `<rect x="16" y="16" width="${ancho - 32}" height="${alto - 32}" rx="18" fill="none" stroke="#d5d8dc" stroke-width="14"/>` +
     texto(410, 105, 'AHORCADO', 44, tiza) + vidas +
-    `<text x="410" y="140" font-family="${fuente}" font-size="26" fill="${gris}">${esc(j.categoria.nombre)}${j.grupo ? ` · ${esc(j.grupo)}` : ''}</text>` +
-    `<text x="950" y="568" font-family="${fuente}" font-size="26" text-anchor="end" fill="${gris}"><tspan font-weight="bold" fill="${perdio ? rojo : tiza}">${j.errores}/${maxErrores}</tspan> fallos</text>` +
+    `<text x="410" y="140" font-family="${fuente}" font-size="26" fill="${morado}">${esc(j.categoria.nombre)}${j.grupo ? ` · ${esc(j.grupo)}` : ''}</text>` +
+    `<text x="950" y="568" font-family="${fuente}" font-size="26" text-anchor="end" fill="${tiza}"><tspan font-weight="bold" fill="${perdio ? rojo : morado}">${j.errores}/${maxErrores}</tspan> fallos</text>` +
     estado + svgMuneco(j.errores) + svgPalabra(j) +
     `<text x="410" y="430" font-family="${fuente}" font-size="22" fill="${gris}">${j.letras.size ? 'Letras usadas:' : 'Escribe una letra para empezar'}</text>` +
     svgUsadas(j) + '</svg>'
