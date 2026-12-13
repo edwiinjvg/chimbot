@@ -1,4 +1,4 @@
-import { createSticker, autorSticker, enviarStickerAudio, tieneSonido, maxSegundos } from '../../lib/sticker.js'
+import { createSticker, autorSticker, enviarStickerAudio, tieneSonido, maxSegundos, maxBytesConAudio } from '../../lib/sticker.js'
 
 const tiempoEspera = 60 * 1000
 const pendientes = new Map()
@@ -28,7 +28,7 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
   await m.espera()
   const buffer = await src.download()
   const esSticker = src.mtype === 'stickerMessage'
-  const webp = esSticker ? buffer : await createSticker(buffer, { isVideo: esVideo, ...autorSticker(m, user) })
+  const webp = esSticker && buffer.length <= maxBytesConAudio ? buffer : await createSticker(buffer, { isVideo: esVideo, maxBytes: maxBytesConAudio, ...autorSticker(m, user) })
   const animado = esSticker ? !!src.msg?.isAnimated : esVideo
 
   if (esVideo && !src.msg?.gifPlayback && await tieneSonido(buffer)) {
