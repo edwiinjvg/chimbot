@@ -1,4 +1,15 @@
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
+import crypto from 'crypto'
+import sharp from 'sharp'
+import { execFile } from 'child_process'
+import { promisify } from 'util'
+import { downloadMediaMessage } from '@whiskeysockets/baileys'
 import { mensajeGuardado } from '../../lib/events/antidelete.js'
+import { stickersEnviados } from '../../lib/sticker.js'
+
+const run = promisify(execFile)
 
 function resumir(v, nivel = 0) {
   if (v == null || nivel > 8) return undefined
@@ -15,12 +26,45 @@ function resumir(v, nivel = 0) {
   return out
 }
 
-let handler = async (m) => {
+async function analizar(conn, key, mensaje) {
+  const lineas = []
+  const bajar = message => downloadMediaMessage({ key, message }, 'buffer', {}, { reuploadRequest: conn.updateMediaMessage })
+  if (mensaje.stickerMessage) {
+    try {
+      const webp = await bajar({ stickerMessage: mensaje.stickerMessage })
+      const { pages = 1, delay = [], width, pageHeight, height } = await sharp(webp, { animated: true }).metadata()
+      const duracion = delay.reduce((a, b) => a + b, 0) / 1000
+      lineas.push(`- _Sticker: ${webp.length} bytes, ${width}x${pageHeight || height}, ${pages} cuadros, ${duracion.toFixed(1)} s_`)
+    } catch (e) {
+      lineas.push(`- _Sticker: no se pudo bajar (${e.message})_`)
+    }
+  }
+  if (mensaje.stickerAudio) {
+    const archivo = path.join(os.tmpdir(), crypto.randomUUID())
+    try {
+      const audio = await bajar({ audioMessage: mensaje.stickerAudio })
+      await fs.promises.writeFile(archivo, audio)
+      const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=format_name,duration:stream=codec_name,sample_rate,channels,bit_rate', '-of', 'compact', archivo])
+      lineas.push(`- _Audio: ${audio.length} bytes_\n\`\`\`${stdout.trim()}\`\`\``)
+    } catch (e) {
+      lineas.push(`- _Audio: no se pudo bajar o leer (${e.message})_`)
+    } finally {
+      fs.promises.rm(archivo, { force: true })
+    }
+  }
+  return lineas.join('\n')
+}
+
+let handler = async (m, { conn }) => {
   if (!m.quoted) return m.reply('_Responde al mensaje que quieres inspeccionar._ 🔍')
-  const guardado = mensajeGuardado(m.quoted.key.id)
-  const mensaje = guardado?.message || m.quoted.message
+  const guardado = mensajeGuardado(m.quoted.key.id)?.message
+  const enviado = stickersEnviados.get(m.quoted.key.id)
+  const mensaje = guardado || enviado || m.quoted.message
+  const origen = guardado ? 'mensaje original' : enviado ? 'sticker enviado por el bot' : 'copia citada'
   const texto = JSON.stringify(resumir(mensaje), null, 1)
-  await m.reply(`- _Origen: ${guardado ? 'mensaje original' : 'copia citada'}_ 🔍\n\`\`\`${texto.slice(0, 6000)}\`\`\``)
+  await m.reply(`- _Origen: ${origen}_ 🔍\n\`\`\`${texto.slice(0, 5000)}\`\`\``)
+  const analisis = await analizar(conn, m.quoted.key, mensaje)
+  if (analisis) await m.reply(analisis)
 }
 
 handler.command = ['inspeccionar', 'inspect']
