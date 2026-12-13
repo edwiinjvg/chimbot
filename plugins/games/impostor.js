@@ -20,6 +20,8 @@ const palabras = {
 const partidas = new Map()
 global.juegosPrivados ??= {}
 global.juegosPrivados.impostor = partidas
+global.nombresJuegos ??= {}
+global.nombresJuegos.impostor = 'al impostor'
 
 const limpiar = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim()
 const enLista = xs => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}` : xs.join('')
@@ -65,7 +67,7 @@ function buscar(m) {
 
 function enOtroJuego(m) {
   const ids = [m.sender, m.key?.remoteJid, m.key?.remoteJidAlt, m.key?.participant, m.key?.participantAlt].map(normalizeJid).filter(Boolean)
-  return Object.entries(global.juegosPrivados).some(([juego, mapa]) => juego !== 'impostor' && [...mapa.values()].some(p => p.estado !== 'terminada' && p.jugadores.some(j => ids.includes(j))))
+  return Object.entries(global.juegosPrivados).find(([juego, mapa]) => juego !== 'impostor' && [...mapa.values()].some(p => p.estado !== 'terminada' && p.jugadores.some(j => ids.includes(j))))?.[0]
 }
 
 const mencionados = (p, texto) => p.vistos.filter(j => texto.includes(tag(j)))
@@ -393,7 +395,8 @@ async function final(conn, p, gana, aviso, extra = []) {
 }
 
 async function entrar(conn, m, p, suya, usedPrefix, command) {
-  if (!suya && enOtroJuego(m)) return m.reply(`_Ya estás jugando al UNO, termina esa partida o sal con *${usedPrefix}uno salir* para entrar al impostor._ 🎮`)
+  const otro = suya ? null : enOtroJuego(m)
+  if (otro) return m.reply(`_Ya estás jugando ${global.nombresJuegos[otro]}, termina esa partida o sal con *${usedPrefix + otro} salir* para entrar al impostor._ 🎮`)
   if (p && p.estado !== 'sala') {
     return m.reply(suya === p ? '_Ya estás jugando, la partida va por privado._ 📩' : '_Ya hay una partida del impostor en curso en este grupo, espera a que se termine para entrar en la próxima._')
   }

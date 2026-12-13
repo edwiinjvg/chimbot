@@ -32,7 +32,7 @@ casino: [' 🎰 *「 CASINO 」* 🎰', [
 'slot', 'raspadita', 'ruleta', 'dados', 'cf', 'ppt', 'cf *@user*', 'dados *@user*', 'ppt *@user*'
 ]],
 juegos: [' 🎮 *「 JUEGOS 」* 🎮', [
-'acertijo', 'trivia', 'impostor', 'uno', 'cancion', 'pelicula', 'bandera', 'personaje', 'mates (opciones)', 'ahorcado', 'sopa', 'wordle', 'akinator', 'ttt (opciones)', 'verdad *@user*', 'reto *@user*', 'vor *@user*', 'chiste', 'poema', 'frase',
+'acertijo', 'trivia', 'impostor', 'uno', 'encadenadas', 'cancion', 'pelicula', 'bandera', 'personaje', 'mates (opciones)', 'ahorcado', 'sopa', 'wordle', 'akinator', 'ttt (opciones)', 'verdad *@user*', 'reto *@user*', 'vor *@user*', 'chiste', 'poema', 'frase',
 'sorteo *<objeto>*', 'top *<texto>*', 'dox *@user*', 'meme', 'ppcouple', 'cr7', 'messi'
 ]],
 porcentajes: [' 📊 *「 PORCENTAJES 」* 📊', [
