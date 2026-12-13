@@ -202,12 +202,8 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
   }, nivel.tiempo)
 
   return mandar(conn, juego, [
-    `_*Sopa de letras*_ ${categoria.emoji || '🔠'}`,
-    '',
-    `- _Categoría: *${juego.tema}*._`,
-    ...juego.genero ? [`- _${juego.grupo}: *${juego.genero}*._`] : [],
     '- _Para marcar una palabra escriban dónde empieza y dónde termina, por ejemplo *C7 G7*._ ✍️',
-    `- _Tienen *${nivel.tiempo / minuto}* minutos._ ⏳`,
+    `- _Tienen *${nivel.tiempo / minuto}* minutos para responder._ ⏳`,
     `- _Premio: *${economia.sopa.monedas}* monedas por palabra y *${economia.sopa.extra}* extra para quien encuentre más._ 🪙`
   ].join('\n'), m)
 }

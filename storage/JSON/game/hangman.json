@@ -22,8 +22,8 @@
         "cuervo", "avestruz", "gaviota", "halcón"
       ],
       "Insectos": [
-        "mariposa", "hormiga", "araña", "abeja", "mosquito", "cucaracha", "luciérnaga", "grillo", "saltamontes", "escarabajo",
-        "libélula", "mosca", "mariquita", "caracol"
+        "mariposa", "hormiga", "avispa", "abeja", "mosquito", "cucaracha", "luciérnaga", "grillo", "saltamontes", "escarabajo",
+        "libélula", "mosca", "mariquita", "pulga", "polilla"
       ]
     }
   },
