@@ -100,9 +100,9 @@ const aTodos = (conn, p, texto, extra = []) => Promise.all([...p.vivos, ...extra
 function sala(p, encabezado = '') {
   const llena = p.jugadores.length >= maximo
   const pie = llena
-    ? [`_Sala llena, ${tag(p.creador)} la arranca respondiendo *empezar* a este mensaje._`]
-    : [`_Únete con *${p.usedPrefix + p.command}* o respondiendo *unirme* a este mensaje, pueden jugar de ${minimo} a ${maximo}._`]
-  if (!llena && p.jugadores.length >= minimo) pie.push(`_${tag(p.creador)} la arranca respondiendo *empezar* a este mensaje._`)
+    ? [`_Sala llena, ${tag(p.creador)} la arranca escribiendo *empezar*._`]
+    : [`_Únete escribiendo *me uno*, pueden jugar de ${minimo} a ${maximo}._`]
+  if (!llena && p.jugadores.length >= minimo) pie.push(`_${tag(p.creador)} la arranca escribiendo *empezar*._`)
   if (p.jugadores.length >= minimo) pie.push(`_Con ${p.jugadores.length} jugadores habría ${impostoresTexto(cantidadImpostores(p.jugadores.length))}._ 🕵️`)
   pie.push('_Las palabras les llegan por privado y desde allá se juega._')
   const partes = [
@@ -114,7 +114,8 @@ function sala(p, encabezado = '') {
 }
 
 const panel = (usedPrefix, command) => `${caja(' 🕵️ *「 IMPOSTOR 」* 🕵️', [
-  ` _${usedPrefix + command} → abrir la sala o unirte._`,
+  ` _${usedPrefix + command} → abrir una sala._`,
+  ' _me uno → unirte a la sala._',
   ` _${usedPrefix + command} palabra → te recuerdo tu palabra._`,
   ` _${usedPrefix + command} salir → salirte._`,
   ` _${usedPrefix + command} terminar → cancelarla._`
@@ -485,6 +486,11 @@ const respuestasSala = {
   empezar: palabras.empezar
 }
 
+const sinCitar = {
+  unirse: ['unirme', 'unirse', 'me uno', 'entro', 'entrar'],
+  empezar: palabras.empezar
+}
+
 const guardarSala = (p, enviado) => {
   if (p && enviado?.key?.id) (p.salas ??= new Set()).add(enviado.key.id)
   return enviado
@@ -492,11 +498,18 @@ const guardarSala = (p, enviado) => {
 
 async function responderSala(conn, m, user) {
   const p = partidas.get(m.chat)
+  if (!p || p.estado !== 'sala') return false
   const id = m.quoted?.key?.id
-  if (!p || p.estado !== 'sala' || !id || !m.quoted.key.fromMe || !p.salas?.has(id)) return false
+  const citado = Boolean(id && m.quoted.key.fromMe && p.salas?.has(id))
   const op = limpiar(m.text).replace(/[^a-z0-9ñ ]/g, '').trim()
-  const accion = Object.keys(respuestasSala).find(k => respuestasSala[k].includes(op))
+  const lista = citado ? respuestasSala : sinCitar
+  const accion = Object.keys(lista).find(k => lista[k].includes(op))
   if (!accion) return false
+  if (!citado) {
+    if (!user?.registered) return false
+    if (accion === 'empezar' && m.sender !== p.creador && !m.isAdmin && !m.isOwner) return false
+    if (accion === 'unirse' && buscar(m).p) return false
+  }
   if (!user?.registered) {
     await m.reply(global.messages.registered)
     return true
@@ -528,7 +541,14 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
     if (await privado(conn, suya, jugador, estado(suya, jugador))) await m.reply('_Te lo mandé por privado._ 📩')
     return
   }
-  if (!op || palabras.unirse.includes(op)) return entrar(conn, m, p, suya, usedPrefix, command)
+  if (!op || palabras.unirse.includes(op)) {
+    if (p?.estado === 'sala') {
+      if (m.sender === p.creador) return m.reply('_Ya tienes una sala del impostor abierta, arráncala escribiendo *empezar*._')
+      if (suya === p) return m.reply(`_Ya estás en la sala del impostor, falta que ${tag(p.creador)} la arranque escribiendo *empezar*._`)
+      return m.reply('_Ya hay una sala del impostor abierta, escribe *me uno* para entrar. Para abrir otra hay que esperar a que esta partida termine._')
+    }
+    return entrar(conn, m, p, suya, usedPrefix, command)
+  }
   return m.reply(panel(usedPrefix, command))
 }
 

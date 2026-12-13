@@ -10,13 +10,18 @@ const limpiar = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
 const sinRelleno = t => t.replace(/^(creo que |pues |obvio |seguro )?(es |son )?(la (bandera )?de |de )?(el |la |los |las )?/, '').trim()
 const huecos = nombre => nombre.split(' ').map(p => p[0] + ' _'.repeat(Math.max(p.length - 1, 0))).join('   ')
+const borrar = (conn, j) => j.claves.splice(0).forEach(k => conn.sendMessage(k.remoteJid, { delete: k }).catch(() => {}))
 const imagen = codigo => `https://flagcdn.com/w640/${codigo}.png`
 
 let handler = async (m, { conn }) => {
   const actual = activos.get(m.chat)
   if (actual) {
     const enviado = await conn.sendMessage(m.chat, { image: { url: imagen(actual.codigo) }, caption: `- _Todavía nadie adivina esta bandera, ¡respondan!_ ⏳${actual.pista ? '' : `\n- _Reacciona con ${emojiPista} para ver una pista._`}` }, { quoted: m })
-    if (enviado?.key?.id) actual.mensajes.add(enviado.key.id)
+    if (enviado?.key?.id) {
+      borrar(conn, actual)
+      actual.mensajes.add(enviado.key.id)
+      actual.claves.push(enviado.key)
+    }
     return
   }
 
@@ -27,14 +32,17 @@ let handler = async (m, { conn }) => {
   const juego = {
     ...pais,
     respuestas: [pais.nombre, ...(pais.acepta || [])].map(r => sinRelleno(limpiar(r))),
-    pista: null, mensajes: new Set(), origen: m
+    pista: null, mensajes: new Set(), claves: [], origen: m
   }
   try {
     const enviado = await conn.sendMessage(m.chat, {
       image: { url: imagen(pais.codigo) },
       caption: `*¿De qué país es esta bandera?* 🚩\n\n- _Tienen *${tiempoLimite / 1000}* segundos._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`
     }, { quoted: m })
-    if (enviado?.key?.id) juego.mensajes.add(enviado.key.id)
+    if (enviado?.key?.id) {
+      juego.mensajes.add(enviado.key.id)
+      juego.claves.push(enviado.key)
+    }
   } catch (e) {
     console.error('❌ bandera:', e.message)
     await m.reply(global.messages.error)
@@ -44,7 +52,7 @@ let handler = async (m, { conn }) => {
   juego.timer = setTimeout(() => {
     if (activos.get(m.chat) !== juego) return
     activos.delete(m.chat)
-    m.reply(`- _¡Se acabó el tiempo! Nadie la adivinó._ ⏰\n- _Era la bandera de *${juego.nombre}*._ 🚩`)
+    Promise.resolve(m.reply(`- _¡Se acabó el tiempo! Nadie la adivinó._ ⏰\n- _Era la bandera de *${juego.nombre}*._ 🚩`)).catch(() => {}).finally(() => borrar(conn, juego))
   }, tiempoLimite)
   activos.set(m.chat, juego)
 }
@@ -82,6 +90,7 @@ handler.before = async (m, { conn, user }) => {
     text: `- _*¡${tag(m.sender)}* acertó! Era la bandera de *${juego.nombre}*._ 🎉\n${premio}`,
     mentions: [m.sender]
   }, { quoted: m })
+  borrar(conn, juego)
   return true
 }
 

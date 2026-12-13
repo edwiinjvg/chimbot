@@ -3,7 +3,7 @@ import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
 import { economia } from '../../lib/economy.js'
 
 const maxIntentos = 6
-const largo = 5
+const largos = [4, 5, 6, 7]
 const inactividad = 2 * 60 * 1000
 const activos = new Map()
 
@@ -21,13 +21,13 @@ let cache
 function datos() {
   if (!cache) {
     const d = leerDatos('game/wordle', {})
-    cache = { respuestas: d.respuestas || [], validas: new Set([...(d.validas || []), ...(d.respuestas || []).map(normalizar)]) }
+    cache = { respuestas: d.respuestas || {}, validas: new Set(largos.flatMap(n => [...d.validas?.[n] || [], ...(d.respuestas?.[n] || []).map(normalizar)])) }
   }
   return cache
 }
 
 function evaluar(intento, objetivo) {
-  const r = Array(largo).fill('gris')
+  const r = Array(objetivo.length).fill('gris')
   const resto = [...objetivo]
   ;[...intento].forEach((l, i) => {
     if (l === objetivo[i]) {
@@ -60,6 +60,7 @@ const gano = j => j.intentos.at(-1)?.palabra === j.objetivo
 async function imagen(j) {
   const lado = 92
   const sep = 10
+  const largo = j.objetivo.length
   const x0 = (ancho - (largo * lado + (largo - 1) * sep)) / 2
   const y0 = 135
   const perdio = !gano(j) && j.intentos.length >= maxIntentos
@@ -96,7 +97,7 @@ async function imagen(j) {
   return sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toBuffer()
 }
 
-const resumen = j => j.intentos.map(f => `${f.colores.map(c => cuadros[c]).join('')} ${f.palabra.toUpperCase()}`).join('\n') || '⬜⬜⬜⬜⬜'
+const resumen = j => j.intentos.map(f => `${f.colores.map(c => cuadros[c]).join('')} ${f.palabra.toUpperCase()}`).join('\n') || '⬜'.repeat(j.objetivo.length)
 
 async function mandar(conn, j, texto, quoted, mentions = []) {
   let enviado
@@ -106,7 +107,11 @@ async function mandar(conn, j, texto, quoted, mentions = []) {
     console.error('❌ wordle: no se pudo dibujar,', e.message)
     enviado = await conn.sendMessage(j.chat, { text: `${resumen(j)}${texto ? `\n\n${texto}` : ''}`, mentions }, { quoted })
   }
-  if (enviado?.key?.id) j.mensajes.add(enviado.key.id)
+  if (enviado?.key?.id) {
+    j.mensajes.add(enviado.key.id)
+    if (j.anterior) conn.sendMessage(j.chat, { delete: j.anterior }).catch(() => {})
+    j.anterior = enviado.key
+  }
   return enviado
 }
 
@@ -130,19 +135,15 @@ function vigilar(conn, j) {
   }, inactividad)
 }
 
-let handler = async (m, { conn, text, usedPrefix, command }) => {
+let handler = async (m, { conn }) => {
   const actual = buscar(m)
-  if (actual) {
-    if (/^(parar|rendirse|me rindo|terminar|salir)$/.test(normalizar(text))) {
-      terminar(actual)
-      return m.reply(`- _Wordle terminado._ 🏳️\n- _Era *${actual.palabra.toUpperCase()}*._ 🟩`)
-    }
-    return mandar(conn, actual, `- _Ya tienes uno en juego. Para rendirte: *${usedPrefix + command} parar*_ 🟩`, m)
-  }
+  if (actual) return m.reply(`_Ya tienes un wordle en juego, termínalo para abrir otro. Si lo dejas *${inactividad / 60000}* minutos sin jugar, se cierra solo._ 🟩`)
 
   const { respuestas } = datos()
-  if (!respuestas.length) return m.reply('_No hay palabras guardadas._')
-  const palabra = elegirSinRepetir(`wordle:${m.chat}`, respuestas)
+  const opciones = largos.filter(n => respuestas[n]?.length)
+  if (!opciones.length) return m.reply('_No hay palabras guardadas._')
+  const largo = opciones[Math.floor(Math.random() * opciones.length)]
+  const palabra = elegirSinRepetir(`wordle:${largo}:${m.chat}`, respuestas[largo])
   const juego = { chat: m.chat, jugador: m.sender, jugadorPn: m.pn?.(m.sender), palabra, objetivo: normalizar(palabra), intentos: [], mensajes: new Set(), avisados: new Set() }
   activos.set(m.chat, [...(activos.get(m.chat) || []), juego])
   vigilar(conn, juego)
@@ -160,7 +161,7 @@ async function avisarAjeno(m, conn) {
   const juegos = activos.get(m.chat) || []
   if (!juegos.length || !m.quoted?.id) return false
   const juego = juegos.find(j => j.mensajes.has(m.quoted.id))
-  if (!juego || !/^[a-zñ]{5}$/.test(normalizar(m.text))) return false
+  if (!juego || !/^[a-zñ]{4,7}$/.test(normalizar(m.text))) return false
   if (juego.avisados.has(m.sender)) return true
   juego.avisados.add(m.sender)
   await conn.sendMessage(m.chat, { text: `_Este wordle es de *${tag(juego.jugador)}*, empieza el tuyo para jugar._ 🟩`, mentions: [juego.jugador] }, { quoted: m })
@@ -174,7 +175,14 @@ handler.before = async (m, { conn, user }) => {
   if (!juego) return avisarAjeno(m, conn)
 
   const intento = normalizar(m.text)
-  if (!/^[a-zñ]{5}$/.test(intento)) return false
+  if (!/^[a-zñ]{4,7}$/.test(intento)) return false
+  const largo = juego.objetivo.length
+  if (intento.length !== largo) {
+    if (!datos().validas.has(intento)) return false
+    vigilar(conn, juego)
+    await m.reply(`_Esta vez la palabra es de *${largo}* letras, no de ${intento.length}._ 🔢`)
+    return true
+  }
   vigilar(conn, juego)
 
   if (juego.intentos.some(f => f.palabra === intento)) {

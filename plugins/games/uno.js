@@ -142,9 +142,9 @@ async function privado(conn, p, jugador, texto) {
 function sala(p, encabezado = '') {
   const llena = p.jugadores.length >= maximo
   const pie = llena
-    ? [`_Sala llena, ${tag(p.creador)} la arranca respondiendo *empezar* a este mensaje._`, '_Las cartas les llegan por privado y desde allá se juega._']
-    : [`_Únete con *${p.usedPrefix + p.command}* o respondiendo *unirme* a este mensaje, pueden jugar de ${minimo} a ${maximo}._`]
-  if (!llena) pie.push(`_${tag(p.creador)} la arranca respondiendo *empezar* a este mensaje._`)
+    ? [`_Sala llena, ${tag(p.creador)} la arranca escribiendo *empezar*._`, '_Las cartas les llegan por privado y desde allá se juega._']
+    : [`_Únete escribiendo *me uno*, pueden jugar de ${minimo} a ${maximo}._`]
+  if (!llena) pie.push(`_${tag(p.creador)} la arranca escribiendo *empezar*._`)
   if (p.jugadores.length === 1) pie.push('_Las cartas les llegan por privado y desde allá se juega._')
   if (p.apuesta) pie.push(`_Apuesta: *${p.apuesta}* monedas cada uno, el que gane se lleva el pozo (*${p.pozo}* hasta ahora)._ 💰`)
   else if (p.jugadores.length === 1) pie.push(`_Sala sin apuesta: el que gane se lleva *${economia.uno.monedasPorJugador}* monedas por jugador. Para apostar, ábrela con *${p.usedPrefix + p.command} <monedas>* (mínimo *${economia.uno.apuestaMinima}*)._ 💰`)
@@ -168,7 +168,8 @@ function mesa(p) {
 }
 
 const panel = (usedPrefix, command) => `${caja(' 🎴 *「 UNO 」* 🎴', [
-  ` _${usedPrefix + command} → abrir la sala o unirte._`,
+  ` _${usedPrefix + command} → abrir una sala._`,
+  ' _me uno → unirte a la sala._',
   ` _${usedPrefix + command} 500 → abrir una sala apostando 500._`,
   ` _${usedPrefix + command} mesa → ver cómo va._`,
   ` _${usedPrefix + command} cartas → te mando tus cartas._`,
@@ -523,6 +524,11 @@ const respuestasSala = {
   empezar: palabras.empezar
 }
 
+const sinCitar = {
+  unirse: ['unirme', 'unirse', 'me uno', 'entro', 'entrar'],
+  empezar: palabras.empezar
+}
+
 const guardarSala = (p, enviado) => {
   if (p && enviado?.key?.id) (p.salas ??= new Set()).add(enviado.key.id)
   return enviado
@@ -530,11 +536,17 @@ const guardarSala = (p, enviado) => {
 
 async function responderSala(conn, m, user) {
   const p = partidas.get(m.chat)
+  if (!p || p.estado !== 'sala') return false
   const id = m.quoted?.key?.id
-  if (!p || p.estado !== 'sala' || !id || !m.quoted.key.fromMe || !p.salas?.has(id)) return false
+  const citado = Boolean(id && m.quoted.key.fromMe && p.salas?.has(id))
   const op = limpiar(m.text).replace(/[^a-z0-9ñ ]/g, '').trim()
-  const accion = Object.keys(respuestasSala).find(k => respuestasSala[k].includes(op))
+  const lista = citado ? respuestasSala : sinCitar
+  const accion = Object.keys(lista).find(k => lista[k].includes(op))
   if (!accion) return false
+  if (!citado) {
+    if (accion === 'empezar' && m.sender !== p.creador && !m.isAdmin && !m.isOwner) return false
+    if (accion === 'unirse' && buscar(m).p) return false
+  }
   conMenciones(m)
   if (accion === 'empezar') await empezar(conn, m, p, p.usedPrefix, p.command, { isAdmin: m.isAdmin, isOwner: m.isOwner })
   else await entrar(conn, m, p, buscar(m).p, p.usedPrefix, p.command)
@@ -572,7 +584,14 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
     return
   }
   const apuesta = /^\d[\d.,]*$/.test(op) ? Number(op.replace(/[.,]/g, '')) : 0
-  if (!op || apuesta || palabras.unirse.includes(op)) return entrar(conn, m, p, suya, usedPrefix, command, apuesta)
+  if (!op || apuesta || palabras.unirse.includes(op)) {
+    if (p?.estado === 'sala') {
+      if (m.sender === p.creador) return m.reply('_Ya tienes una sala de UNO abierta, arráncala escribiendo *empezar*._')
+      if (suya === p) return m.reply(`_Ya estás en la sala de UNO, falta que ${tag(p.creador)} la arranque escribiendo *empezar*._`)
+      return m.reply(`_Ya hay una sala de UNO abierta${p.apuesta ? ` con apuesta de *${p.apuesta}* monedas` : ''}, escribe *me uno* para entrar. Para abrir otra hay que esperar a que esta partida termine._`)
+    }
+    return entrar(conn, m, p, suya, usedPrefix, command, apuesta)
+  }
   return m.reply(panel(usedPrefix, command))
 }
 

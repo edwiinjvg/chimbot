@@ -2,74 +2,175 @@
   "animales": {
     "nombre": "Animales",
     "emoji": "🐾",
-    "palabras": [
-      "perro", "gato", "elefante", "jirafa", "cocodrilo", "tiburón", "delfín", "ballena", "pingüino", "canguro",
-      "murciélago", "mariposa", "hormiga", "araña", "serpiente", "tortuga", "conejo", "caballo", "burro", "vaca",
-      "gallina", "pato", "loro", "águila", "búho", "lobo", "zorro", "oso", "panda", "tigre",
-      "león", "leopardo", "rinoceronte", "hipopótamo", "camello", "mono", "gorila", "ardilla", "ratón", "hámster",
-      "pulpo", "medusa", "cangrejo", "camarón", "caracol", "lagartija", "iguana", "flamenco", "pavo real", "colibrí",
-      "abeja", "mosquito", "cucaracha", "chigüiro", "oso perezoso", "armadillo", "tucán", "cóndor", "zancudo", "luciérnaga"
-    ]
+    "grupo": "Tipo",
+    "generos": {
+      "Mar": [
+        "tiburón", "delfín", "ballena", "pulpo", "medusa", "cangrejo", "camarón", "tortuga", "foca", "orca",
+        "estrella de mar", "caballito de mar", "morsa", "calamar"
+      ],
+      "Mascotas y granja": [
+        "perro", "gato", "hámster", "conejo", "caballo", "burro", "vaca", "gallina", "pato", "cerdo",
+        "oveja", "cabra", "gallo", "pavo"
+      ],
+      "Salvajes": [
+        "elefante", "jirafa", "cocodrilo", "canguro", "serpiente", "tigre", "león", "leopardo", "rinoceronte", "hipopótamo",
+        "camello", "mono", "gorila", "oso", "panda", "lobo", "zorro", "oso perezoso", "armadillo", "iguana",
+        "capibara", "lagartija", "murciélago", "ardilla", "ratón"
+      ],
+      "Aves": [
+        "loro", "águila", "búho", "flamenco", "pavo real", "colibrí", "tucán", "cóndor", "pingüino", "paloma",
+        "cuervo", "avestruz", "gaviota", "halcón"
+      ],
+      "Insectos": [
+        "mariposa", "hormiga", "araña", "abeja", "mosquito", "cucaracha", "luciérnaga", "grillo", "saltamontes", "escarabajo",
+        "libélula", "mosca", "mariquita", "caracol"
+      ]
+    }
   },
   "comida": {
     "nombre": "Comida",
     "emoji": "🍔",
-    "palabras": [
-      "hamburguesa", "pizza", "perro caliente", "empanada", "arepa", "sancocho", "bandeja paisa", "arroz con pollo", "patacón", "buñuelo",
-      "tamal", "lasaña", "espagueti", "sushi", "taco", "burrito", "ensalada", "sopa", "chocolate", "helado",
-      "galleta", "torta", "pastel", "flan", "gelatina", "palomitas", "papas fritas", "salchicha", "chorizo", "morcilla",
-      "queso", "mantequilla", "aguacate", "plátano", "mango", "piña", "sandía", "fresa", "manzana", "naranja",
-      "limonada", "jugo de mora", "café", "aguapanela", "pandebono", "almojábana", "mojarra frita", "ceviche", "chicharrón", "lentejas",
-      "huevo frito", "cereal", "yogur", "panqueque", "waffle", "nachos", "quesadilla", "costillas", "alitas", "mazorca"
-    ]
+    "grupo": "Tipo",
+    "generos": {
+      "Comida rápida": [
+        "hamburguesa", "pizza", "hot dog", "papas fritas", "nachos", "alitas", "nuggets", "sándwich", "palomitas", "salchicha",
+        "aros de cebolla"
+      ],
+      "Platos del mundo": [
+        "sushi", "lasaña", "espagueti", "ceviche", "tacos", "burrito", "paella", "ramen", "quesadilla", "empanada",
+        "tamal", "kebab", "curry", "arroz con pollo", "costillas", "ensalada", "sopa", "lentejas"
+      ],
+      "Postres": [
+        "helado", "galleta", "torta", "pastel", "flan", "gelatina", "chocolate", "brownie", "donas", "cheesecake",
+        "tiramisú", "churros", "waffle", "panqueque", "arroz con leche"
+      ],
+      "Frutas": [
+        "aguacate", "plátano", "mango", "piña", "sandía", "fresa", "manzana", "naranja", "uvas", "pera",
+        "kiwi", "limón", "coco", "cereza", "durazno", "papaya", "melón", "mora"
+      ],
+      "Bebidas": [
+        "café", "limonada", "malteada", "batido", "refresco", "cerveza", "vino", "mojito", "piña colada", "jugo de naranja",
+        "chocolate caliente", "agua de coco"
+      ]
+    }
   },
   "paises": {
     "nombre": "Países",
     "emoji": "🌎",
-    "palabras": [
-      "Colombia", "Venezuela", "Argentina", "Brasil", "México", "Perú", "Chile", "Ecuador", "Uruguay", "Paraguay",
-      "Bolivia", "Panamá", "Costa Rica", "Cuba", "Puerto Rico", "República Dominicana", "Guatemala", "Honduras", "Nicaragua", "El Salvador",
-      "Estados Unidos", "Canadá", "España", "Portugal", "Francia", "Italia", "Alemania", "Inglaterra", "Irlanda", "Holanda",
-      "Bélgica", "Suiza", "Suecia", "Noruega", "Dinamarca", "Finlandia", "Polonia", "Rusia", "Ucrania", "Grecia",
-      "Turquía", "Egipto", "Marruecos", "Nigeria", "Sudáfrica", "Japón", "China", "Corea del Sur", "India", "Tailandia",
-      "Vietnam", "Filipinas", "Indonesia", "Australia", "Nueva Zelanda", "Arabia Saudita", "Catar", "Israel", "Jamaica", "Haití"
-    ]
+    "grupo": "Continente",
+    "generos": {
+      "América": [
+        "colombia", "venezuela", "argentina", "brasil", "méxico", "perú", "chile", "ecuador", "uruguay", "paraguay",
+        "bolivia", "panamá", "costa rica", "cuba", "puerto rico", "república dominicana", "guatemala", "honduras", "nicaragua", "el salvador",
+        "estados unidos", "canadá", "jamaica", "haití"
+      ],
+      "Europa": [
+        "españa", "portugal", "francia", "italia", "alemania", "inglaterra", "irlanda", "holanda", "bélgica", "suiza",
+        "suecia", "noruega", "dinamarca", "finlandia", "polonia", "rusia", "ucrania", "grecia"
+      ],
+      "Asia y Oceanía": [
+        "japón", "china", "corea del sur", "india", "tailandia", "vietnam", "filipinas", "indonesia", "arabia saudita", "catar",
+        "israel", "turquía", "australia", "nueva zelanda"
+      ],
+      "África": [
+        "egipto", "marruecos", "nigeria", "sudáfrica", "kenia", "etiopía", "argelia", "senegal", "camerún", "ghana",
+        "túnez"
+      ]
+    }
   },
   "futbol": {
     "nombre": "Fútbol",
     "emoji": "⚽",
-    "palabras": [
-      "Messi", "Cristiano Ronaldo", "Neymar", "Mbappé", "Haaland", "James Rodríguez", "Falcao", "Luis Díaz", "Valderrama", "Higuita",
-      "Maradona", "Pelé", "Ronaldinho", "Zidane", "Beckham", "Iniesta", "Xavi", "Ibrahimović", "Lewandowski", "Modrić",
-      "Vinícius", "Bellingham", "Salah", "Kane", "Benzema", "Suárez", "Cavani", "Buffon", "Casillas", "Ramos",
-      "Real Madrid", "Barcelona", "Manchester United", "Liverpool", "Chelsea", "Arsenal", "Juventus", "Bayern Múnich", "Boca Juniors", "River Plate",
-      "Atlético Nacional", "Millonarios", "América de Cali", "Junior", "Santa Fe", "Inter Miami", "Paris Saint Germain", "Atlético de Madrid", "Manchester City", "Milan",
-      "Mundial", "Champions League", "Copa América", "Balón de Oro", "penalti", "fuera de juego", "tiro libre", "tarjeta roja", "portero", "chilena"
-    ]
+    "grupo": "Tipo",
+    "generos": {
+      "Jugadores": [
+        "messi", "cristiano ronaldo", "neymar", "mbappé", "haaland", "james rodríguez", "falcao", "luis díaz", "kaká", "lamine yamal",
+        "maradona", "pelé", "ronaldinho", "zidane", "beckham", "iniesta", "xavi", "ibrahimović", "lewandowski", "modrić",
+        "vinícius", "bellingham", "salah", "kane", "benzema", "suárez", "cavani", "buffon", "casillas", "ramos"
+      ],
+      "Equipos": [
+        "real madrid", "barcelona", "manchester united", "liverpool", "chelsea", "arsenal", "juventus", "bayern múnich", "boca juniors", "river plate",
+        "inter miami", "paris saint germain", "atlético de madrid", "manchester city", "milan", "ajax", "porto", "napoli", "tottenham", "flamengo"
+      ],
+      "Torneos y jugadas": [
+        "mundial", "champions league", "copa américa", "eurocopa", "libertadores", "balón de oro", "penalti", "fuera de juego", "tiro libre", "tarjeta roja",
+        "portero", "chilena", "gol", "córner", "árbitro", "hat trick"
+      ]
+    }
   },
   "anime": {
     "nombre": "Anime",
     "emoji": "🌸",
-    "palabras": [
-      "Naruto", "Sasuke", "Kakashi", "Itachi", "Hinata", "Madara", "Goku", "Vegeta", "Bulma", "Broly",
-      "Luffy", "Zoro", "Sanji", "Nami", "Chopper", "Shanks", "Eren", "Mikasa", "Levi", "Armin",
-      "Gojo", "Sukuna", "Itadori", "Megumi", "Tanjiro", "Nezuko", "Zenitsu", "Inosuke", "Rengoku", "Light Yagami",
-      "Ryuk", "Edward Elric", "Gon", "Killua", "Hisoka", "Saitama", "Genos", "Anya", "Makima", "Denji",
-      "Kaneki", "Guts", "Griffith", "Asuka", "Shinji", "Jotaro", "Dio", "Giorno", "Pikachu", "Doraemon",
-      "One Piece", "Dragon Ball", "Death Note", "Attack on Titan", "Demon Slayer", "Jujutsu Kaisen", "Evangelion", "Chainsaw Man", "Spy x Family", "Tokyo Ghoul"
+    "grupo": "Serie",
+    "generos": {
+      "Naruto": [
+        "naruto", "sasuke", "kakashi", "itachi", "hinata", "madara", "sakura", "gaara", "jiraiya", "orochimaru",
+        "minato", "boruto"
+      ],
+      "Dragon Ball": [
+        "goku", "vegeta", "bulma", "broly", "gohan", "piccolo", "freezer", "krilin", "trunks", "cell",
+        "majin buu", "goten"
+      ],
+      "One Piece": [
+        "luffy", "zoro", "sanji", "nami", "chopper", "shanks", "usopp", "robin", "franky", "brook",
+        "ace", "kaido"
+      ],
+      "Attack on Titan": [
+        "eren", "mikasa", "levi", "armin", "erwin", "annie", "reiner", "hange", "historia", "zeke"
+      ],
+      "Jujutsu Kaisen": [
+        "gojo", "sukuna", "itadori", "megumi", "nobara", "nanami", "todo", "geto", "maki", "yuta"
+      ],
+      "Demon Slayer": [
+        "tanjiro", "nezuko", "zenitsu", "inosuke", "rengoku", "muzan", "giyu", "shinobu", "akaza", "tengen"
+      ],
+      "Hunter x Hunter": [
+        "gon", "killua", "hisoka", "kurapika", "leorio", "chrollo", "netero", "illumi", "meruem"
+      ],
+      "Pokémon": [
+        "pikachu", "ash", "charmander", "bulbasaur", "squirtle", "mewtwo", "eevee", "jigglypuff", "snorlax", "gengar"
+      ]
+    },
+    "otras": [
+      "light yagami", "ryuk", "edward elric", "saitama", "genos", "anya", "makima", "denji", "kaneki", "guts",
+      "griffith", "asuka", "shinji", "jotaro", "dio", "giorno", "doraemon", "one piece", "dragon ball", "death note",
+      "attack on titan", "demon slayer", "jujutsu kaisen", "evangelion", "chainsaw man", "spy x family", "tokyo ghoul"
     ]
   },
   "objetos": {
     "nombre": "Objetos",
     "emoji": "📦",
-    "palabras": [
-      "celular", "computador", "televisor", "nevera", "lavadora", "microondas", "licuadora", "ventilador", "audífonos", "cargador",
-      "control remoto", "lámpara", "almohada", "cobija", "colchón", "espejo", "cepillo de dientes", "peine", "toalla", "jabón",
-      "sombrilla", "mochila", "billetera", "llaves", "reloj", "gafas", "zapatos", "chanclas", "camiseta", "pantalón",
-      "cuaderno", "lápiz", "borrador", "tijeras", "regla", "calculadora", "guitarra", "acordeón", "tambor", "maraca",
-      "bicicleta", "patineta", "balón", "raqueta", "cámara", "parlante", "teclado", "impresora", "silla", "escritorio",
-      "olla", "sartén", "cuchara", "tenedor", "cuchillo", "vaso", "taza", "botella", "nevera portátil", "hamaca"
-    ]
+    "grupo": "Tipo",
+    "generos": {
+      "Casa": [
+        "televisor", "nevera", "lavadora", "ventilador", "lámpara", "almohada", "cobija", "colchón", "espejo", "silla",
+        "escritorio", "hamaca", "control remoto", "sombrilla", "cepillo de dientes", "peine", "toalla", "jabón"
+      ],
+      "Cocina": [
+        "microondas", "licuadora", "olla", "sartén", "cuchara", "tenedor", "cuchillo", "vaso", "taza", "botella",
+        "plato", "tostadora", "cafetera", "nevera portátil"
+      ],
+      "Tecnología": [
+        "celular", "computador", "audífonos", "cargador", "cámara", "parlante", "teclado", "impresora", "tablet", "consola",
+        "control de juego"
+      ],
+      "Colegio": [
+        "cuaderno", "lápiz", "borrador", "tijeras", "regla", "calculadora", "mochila", "sacapuntas", "marcador", "libro",
+        "compás", "pegamento"
+      ],
+      "Instrumentos": [
+        "guitarra", "acordeón", "tambor", "maraca", "piano", "violín", "flauta", "trompeta", "batería", "saxofón",
+        "arpa", "ukelele", "xilófono"
+      ],
+      "Deporte": [
+        "bicicleta", "patineta", "balón", "raqueta", "casco", "guantes", "pesas", "patines", "bate", "palo de golf",
+        "silbato", "trofeo", "medalla"
+      ],
+      "Ropa y accesorios": [
+        "zapatos", "chanclas", "camiseta", "pantalón", "billetera", "llaves", "reloj", "gafas", "gorra", "chaqueta",
+        "medias", "bufanda"
+      ]
+    }
   },
   "profesiones": {
     "nombre": "Profesiones",
@@ -82,5 +183,64 @@
       "diseñador", "youtuber", "streamer", "contador", "secretaria", "vendedor", "cajero", "taxista", "conductor", "repartidor",
       "agricultor", "pescador", "ganadero", "jardinero", "celador", "detective", "juez", "alcalde", "presidente", "payaso"
     ]
+  },
+  "peliculas": {
+    "nombre": "Películas",
+    "emoji": "🎬",
+    "grupo": "Género",
+    "generos": {
+      "Infantil": [
+        "coco", "frozen", "shrek", "cars", "up", "encanto", "moana", "aladdín", "madagascar", "dumbo",
+        "bambi", "pinocho", "mulán", "tarzán", "hércules", "minions", "cenicienta", "pocahontas", "bolt", "río",
+        "ratatouille", "intensamente", "toy story", "el rey león", "buscando a nemo", "los increíbles", "kung fu panda", "la sirenita", "mi villano favorito", "la era de hielo",
+        "monsters inc", "la bella y la bestia"
+      ],
+      "Superhéroes": [
+        "avengers", "batman", "superman", "deadpool", "venom", "aquaman", "thor", "hulk", "logan", "joker",
+        "spiderman", "shazam", "wolverine", "flash", "iron man", "black panther", "capitán américa", "wonder woman", "doctor strange", "guardianes de la galaxia"
+      ],
+      "Terror": [
+        "scream", "tiburón", "annabelle", "chucky", "saw", "halloween", "alien", "psicosis", "drácula", "nosferatu",
+        "smile", "el conjuro", "el exorcista", "la monja", "actividad paranormal", "destino final", "el resplandor", "la noche del demonio"
+      ],
+      "Acción": [
+        "matrix", "rocky", "gladiador", "terminator", "rambo", "godzilla", "robocop", "troya", "creed", "jumanji",
+        "avatar", "transformers", "john wick", "rápidos y furiosos", "misión imposible", "top gun", "duro de matar", "mad max", "kill bill", "star wars",
+        "jurassic park", "piratas del caribe", "indiana jones", "volver al futuro", "interestelar"
+      ],
+      "Romance": [
+        "titanic", "crepúsculo", "after", "ghost", "la la land", "grease", "mamma mia", "diario de una pasión", "bajo la misma estrella", "yo antes de ti",
+        "pretty woman", "dirty dancing"
+      ]
+    },
+    "otras": [
+      "el padrino", "forrest gump", "oppenheimer"
+    ]
+  },
+  "cantantes": {
+    "nombre": "Cantantes",
+    "emoji": "🎤",
+    "grupo": "Género",
+    "generos": {
+      "Reguetón": [
+        "bad bunny", "j balvin", "karol g", "maluma", "feid", "ozuna", "daddy yankee", "don omar", "nicky jam", "anuel aa",
+        "farruko", "myke towers", "rauw alejandro", "becky g", "bizarrap", "peso pluma"
+      ],
+      "Pop": [
+        "taylor swift", "ariana grande", "justin bieber", "billie eilish", "bruno mars", "ed sheeran", "lady gaga", "katy perry", "dua lipa", "selena gomez",
+        "the weeknd", "rihanna", "adele", "beyoncé", "sia", "shawn mendes", "miley cyrus", "harry styles"
+      ],
+      "Pop latino": [
+        "shakira", "juanes", "camilo", "thalía", "chayanne", "rosalía", "ricky martin", "enrique iglesias", "luis miguel", "marc anthony",
+        "romeo santos", "sebastián yatra", "luis fonsi", "anitta", "tini"
+      ],
+      "Rap": [
+        "eminem", "drake", "nicki minaj", "snoop dogg", "kanye west", "cardi b", "pitbull", "akon"
+      ],
+      "Leyendas": [
+        "michael jackson", "freddie mercury", "elvis", "bob marley", "madonna", "celine dion", "elton john", "john lennon", "tupac", "bon jovi",
+        "whitney houston"
+      ]
+    }
   }
 }

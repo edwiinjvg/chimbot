@@ -62,6 +62,8 @@ async function elegir(chat, tema) {
 
 const opciones = usedPrefix => `- _Elige un tema: ${Object.values(temas).map(t => `*${usedPrefix}personaje ${t.alias[0]}*`).join(', ')}._\n- _O solo *${usedPrefix}personaje* para uno al azar._ 🎲`
 
+const borrar = (conn, j) => j.claves.splice(0).forEach(k => conn.sendMessage(k.remoteJid, { delete: k }).catch(() => {}))
+
 let handler = async (m, { conn, args, usedPrefix }) => {
   if (activos.has(m.chat)) return m.reply('_Ya hay un personaje en juego, ¡adivinen!_ 👤')
   if (preparando.has(m.chat)) return m.reply('_Ya estoy buscando un personaje, espera._ ⏳')
@@ -83,14 +85,17 @@ let handler = async (m, { conn, args, usedPrefix }) => {
   const juego = {
     ...p,
     respuestas: nombresDe(p),
-    pista: null, mensajes: new Set(), origen: m
+    pista: null, mensajes: new Set(), claves: [], origen: m
   }
   try {
     const enviado = await conn.sendMessage(m.chat, {
       image: p.foto,
       caption: `_*¿Cuál es el nombre de este personaje?*_ ${emoji}\n\n- _Categoría: *${de}*._\n- _Tienen *${tiempoLimite / 1000}* segundos._ ⏳\n- _Premio: *${premioBase}* monedas._ 🪙\n- _Reacciona con ${emojiPista} para ver una pista._`
     }, { quoted: m })
-    if (enviado?.key?.id) juego.mensajes.add(enviado.key.id)
+    if (enviado?.key?.id) {
+      juego.mensajes.add(enviado.key.id)
+      juego.claves.push(enviado.key)
+    }
   } catch (e) {
     console.error('❌ personaje:', e.message)
     await m.reply(global.messages.error)
@@ -100,7 +105,7 @@ let handler = async (m, { conn, args, usedPrefix }) => {
   juego.timer = setTimeout(() => {
     if (activos.get(m.chat) !== juego) return
     activos.delete(m.chat)
-    conn.sendMessage(m.chat, { image: juego.nitida, caption: `- _¡Se acabó el tiempo! Nadie lo adivinó._ ⏰\n- _Era *${juego.personaje}* de *${juego.titulo}*._ ${emoji}` }, { quoted: m }).catch(e => console.error('❌ personaje:', e.message))
+    conn.sendMessage(m.chat, { image: juego.nitida, caption: `- _¡Se acabó el tiempo! Nadie lo adivinó._ ⏰\n- _Era *${juego.personaje}* de *${juego.titulo}*._ ${emoji}` }, { quoted: m }).catch(e => console.error('❌ personaje:', e.message)).finally(() => borrar(conn, juego))
   }, tiempoLimite)
   activos.set(m.chat, juego)
 }
@@ -142,6 +147,7 @@ handler.before = async (m, { conn, user }) => {
     caption: `- _*¡${tag(m.sender)}* acertó! Era *${juego.personaje}* de *${juego.titulo}*._ 🎉\n${premio}`,
     mentions: [m.sender]
   }, { quoted: m })
+  borrar(conn, juego)
   return true
 }
 

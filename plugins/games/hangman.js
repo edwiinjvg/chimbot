@@ -27,7 +27,9 @@ const alias = {
   futbol: 'futbol', futbolistas: 'futbol',
   anime: 'anime', animes: 'anime',
   objetos: 'objetos', objeto: 'objetos', cosas: 'objetos',
-  profesiones: 'profesiones', profesion: 'profesiones', trabajos: 'profesiones'
+  profesiones: 'profesiones', profesion: 'profesiones', trabajos: 'profesiones',
+  peliculas: 'peliculas', pelicula: 'peliculas', pelis: 'peliculas', peli: 'peliculas', cine: 'peliculas',
+  cantantes: 'cantantes', cantante: 'cantantes', musica: 'cantantes', artistas: 'cantantes'
 }
 
 function oculta(j) {
@@ -36,6 +38,8 @@ function oculta(j) {
     return /[a-zñ]/.test(n) && !j.letras.has(n) ? '_' : c.toUpperCase()
   }).join(' ')).join('   ')
 }
+
+const palabrasDe = c => c?.palabras || [...Object.values(c?.generos || {}).flat(), ...c?.otras || []]
 
 const completa = j => !oculta(j).includes('_')
 
@@ -103,7 +107,8 @@ async function imagen(j) {
     `<rect width="${ancho}" height="${alto}" fill="${fondo}"/>` +
     `<rect x="16" y="16" width="${ancho - 32}" height="${alto - 32}" rx="18" fill="none" stroke="#d5d8dc" stroke-width="14"/>` +
     texto(410, 105, 'AHORCADO', 44, tiza) + vidas +
-    `<text x="410" y="140" font-family="${fuente}" font-size="26" fill="${gris}">${esc(j.categoria.nombre)} · ${j.errores}/${maxErrores} fallos</text>` +
+    `<text x="410" y="140" font-family="${fuente}" font-size="26" fill="${gris}">${esc(j.categoria.nombre)}${j.grupo ? ` · ${esc(j.grupo)}` : ''}</text>` +
+    `<text x="950" y="568" font-family="${fuente}" font-size="26" text-anchor="end" fill="${gris}"><tspan font-weight="bold" fill="${perdio ? rojo : tiza}">${j.errores}/${maxErrores}</tspan> fallos</text>` +
     estado + svgMuneco(j.errores) + svgPalabra(j) +
     `<text x="410" y="430" font-family="${fuente}" font-size="22" fill="${gris}">${j.letras.size ? 'Letras usadas:' : 'Escribe una letra para empezar'}</text>` +
     svgUsadas(j) + '</svg>'
@@ -120,7 +125,11 @@ async function mandar(conn, j, texto, quoted, mentions = []) {
     console.error('❌ ahorcado: no se pudo dibujar,', e.message)
     enviado = await conn.sendMessage(j.chat, { text: `${resumen(j)}${texto ? `\n\n${texto}` : ''}`, mentions }, { quoted })
   }
-  if (enviado?.key?.id) j.mensajes.add(enviado.key.id)
+  if (enviado?.key?.id) {
+    j.mensajes.add(enviado.key.id)
+    if (j.anterior) conn.sendMessage(j.chat, { delete: j.anterior }).catch(() => {})
+    j.anterior = enviado.key
+  }
   return enviado
 }
 
@@ -149,15 +158,9 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   const orden = normalizar(text)
   const categorias = leerDatos('game/hangman', {})
 
-  if (actual) {
-    if (/^(parar|rendirse|me rindo|terminar|salir)$/.test(orden)) {
-      terminar(actual)
-      return m.reply(`- _Ahorcado terminado._ 🏳️\n- _Era *${actual.palabra.toUpperCase()}*._ 🪢`)
-    }
-    return mandar(conn, actual, `- _Ya tienes uno en juego. Para rendirte: *${usedPrefix + command} parar*_ 🪢`, m)
-  }
+  if (actual) return m.reply(`_Ya tienes un ahorcado en juego, termínalo para abrir otro. Si lo dejas *${inactividad / 60000}* minuto sin jugar, se cierra solo._ 🪢`)
 
-  const disponibles = Object.keys(categorias).filter(k => categorias[k]?.palabras?.length)
+  const disponibles = Object.keys(categorias).filter(k => palabrasDe(categorias[k]).length)
   if (!disponibles.length) return m.reply('_No hay palabras guardadas._')
   const clave = orden ? alias[orden] : disponibles[Math.floor(Math.random() * disponibles.length)]
   if (!clave || !disponibles.includes(clave)) {
@@ -166,8 +169,9 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   }
 
   const categoria = categorias[clave]
-  const palabra = elegirSinRepetir(`ahorcado:${clave}:${m.chat}`, categoria.palabras)
-  const juego = { chat: m.chat, jugador: m.sender, jugadorPn: m.pn?.(m.sender), palabra, categoria, letras: new Set(), errores: 0, mensajes: new Set(), avisados: new Set() }
+  const palabra = elegirSinRepetir(`ahorcado:${clave}:${m.chat}`, palabrasDe(categoria))
+  const grupo = Object.entries(categoria.generos || {}).find(([, lista]) => lista.includes(palabra))?.[0] || null
+  const juego = { chat: m.chat, jugador: m.sender, jugadorPn: m.pn?.(m.sender), palabra, categoria, grupo, letras: new Set(), errores: 0, mensajes: new Set(), avisados: new Set() }
   activos.set(m.chat, [...(activos.get(m.chat) || []), juego])
   vigilar(conn, juego)
   return mandar(conn, juego, `- _Escribe *una letra* para probarla, o la *palabra completa* si ya la sabes._ ✍️\n- _Pierdes si fallas *${maxErrores}* veces._ 💀\n- _Premio: *${economia.ahorcado.monedas}* monedas si la completas._ 🪙`, m)
