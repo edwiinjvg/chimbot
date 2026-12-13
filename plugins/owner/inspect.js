@@ -7,7 +7,7 @@ import { execFile } from 'child_process'
 import { promisify } from 'util'
 import { downloadMediaMessage } from '@whiskeysockets/baileys'
 import { mensajeGuardado } from '../../lib/events/antidelete.js'
-import { stickersEnviados } from '../../lib/sticker.js'
+import { stickersEnviados, leerExif } from '../../lib/sticker.js'
 
 const run = promisify(execFile)
 
@@ -35,6 +35,7 @@ async function analizar(conn, key, mensaje) {
       const { pages = 1, delay = [], width, pageHeight, height } = await sharp(webp, { animated: true }).metadata()
       const duracion = delay.reduce((a, b) => a + b, 0) / 1000
       lineas.push(`- _Sticker: ${webp.length} bytes, ${width}x${pageHeight || height}, ${pages} cuadros, ${duracion.toFixed(1)} s_`)
+      lineas.push(`- _Datos del sticker:_\n\`\`\`${JSON.stringify(leerExif(webp) || {}, null, 1).slice(0, 1500)}\`\`\``)
     } catch (e) {
       lineas.push(`- _Sticker: no se pudo bajar (${e.message})_`)
     }
