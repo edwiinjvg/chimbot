@@ -7,7 +7,7 @@ import { execFile } from 'child_process'
 import { promisify } from 'util'
 import { downloadMediaMessage } from '@whiskeysockets/baileys'
 import { mensajeGuardado } from '../../lib/events/antidelete.js'
-import { stickersEnviados, leerExif } from '../../lib/sticker.js'
+import { stickersEnviados, leerExif, enviarStickerAudio } from '../../lib/sticker.js'
 
 const run = promisify(execFile)
 
@@ -26,12 +26,17 @@ function resumir(v, nivel = 0) {
   return out
 }
 
+const b64 = v => v ? Buffer.from(v).toString('base64') : '-'
+const sha = b => crypto.createHash('sha256').update(b).digest('base64')
+
 async function analizar(conn, key, mensaje) {
   const lineas = []
+  const archivos = {}
   const bajar = message => downloadMediaMessage({ key, message }, 'buffer', {}, { reuploadRequest: conn.updateMediaMessage })
   if (mensaje.stickerMessage) {
     try {
       const webp = await bajar({ stickerMessage: mensaje.stickerMessage })
+      archivos.webp = webp
       const { pages = 1, delay = [], width, pageHeight, height } = await sharp(webp, { animated: true }).metadata()
       const duracion = delay.reduce((a, b) => a + b, 0) / 1000
       lineas.push(`- _Sticker: ${webp.length} bytes, ${width}x${pageHeight || height}, ${pages} cuadros, ${duracion.toFixed(1)} s_`)
@@ -44,19 +49,22 @@ async function analizar(conn, key, mensaje) {
     const archivo = path.join(os.tmpdir(), crypto.randomUUID())
     try {
       const audio = await bajar({ audioMessage: mensaje.stickerAudio })
+      archivos.audio = audio
       await fs.promises.writeFile(archivo, audio)
       const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=format_name,duration:stream=codec_name,sample_rate,channels,bit_rate', '-of', 'compact', archivo])
       lineas.push(`- _Audio: ${audio.length} bytes_\n\`\`\`${stdout.trim()}\`\`\``)
+      const huella = archivos.webp && leerExif(archivos.webp)?.['sound-sha256']
+      lineas.push(`- _Huellas del audio:_\n\`\`\`sound-sha256 = ${huella || '-'}\nsha256 bajado = ${sha(audio)}\nfileSha256    = ${b64(mensaje.stickerAudio.fileSha256)}\nfileEncSha256 = ${b64(mensaje.stickerAudio.fileEncSha256)}\`\`\``)
     } catch (e) {
       lineas.push(`- _Audio: no se pudo bajar o leer (${e.message})_`)
     } finally {
       fs.promises.rm(archivo, { force: true })
     }
   }
-  return lineas.join('\n')
+  return { texto: lineas.join('\n'), archivos }
 }
 
-let handler = async (m, { conn }) => {
+let handler = async (m, { conn, args }) => {
   if (!m.quoted) return m.reply('_Responde al mensaje que quieres inspeccionar._ 🔍')
   const guardado = mensajeGuardado(m.quoted.key.id)?.message
   const enviado = stickersEnviados.get(m.quoted.key.id)
@@ -64,8 +72,12 @@ let handler = async (m, { conn }) => {
   const origen = guardado ? 'mensaje original' : enviado ? 'sticker enviado por el bot' : 'copia citada'
   const texto = JSON.stringify(resumir(mensaje), null, 1)
   await m.reply(`- _Origen: ${origen}_ 🔍\n\`\`\`${texto.slice(0, 5000)}\`\`\``)
-  const analisis = await analizar(conn, m.quoted.key, mensaje)
+  const { texto: analisis, archivos } = await analizar(conn, m.quoted.key, mensaje)
   if (analisis) await m.reply(analisis)
+  if (args[0] === 'rearmar' && archivos.webp && archivos.audio) {
+    await enviarStickerAudio(conn, m.chat, archivos.webp, archivos.audio, { animado: Boolean(mensaje.stickerMessage?.isAnimated) })
+      .catch(e => m.reply(`_No pude rearmarlo: ${e.message}_`))
+  }
 }
 
 handler.command = ['inspeccionar', 'inspect']
