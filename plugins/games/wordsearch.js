@@ -91,17 +91,17 @@ async function imagen(j, final = false) {
     svg += `<line x1="${cx(p.x)}" y1="${cy(p.y)}" x2="${cx(p.fx)}" y2="${cy(p.fy)}" stroke="${color}" stroke-opacity="${p.quien ? 0.45 : 0.3}" stroke-width="${celda * 0.78}" stroke-linecap="round"/>`
   })
   for (let i = 0; i < n; i++) {
-    svg += `<text x="${cx(i)}" y="${gy - 14}" font-family="${fuente}" font-size="24" font-weight="bold" text-anchor="middle" fill="#868e96">${columnas[i]}</text>`
-    svg += `<text x="${gx - 24}" y="${cy(i) + 9}" font-family="${fuente}" font-size="24" font-weight="bold" text-anchor="middle" fill="#868e96">${i + 1}</text>`
+    svg += `<text x="${cx(i)}" y="${gy - 14}" font-family="${fuente}" font-size="24" font-weight="bold" text-anchor="middle" fill="#1864ab">${columnas[i]}</text>`
+    svg += `<text x="${gx - 24}" y="${cy(i) + 9}" font-family="${fuente}" font-size="24" font-weight="bold" text-anchor="middle" fill="#1864ab">${i + 1}</text>`
   }
   const tam = Math.round(celda * 0.55)
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     svg += `<text x="${cx(x)}" y="${cy(y) + tam * 0.36}" font-family="${fuente}" font-size="${tam}" font-weight="bold" text-anchor="middle" fill="#222222">${j.grid[y][x]}</text>`
   }
   const lx = gx + n * celda + 60
-  svg += `<text x="${lx}" y="${gy + n * celda - 6}" font-family="${fuente}" font-size="26" fill="#6b6b6b"><tspan font-weight="bold" fill="#222222">${halladas}/${j.palabras.length}</tspan> encontradas</text>`
-  svg += `<text x="${lx}" y="${j.genero ? 72 : 90}" font-family="${fuente}" font-size="26" fill="#6b6b6b">Categoría: <tspan font-weight="bold" fill="#222222">${esc(j.tema)}</tspan></text>`
-  if (j.genero) svg += `<text x="${lx}" y="108" font-family="${fuente}" font-size="26" fill="#6b6b6b">${esc(j.grupo)}: <tspan font-weight="bold" fill="#222222">${esc(j.genero)}</tspan></text>`
+  svg += `<text x="${lx}" y="${gy + n * celda - 6}" font-family="${fuente}" font-size="26" fill="#222222"><tspan font-weight="bold" fill="#1864ab">${halladas}/${j.palabras.length}</tspan> encontradas</text>`
+  svg += `<text x="${lx}" y="${j.genero ? 72 : 90}" font-family="${fuente}" font-size="26" fill="#1864ab">Categoría: <tspan font-weight="bold" fill="#222222">${esc(j.tema)}</tspan></text>`
+  if (j.genero) svg += `<text x="${lx}" y="108" font-family="${fuente}" font-size="26" fill="#1864ab">${esc(j.grupo)}: <tspan font-weight="bold" fill="#222222">${esc(j.genero)}</tspan></text>`
   svg += `<text x="${lx}" y="${gy + 20}" font-family="${fuente}" font-size="28" font-weight="bold" fill="#222222">PALABRAS</text>`
   j.palabras.forEach((p, i) => {
     const y = gy + 80 + i * 74
