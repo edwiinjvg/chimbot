@@ -1,3 +1,23 @@
+import { normalizeMessageContent, generateMessageIDV2 } from '@whiskeysockets/baileys'
+import { mensajeGuardado } from '../../lib/events/antidelete.js'
+import { enviarStickerConSonido } from '../../lib/sticker.js'
+
+const conDescripcion = ['imageMessage', 'videoMessage', 'documentMessage']
+
+async function reenviarEtiquetando(conn, m, texto, mentions) {
+  const guardado = mensajeGuardado(m.quoted.key.id)?.message
+  const mensaje = guardado ? normalizeMessageContent(guardado) : m.quoted.message
+  const tipo = guardado ? Object.keys(mensaje || {}).find(k => k === 'conversation' || (k.endsWith('Message') && k !== 'senderKeyDistributionMessage' && k !== 'messageContextInfo')) : m.quoted.mtype
+  if (!tipo) throw new Error('mensaje sin contenido')
+  if (tipo === 'conversation' || tipo === 'extendedTextMessage') {
+    return conn.sendMessage(m.chat, { text: texto || mensaje.conversation || mensaje.extendedTextMessage?.text || m.quoted.text, mentions })
+  }
+  const contenido = { ...mensaje[tipo], contextInfo: { mentionedJid: mentions } }
+  if (texto && conDescripcion.includes(tipo)) contenido.caption = texto
+  if (tipo === 'stickerMessage' && mensaje.stickerAudio) return enviarStickerConSonido(conn, m.chat, contenido, mensaje.stickerAudio)
+  return conn.relayMessage(m.chat, { [tipo]: contenido }, { messageId: generateMessageIDV2(conn.user?.id) })
+}
+
 let handler = async (m, { conn, text, command, participants }) => {
   switch (command) {
     case 'del':
@@ -11,7 +31,15 @@ let handler = async (m, { conn, text, command, participants }) => {
     case 'ht':
     case 'tagall':
     case 'all': {
-      if (!text) return m.reply('_Escribe un mensaje para etiquetar a todos._')
+      if (m.quoted) {
+        try {
+          return await reenviarEtiquetando(conn, m, text, participants.map(p => p.id))
+        } catch (e) {
+          console.error(e)
+          return m.reply('_No pude reenviar ese mensaje etiquetando a todos._')
+        }
+      }
+      if (!text) return m.reply('_Escribe un mensaje o responde a uno para etiquetar a todos._')
       try {
         return await conn.sendMessage(
           m.chat,
