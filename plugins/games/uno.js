@@ -260,7 +260,7 @@ const aTodos = (conn, p, texto) => Promise.all(p.jugadores.map(j => privado(conn
 function cobrar(m, p, apuesta) {
   const u = global.db.data.users[m.sender]
   if (!u?.registered) {
-    m.reply(`_Para jugar un UNO con apuesta tienes que estar registrado, usa *${p.usedPrefix}reg*._ 📝`)
+    m.reply(global.messages.registered)
     return false
   }
   if ((u.coins || 0) < apuesta) {

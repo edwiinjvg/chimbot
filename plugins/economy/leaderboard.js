@@ -4,8 +4,6 @@ const maximo = 10
 const medallas = ['🥇', '🥈', '🥉']
 
 let handler = async (m, { conn }) => {
-  if (!m.isGroup) return m.reply(global.messages.group)
-
   const users = global.db.data.users
   const miembros = new Set((m.participants || []).flatMap(p => [p.id, p.jid, p.phoneNumber]).filter(Boolean).map(j => m.pn(j)))
 
@@ -22,6 +20,7 @@ let handler = async (m, { conn }) => {
   return m.reply(`- _Los más ricos del grupo 💸:_\n\n${lineas.join('\n')}`, { mentions: ranking.map(([jid]) => jid) })
 }
 
+handler.group = true
 handler.command = ['leaderboard', 'lb', 'ricos', 'ranking']
 
 export default handler

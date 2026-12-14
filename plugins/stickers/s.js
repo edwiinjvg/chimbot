@@ -24,7 +24,7 @@ let handler = async (m, { conn, user, usedPrefix, command }) => {
     await conn.sendMessage(m.chat, { sticker, isAnimated: esAnimado(sticker) }, { quoted: m })
   } catch (e) {
     console.error('❌ Error creando sticker:', e.code === 'ENOENT' ? 'ffmpeg no está instalado' : e)
-    await m.reply(`_Error creando el sticker._`)
+    await m.reply(global.messages.error)
     return false
   }
 }

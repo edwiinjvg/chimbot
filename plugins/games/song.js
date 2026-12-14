@@ -57,7 +57,6 @@ async function clipYoutube(cancion) {
 }
 
 let handler = async (m, { conn }) => {
-  if (!m.isGroup) return m.reply(global.messages.group)
   if (activos.has(m.chat)) return m.reply('_Ya hay una canción en juego, ¡adivinen!_ 🎵')
   if (preparando.has(m.chat)) return m.reply('_Ya estoy buscando una canción, espera un momento..._ ⏳')
 
@@ -138,6 +137,7 @@ handler.before = async (m, { conn, user }) => {
   return true
 }
 
+handler.group = true
 handler.command = ['cancion', 'canción', 'song', 'adivinalacancion']
 handler.exp = 0
 
