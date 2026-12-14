@@ -152,6 +152,8 @@ export async function handler(sock, raw) {
     if (global.db.data.users[m.sender]?.banned && !m.isOwner) return
     if (settings.self && !m.isOwner) return
 
+    if (m.isGroup && chat.banned && !m.isOwner) return
+    if (m.isGroup && chat.baneados?.includes(m.sender) && !m.isOwner) return
     if (m.isGroup && chat.bot === false && !((m.isOwner || m.isAdmin) && esOnBot(m.text))) return
 
     if (m.isGroup && chat.muted?.[m.sender] && m.isBotAdmin && !m.isAdmin && !m.isOwner) {

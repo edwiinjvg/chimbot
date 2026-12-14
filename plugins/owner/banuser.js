@@ -1,0 +1,32 @@
+import { getTarget, tag } from '../../lib/simple.js'
+import { isOwnerJid } from '../../lib/permissions.js'
+import { normalizeJid } from '../../lib/helpers/jid.js'
+
+let handler = async (m, { conn, text, usedPrefix, command, chat }) => {
+  const objetivo = getTarget(m, text)
+  if (!objetivo) return m.reply(`_Menciona, responde o escribe el número del usuario: *${usedPrefix + command} @usuario*._`)
+  const jid = m.pn ? m.pn(objetivo) : objetivo
+  const banear = command === 'banuser'
+  const mentions = [jid]
+
+  if (banear && (isOwnerJid(jid) || isOwnerJid(objetivo))) return m.reply('_No puedo banear a mi creador._ 👑')
+  if (banear && normalizeJid(jid) === normalizeJid(conn.user?.id)) return m.reply('_No me puedo banear a mí mismo._ 🤖')
+  if (banear && !m.isOwner && m.participants?.some(p => [p.id, p.jid, p.lid, p.phoneNumber].map(normalizeJid).includes(normalizeJid(jid)) && p.admin)) {
+    return m.reply('_No puedes banear a otro admin._')
+  }
+
+  const baneados = chat.baneados ??= []
+  if (banear === baneados.includes(jid)) {
+    return m.reply(banear ? `_*${tag(jid)}* ya estaba baneado en este grupo._ 🚫` : `_*${tag(jid)}* no estaba baneado en este grupo._`, { mentions })
+  }
+  chat.baneados = banear ? [...baneados, jid] : baneados.filter(j => j !== jid)
+  return m.reply(banear
+    ? `_*${tag(jid)}* fue baneado, ya no puede usar el bot en este grupo._ 🚫`
+    : `_*${tag(jid)}* fue desbaneado, ya puede volver a usar el bot en este grupo._ ✅`, { mentions })
+}
+
+handler.command = ['banuser', 'unbanuser']
+handler.admin = true
+handler.group = true
+
+export default handler
