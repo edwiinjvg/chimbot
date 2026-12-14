@@ -32,21 +32,21 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   const mods = global.db.data.mods ||= []
 
   if (command === 'mod') {
-    if (isOwnerJid(jid) || isOwnerJid(objetivo)) return m.reply('_Tú ya tienes todos los permisos, eres mi creador._ 👑')
-    if (normalizeJid(jid) === normalizeJid(conn.user?.id)) return m.reply('_No me puedo dar mod a mí mismo._ 🤖')
-    if (isModJid(jid) || isModJid(objetivo)) return m.reply(`_*${tag(jid)}* ya era mod._ 🛡️`, { mentions })
+    if (isOwnerJid(jid) || isOwnerJid(objetivo)) return m.reply('_Tú ya tienes todos los permisos, eres el owner._')
+    if (normalizeJid(jid) === normalizeJid(conn.user?.id)) return m.reply('_No puedo hacerme moderador a mí mismo._')
+    if (isModJid(jid) || isModJid(objetivo)) return m.reply(`_*${tag(jid)}* ya era moderador del bot._`, { mentions })
     const lid = objetivo.endsWith('@lid') ? jidNumber(objetivo) : await lidDe(conn, numero)
     mods.push({ numero, lid })
-    return m.reply(`_*${tag(jid)}* ahora es mod del bot._ 🛡️`, { mentions })
+    return m.reply(`_*${tag(jid)}* ahora es moderador del bot._`, { mentions })
   }
 
   const indice = mods.findIndex(x => x.numero === numero || x.lid === numero || x.lid === jidNumber(objetivo))
   if (indice < 0) {
-    if (isModJid(jid) || isModJid(objetivo)) return m.reply(`_*${tag(jid)}* es mod desde config.js, para quitarlo hay que borrarlo de ahí._`, { mentions })
-    return m.reply(`_*${tag(jid)}* no era mod._`, { mentions })
+    if (isModJid(jid) || isModJid(objetivo)) return m.reply(`_*${tag(jid)}* es moderador desde config.js, para quitarlo hay que borrarlo de ahí._`, { mentions })
+    return m.reply(`_*${tag(jid)}* no era moderador del bot._`, { mentions })
   }
   mods.splice(indice, 1)
-  return m.reply(`_*${tag(jid)}* ya no es mod del bot._`, { mentions })
+  return m.reply(`_*${tag(jid)}* ya no es moderador del bot._`, { mentions })
 }
 
 handler.command = ['mod', 'unmod', 'mods']
