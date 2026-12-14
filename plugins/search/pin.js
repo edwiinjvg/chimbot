@@ -51,13 +51,13 @@ const maxResultados = 5
 const porDefecto = 1
 
 let handler = async (m, { conn, text, args, usedPrefix, command }) => {
-  if (!text) return m.reply(`_Escribe *${usedPrefix + command} <texto> <1-5>* para buscar en Pinterest. 📌 (el número es la cantidad de resultados a mostrar, por defecto es 1)_`)
+  if (!text) return m.reply(`- _Busca imágenes en *Pinterest* con *${usedPrefix + command} <texto>*._ 📌\n- _Puedes agregar un número del 1 al 5 para ver más resultados, por ejemplo: *${usedPrefix + command} gatos 3*._`)
 
   await m.espera(text.includes('https://') ? undefined : '🔍')
   try {
     if (text.includes('https://')) {
       const { video, buffer } = await downloadPin(args[0])
-      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4' } : { image: buffer }, { quoted: m })
+      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4', caption: m.conCobro() } : { image: buffer, caption: m.conCobro() }, { quoted: m })
       return
     }
 

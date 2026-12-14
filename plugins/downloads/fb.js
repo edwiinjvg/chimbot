@@ -13,9 +13,9 @@ async function videoLolhuman(url) {
   return null
 }
 
-let handler = async (m, { conn, args }) => {
+let handler = async (m, { conn, args, usedPrefix, command }) => {
   if (!/^https?:\/\/\S*(facebook\.com|fb\.watch|fb\.com)\//i.test(args[0] || '')) {
-    await m.reply('_Ingresa el link del video de Facebook que quieres descargar._')
+    await m.reply(`_Descarga videos de *Facebook* con *${usedPrefix + command} <link>*._ 📥`)
     return false
   }
 
@@ -29,7 +29,7 @@ let handler = async (m, { conn, args }) => {
       video = await videoLolhuman(args[0]).catch(() => null)
       if (!video?.length) throw e
     }
-    await conn.sendMessage(m.chat, { video, mimetype: 'video/mp4' }, { quoted: m })
+    await conn.sendMessage(m.chat, { video, mimetype: 'video/mp4', caption: m.conCobro() }, { quoted: m })
   } catch (e) {
     console.error('❌ facebook:', e.message)
     await m.reply(e.privado ? avisoPrivado('Facebook') : global.messages.error)

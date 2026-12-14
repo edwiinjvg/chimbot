@@ -89,7 +89,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 
   const { usuario, numero } = leerPedido((args[0] || '').trim())
   if (!usuario) {
-    await m.reply('_Escribe el usuario de Instagram o el link de una historia._')
+    await m.reply(`_Descarga historias de *Instagram* con *${usedPrefix + command} <usuario o link>*._ 📥`)
     return false
   }
 
@@ -131,10 +131,10 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
       const buffer = Buffer.from(await archivo.arrayBuffer())
       if (esVideo(link) || /video/.test(archivo.headers.get('content-type') || '')) {
         const foto = await fotoConMusica(buffer).catch(() => null)
-        if (foto) await conn.sendMessage(m.chat, { image: foto }, { quoted: m })
-        else await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4' }, { quoted: m })
+        if (foto) await conn.sendMessage(m.chat, { image: foto, caption: m.conCobro() }, { quoted: m })
+        else await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4', caption: m.conCobro() }, { quoted: m })
       } else {
-        await conn.sendMessage(m.chat, { image: buffer }, { quoted: m })
+        await conn.sendMessage(m.chat, { image: buffer, caption: m.conCobro() }, { quoted: m })
       }
     }
   } catch (e) {

@@ -11,12 +11,12 @@ const cajaBanco = (accion, cantidad, user) => caja(' 🏦 *「 BANCO 」* 🏦',
 
 let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   if (command === 'bank' || command === 'banco') {
-    return m.reply(`- _Escribe *${usedPrefix}guardar <cantidad>* para guardar monedas._ 🪙\n- _Escribe *${usedPrefix}retirar <cantidad>* para retirar monedas._ 💸\n- _Lo que está en el banco no te lo pueden robar._ 🔒`)
+    return m.reply(`- _Guarda monedas con *${usedPrefix}guardar <cantidad>*._ 🪙\n- _Retira monedas con *${usedPrefix}retirar <cantidad>*._ 💸\n- _Lo que está en el banco no te lo pueden robar._ 🔒`)
   }
 
   const cantidad = Number(args[0])
 
-  if (command === 'bankg' || command === 'guardar') {
+  if (['bankg', 'deposit', 'guardar', 'depositar'].includes(command)) {
     if (!Number.isInteger(cantidad) || cantidad <= 0) return m.reply('_Ingresa una cantidad válida para guardar._')
 
     const minGuardar = cfg.minimo
@@ -49,7 +49,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   return conImagen(conn, m, 'bank.jpg', cajaBanco('Retiraste', cantidad, user))
 }
 
-handler.command = ['bank', 'banco', 'bankg', 'guardar', 'bankr', 'retirar']
+handler.command = ['bank', 'banco', 'bankg', 'deposit', 'guardar', 'depositar', 'bankr', 'withdraw', 'retirar']
 handler.registered = true
 handler.exp = 0
 

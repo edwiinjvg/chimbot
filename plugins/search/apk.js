@@ -44,7 +44,7 @@ const aptoide = {
 const esEleccion = text => text.length <= 2 && !isNaN(text)
 
 let handler = async (m, { conn, usedPrefix, command, text }) => {
-  if (!text) return conn.sendMessage(m.chat, { text: `_Escribe *${usedPrefix + command} <nombre>* para buscar una apk._ 🔍` }, { quoted: m })
+  if (!text) return conn.sendMessage(m.chat, { text: `_Busca apps en *Aptoide* con *${usedPrefix + command} <nombre>*._ 📱` }, { quoted: m })
 
   const session = sessions.get(m.sender)
 
@@ -67,11 +67,12 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
       await conn.sendMessage(m.chat, {
         document: { url: data.link },
         fileName: data.appname + '.apk',
-        mimetype: 'application/vnd.android.package-archive'
+        mimetype: 'application/vnd.android.package-archive',
+        caption: m.conCobro()
       }, { quoted: m })
     } catch (e) {
       console.error('❌ apk:', e.message)
-      await m.reply('_Ocurrió un error al descargar el apk_.')
+      await m.reply('_Ocurrió un error al descargar el apk._')
       return false
     } finally {
       session.download = false

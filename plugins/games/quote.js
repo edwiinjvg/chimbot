@@ -6,6 +6,6 @@ let handler = async m => {
   return m.reply(`_“${cita.frase}”_ 🕯️\n\n_—${cita.autor}_`)
 }
 
-handler.command = ['frase', 'frases']
+handler.command = ['quote', 'frase', 'frases']
 
 export default handler

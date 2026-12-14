@@ -18,17 +18,17 @@ async function mandarHistoria(conn, m, h) {
   if (h.images?.length) {
     for (const foto of h.images) {
       const imagen = await sharp(await getBuffer(link(foto))).jpeg({ quality: 92 }).toBuffer()
-      await conn.sendMessage(m.chat, { image: imagen }, { quoted: m })
+      await conn.sendMessage(m.chat, { image: imagen, caption: m.conCobro() }, { quoted: m })
     }
   } else if (h.play) {
-    await conn.sendMessage(m.chat, { video: await getBuffer(link(h.play), { timeout: 60_000 }), mimetype: 'video/mp4' }, { quoted: m })
+    await conn.sendMessage(m.chat, { video: await getBuffer(link(h.play), { timeout: 60_000 }), mimetype: 'video/mp4', caption: m.conCobro() }, { quoted: m })
   }
 }
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
   const entrada = (args[0] || '').trim()
   if (!entrada) {
-    await m.reply('_Escribe el usuario de TikTok o el link de la historia._')
+    await m.reply(`_Descarga historias de *TikTok* con *${usedPrefix + command} <usuario o link>*._ 📥`)
     return false
   }
 

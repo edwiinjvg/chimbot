@@ -3,17 +3,19 @@ global.config = {
 bot: {
 name: '𝓒𝓱𝓲𝓶𝓑𝓸𝓽  🌵',
 version: '3.0.0',
-number: ''
+number: '', // Pon el número del bot aquí, completo y sin el +
 },
-// Un solo owner: { name, number }  |  Varios: [{ name, number }, ...]
-// Opcional: lid: '...' si el bot no te reconoce como owner (el número de .lid; el bot intenta averiguarlo solo al conectarse)
+
+// --- OWNER ---
 owner: {
 name: '𝓔𝓭𝔀𝓲𝓷 👑',
-number: '',
-lid: '...' // Opcional
+number: '', // Pon tu número aquí, completo y sin el +
+lid: '...' // Opcional, lo da .lid.
 },
-// Mods: [{ name, number }, ...]  Pueden usar algunos comandos del owner (lid opcional, igual que el owner)
+// --- MODS ---
 mods: [],
+
+// --- PREFIJOS ---
 prefixes: ['.', '!', '#', '/', '?', '*']
 }
 
@@ -34,23 +36,23 @@ antiprivate: '_¡Este bot no responde por privado!_'
 }
 
 // --- REACCIONES ---
-global.reacciones = {
+global.reactions = {
 wait: '⏳',
 success: '✅',
 error: '❌'
 }
 
-// --- IA (.ia) --- 
+// --- IA --- 
 global.ia = {
-key: '',
+key: '', // Pon tu key aquí
 modelos: ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.6-flash', 'gemini-4-hydrogen'],
 
 groq: {
-key: '',
+key: '', // Pon tu key aquí
 modelos: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b']
 },
 
-// Imágenes con IA (.crear).
+// --- IMÁGENES IA ---
 cloudflare: {
 cuenta: '',
 token: ''
@@ -59,7 +61,7 @@ token: ''
 
 // --- LOLHUMAN ---
 global.lolhuman = {
-key: '675acbcbe541ff934b3fe166'
+key: '675acbcbe541ff934b3fe166', // Pon tu key aquí
 }
 
 // --- STICKERS ---
@@ -74,7 +76,7 @@ usuario && `ᯓ 𝐏𝐞𝐝𝐢𝐝𝐨 𝐩𝐨𝐫: ${usuario}`,
 author: ''
 }
 
-// --- ALIAS GLOBALES
+// --- ALIAS GLOBALES ---
 global.owner = [].concat(global.config.owner).map(o => o.number)
 global.botName = global.config.bot.name
 global.packname = global.sticker.packname

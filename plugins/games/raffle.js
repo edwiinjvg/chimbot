@@ -1,8 +1,8 @@
 import { tag } from '../../lib/simple.js'
 
-let handler = async (m, { conn, args, participants }) => {
+let handler = async (m, { conn, args, participants, usedPrefix, command }) => {
   const objeto = args.join(' ').trim()
-  if (!objeto) return m.reply('_Debes especificar el objeto a sortear._')
+  if (!objeto) return m.reply(`_Sortea algo entre todos con *${usedPrefix + command} <premio>*, por ejemplo: *${usedPrefix + command} un ban*._ 🎁`)
 
   if (!participants.length) {
     return m.reply('_No hay suficientes participantes en el grupo para realizar un sorteo._')
@@ -17,7 +17,7 @@ let handler = async (m, { conn, args, participants }) => {
   }, { quoted: m })
 }
 
-handler.command = ['sorteo']
+handler.command = ['raffle', 'giveaway', 'sorteo']
 handler.group = true
 
 export default handler

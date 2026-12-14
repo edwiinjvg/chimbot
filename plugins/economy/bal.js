@@ -20,7 +20,7 @@ let handler = async (m, { conn, text }) => {
   ]))
 }
 
-handler.command = /^(bal|balance|wallet|dinero)$/i
+handler.command = /^(bal|balance|saldo|wallet|cartera|dinero)$/i
 handler.registered = true
 
 export default handler

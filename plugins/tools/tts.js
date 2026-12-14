@@ -45,6 +45,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   }
 }
 
-handler.command = /^(tts|voz|decir)$/i
+handler.command = /^(tts|say|voz|decir)$/i
 
 export default handler

@@ -9,14 +9,14 @@ const maxResultados = 10
 const duracionSesion = 60 * 60 * 1000
 
 const sessions = new Map()
-const comandosAudio = ['ytsearch', 'yts', 'youtubesearch', 'ytsmp3']
+const comandosAudio = ['ytsearch', 'yts', 'youtubesearch', 'buscaryt', 'ytsmp3']
 const comandosVideo = ['yts2', 'ytsmp4']
 
 const leerEleccion = text => (text || '').trim().match(/^(\d{1,2})(?:\s+(audio|a|mp3|video|v|mp4))?$/i)
 const esAudio = (command, eleccion) => !comandosVideo.includes(command) && !/^(video|v|mp4)$/i.test(eleccion[2] || '')
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-  if (!text) return m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar en YouTube._ 🎥`)
+  if (!text) return m.reply(`_Busca videos en *YouTube* con *${usedPrefix + command} <texto>*._ 🎥`)
 
   const session = sessions.get(m.sender)
 

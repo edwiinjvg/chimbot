@@ -6,7 +6,7 @@ const nombreVisible = Object.fromEntries(featureMenu)
 const mostrar = f => nombreVisible[f] ?? f
 
 let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
-  const enable = ['on', 'enable'].includes(command)
+  const enable = ['on', 'enable', 'activar'].includes(command)
   const type = (args[0] || '').toLowerCase()
 
   if (!type) {
@@ -45,14 +45,14 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
 
   const store = isBot ? settings : chat
   if (store[feature] === enable) {
-    return m.reply(`_La opción *"${mostrar(feature)}"* ya está ${enable ? 'activada' : 'desactivada'}_.`)
+    return m.reply(`_La opción *"${mostrar(feature)}"* ya está ${enable ? 'activada' : 'desactivada'}._`)
   }
 
   store[feature] = enable
 
   let reply = `_Se ${enable ? 'activó' : 'desactivó'} la opción *"${mostrar(feature)}"* ${isBot ? 'para el bot' : 'para este grupo'}._`
-  if (feature === 'antiporno' && enable) reply += '\n_Borraré las fotos y stickers +18 y le pondré una advertencia a quien los mande._ 🔞'
-  if (enable && ['antilink', 'antispam', 'antiporno'].includes(feature) && !m.isBotAdmin) reply += `\n\n⚠️ ${global.messages.botAdmin}`
+  if (feature === 'antinsfw' && enable) reply += '\n_Borraré las fotos y stickers +18 y le pondré una advertencia a quien los mande._ 🔞'
+  if (enable && ['antilink', 'antispam', 'antinsfw'].includes(feature) && !m.isBotAdmin) reply += `\n\n⚠️ ${global.messages.botAdmin}`
   if (feature === 'gifs') reply += enable
   ? '\n_Las apuestas volverán a mandarse con animación._'
   : '\n_Las apuestas se mandarán solo con texto._'
@@ -60,6 +60,6 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
   return m.reply(reply)
 }
 
-handler.command = /^(on|off|enable|disable)$/i
+handler.command = /^(on|enable|activar|off|disable|desactivar)$/i
 
 export default handler

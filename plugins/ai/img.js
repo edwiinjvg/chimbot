@@ -51,7 +51,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
   const hayCloudflare = Boolean(cf?.cuenta && cf?.token)
   const texto = (text || m.quoted?.text || '').trim()
   if (!texto) {
-    await m.reply(`_Escribe *${usedPrefix + command} <descripción>* para generar una imagen._ 🎨`)
+    await m.reply(`_Crea una imagen con IA con *${usedPrefix + command} <descripción>*._ 🎨`)
     return false
   }
   if (texto.length > maxTexto) {
@@ -73,7 +73,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
       await m.reply('_Eso no lo voy a hacer._')
       return false
     }
-    if (adulto && !(m.isGroup && chat?.nsfw)) {
+    if (adulto && m.isGroup && !chat?.nsfw) {
       await m.reply(global.messages.nsfw)
       return false
     }
@@ -131,7 +131,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
       return false
     }
 
-    await conn.sendMessage(m.chat, { image: imagen }, { quoted: m })
+    await conn.sendMessage(m.chat, { image: imagen, caption: m.conCobro() }, { quoted: m })
   } catch (e) {
     console.error('❌ crear:', e.message)
     await m.reply(global.messages.error)
@@ -141,7 +141,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
   }
 }
 
-handler.command = ['iaimg','crea', 'crear', 'dibuja', 'dibujar', 'dalle', 'imagina', 'genera', 'generar']
+handler.command = ['iaimg', 'aiimg', 'crear', 'crea', 'create', 'dibujar', 'dibuja', 'draw', 'imaginar', 'imagina', 'imagine', 'generar', 'genera', 'generate', 'dalle']
 handler.diamonds = (m, { text }) => (text || m.quoted?.text || '').trim() ? precios.iaImagen : 0
 
 export default handler

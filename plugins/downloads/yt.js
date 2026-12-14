@@ -20,12 +20,13 @@ async function enYoutube(titulo, artista, segundos) {
   return videos.find(v => segundos && Math.abs(v.seconds - segundos) <= 15) || videos[0]
 }
 
-async function spotify(conn, m, { text, user, usedPrefix }) {
+async function spotify(conn, m, { text, user, usedPrefix, command }) {
   const texto = (text || '').trim()
   if (!texto) {
-    await m.reply('_Escribe el nombre de la canción o pega un link de Spotify._ 🎧')
+    await m.reply(`_Descarga canciones de *Spotify* con *${usedPrefix + command} <nombre o link>*._ 🎧`)
     return false
   }
+  if (!user.registered) return m.reply(global.messages.registered)
   if (user.diamonds < precios.descarga) return m.reply(mensajeSinDiamantes(precios.descarga, user, usedPrefix))
 
   await m.espera('🎧')
@@ -58,10 +59,10 @@ async function spotify(conn, m, { text, user, usedPrefix }) {
   }
 }
 
-async function queCancion(conn, m, { user, usedPrefix }) {
+async function queCancion(conn, m, { usedPrefix, command }) {
   const src = esMedia(m) ? m : esMedia(m.quoted) ? m.quoted : null
   if (!src) {
-    await m.reply('_Responde a un audio, nota de voz o video donde suene la canción._ 🎧')
+    await m.reply(`_Responde a un *audio*, *nota de voz* o *video* con *${usedPrefix + command}* para saber qué canción suena._ 🎧`)
     return false
   }
 
@@ -93,13 +94,6 @@ async function queCancion(conn, m, { user, usedPrefix }) {
       datos.album && `- _*Álbum:* ${datos.album}_ 💿`,
       datos.release && `- _*Año:* ${String(datos.release).slice(0, 4)}_ 📅`
     ].filter(Boolean).join('\n'))
-
-    if (user.diamonds < precios.descarga) return
-    const video = await enYoutube(datos.title, artistas, datos.duration ? datos.duration / 1000 : 0).catch(() => null)
-    if (!video) return
-    await enviarYoutube(conn, m, { ...video, title: datos.title, artista: artistas }, true, {
-      confirmar: true, cobro: { user, precio: precios.descarga, usedPrefix }
-    })
   } catch (e) {
     console.error('❌ quecancion:', e.message)
     await m.reply(global.messages.error)
@@ -108,14 +102,15 @@ async function queCancion(conn, m, { user, usedPrefix }) {
 }
 
 let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
-  if (comandosSpotify.includes(command)) return spotify(conn, m, { text, user, usedPrefix })
-  if (comandosCancion.includes(command)) return queCancion(conn, m, { user, usedPrefix })
+  if (comandosSpotify.includes(command)) return spotify(conn, m, { text, user, usedPrefix, command })
+  if (comandosCancion.includes(command)) return queCancion(conn, m, { usedPrefix, command })
 
-  if (!text) return m.reply('_Escribe lo que quieres buscar._')
+  if (!text) return m.reply(`_Busca ${comandosVideo.includes(command) ? 'un *video*' : 'una *canción*'} con *${usedPrefix + command} <nombre>*._ 🎵`)
 
   const isAudio = comandosAudio.includes(command)
   const conLink = esLink(args[0])
 
+  if (!conLink && !user.registered) return m.reply(global.messages.registered)
   if (!conLink && user.diamonds < precio(command)) return m.reply(mensajeSinDiamantes(precio(command), user, usedPrefix))
 
   await m.espera()

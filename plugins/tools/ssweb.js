@@ -8,7 +8,7 @@ const leerLink = texto => {
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   const link = leerLink(text)
   if (!link) {
-    await m.reply(`_Escribe el link de una página con *${usedPrefix + command}* para capturarla._ 🖥️`)
+    await m.reply(`_Captura una página web con *${usedPrefix + command} <link>*._ 🖥️`)
     return false
   }
 

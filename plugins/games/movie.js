@@ -80,7 +80,7 @@ handler.before = async (m, { conn, user }) => {
   return true
 }
 
-handler.command = ['pelicula', 'peli', 'emojipeli']
+handler.command = ['movie', 'pelicula', 'peli', 'emojipeli']
 handler.exp = 0
 
 export default handler

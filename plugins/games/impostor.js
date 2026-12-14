@@ -529,7 +529,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
   const { p: suya, jugador } = buscar(m)
 
   if (!m.isGroup) {
-    if (!suya) return m.reply(`_El impostor se arma en un grupo: escribe *${usedPrefix + command}* allá._`)
+    if (!suya) return m.reply(global.messages.group)
     if (palabras.salir.includes(op)) return salir(conn, m, suya, jugador)
     if (suya.estado === 'sala') return m.reply('_¡La partida todavía no ha empezado!_')
     return m.reply(estado(suya, jugador))

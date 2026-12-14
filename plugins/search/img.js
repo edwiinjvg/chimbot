@@ -17,7 +17,7 @@ async function searchImages(query) {
 }
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-  if (!text) return m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar imágenes._ 🖼️`)
+  if (!text) return m.reply(`_Busca imágenes con *${usedPrefix + command} <texto>*._ 🖼️`)
 
   if (isProhibited(text)) {
     await m.reply('_No puedo buscar imágenes con ese tipo de contenido._ 🔞')

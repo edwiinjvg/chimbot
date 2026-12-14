@@ -80,7 +80,7 @@ handler.before = async (m, { conn, user }) => {
   return true
 }
 
-handler.command = ['acertijo', 'acertijos', 'adivinanza']
+handler.command = ['riddle', 'acertijo', 'acertijos', 'adivinanza']
 handler.exp = 0
 
 export default handler

@@ -25,7 +25,7 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
 
       const text = args.join(' ').trim()
       if (!text)
-        return reply(`_Escribe *${usedPrefix}${command} <nombre> <edad>* para registrarte._`)
+        return reply(`_Regístrate con *${usedPrefix}${command} <nombre> <edad>*._ 📝`)
 
       const parts = text.split(/\s+/)
       const age = Number(parts.pop())
@@ -73,7 +73,8 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
     }
 
     case 'id':
-    case 'myid': {
+    case 'myid':
+    case 'miid': {
       if (!user.registered || !user.id)
         return reply(global.messages.registered)
 
@@ -88,7 +89,7 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
 
       const inputID = args[0]
       if (!inputID)
-        return reply(`- _Escribe *${usedPrefix}${command} <ID>* para anular tu registro._\n- _Con *${usedPrefix}id* puedes ver tu ID._`)
+        return reply(`- _Anula tu registro con *${usedPrefix}${command} <ID>*._\n- _Con *${usedPrefix}id* puedes ver tu ID._`)
 
       if (inputID !== user.id)
         return reply('_¡ID incorrecto!_')
@@ -103,6 +104,6 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
   }
 }
 
-handler.command = /^(reg|register|registrar|unreg|unregister|anular|id|myid)$/i
+handler.command = /^(reg|register|registrar|unreg|unregister|anular|id|myid|miid)$/i
 
 export default handler

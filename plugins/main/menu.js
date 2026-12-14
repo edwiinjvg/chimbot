@@ -29,10 +29,10 @@ economia: [' 💰 *「 ECONOMÍA 」* 💰', [
 'balance', 'bank', 'transfer', 'hourly', 'daily', 'weekly', 'mine', 'mine2', 'mine3', 'rob', 'work', 'leaderboard'
 ]],
 casino: [' 🎰 *「 CASINO 」* 🎰', [
-'slot', 'raspadita', 'ruleta', 'dados', 'cf', 'ppt', 'cf *@user*', 'dados *@user*', 'ppt *@user*'
+'slot', 'raspadita', 'ruleta', 'dados', 'cf', 'cf *@user*', 'dados *@user*'
 ]],
 juegos: [' 🎮 *「 JUEGOS 」* 🎮', [
-'acertijo', 'trivia', 'impostor', 'uno', 'encadenadas', 'cancion', 'pelicula', 'bandera', 'personaje', 'mates (opciones)', 'ahorcado', 'sopa', 'wordle', 'akinator', 'ttt (opciones)', 'verdad *@user*', 'reto *@user*', 'vor *@user*', 'chiste', 'poema', 'frase',
+'acertijo', 'trivia', 'impostor', 'uno', 'encadenadas', 'cancion', 'pelicula', 'bandera', 'personaje', 'mates (opciones)', 'ahorcado', 'sopa', 'wordle', 'akinator', 'ttt (opciones)', 'ppt (opciones)', 'verdad *@user*', 'reto *@user*', 'vor *@user*', 'chiste', 'poema', 'frase',
 'sorteo *<objeto>*', 'top *<texto>*', 'dox *@user*', 'meme', 'ppcouple', 'cr7', 'messi'
 ]],
 porcentajes: [' 📊 *「 PORCENTAJES 」* 📊', [
@@ -58,11 +58,11 @@ descargas: [` ⬇️ *「 DESCARGAS 」* ⬇️ (💎 ${precios.descarga})`, [
 ]],
 buscadores: [' 🔎 *「 BUSCADORES 」* 🔎', [
 'letra *<canción>*', 'wiki *<texto>*', 'google *<texto>*', 'clima *<ciudad>*', 'imagen *<texto>*', 'pin *<texto>*', 'ytsearch *<texto>*',
-'anime *<nombre>*', 'pj *<nombre>*', 'stalk *<red> <usuario>*'
+'stalk *<red> <usuario>*'
 ]],
 efectos: [' 🎨 *「 EFECTOS 」* 🎨', [
 'simp *@user*', 'horny *@user*', 'wasted *@user*', 'carcel *@user*', 'passed *@user*', 'comunista *@user*', 'triggered *@user*',
-'mentiroso *@user*', 'toanime *@user*', 'zombie *@user*', 'deepfry *@user*', 'sebusca *@user*', 'rip *@user*', 'lapiz *@user*', 'cachetada *@user*',
+'mentiroso *@user*', 'toanime *@user*', 'zombie *@user*', 'deepfry *@user*', 'sebusca *@user*', 'rip *@user*', 'lapiz *@user*',
 'tweet *<texto>*', 'ytcomment *<texto>*', 'oogway *<texto>*', 'estupido *<texto>*',
 'corazon', 'arcoiris', 'vidrio', 'byn', 'invertir', 'sepia', 'pixelar', 'borroso',
 'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*'
@@ -75,7 +75,7 @@ filtros: () => [' 🎞️ *「 FILTROS 」* 🎞️', leerDatos('effects/filters
 
 const seccionNsfw = [' 🔞 *「 ACCIONES +18 」* 🔞', [
 'fuck *@user*', 'anal *@user*', 'blowjob *@user*', 'sixnine *@user*', 'cum *@user*',
-'grabboobs *@user*', 'spank *@user*', 'suckboobs *@user*', 'yuri *@user*'
+'grabboobs *@user*', 'spank *@user*', 'suckboobs *@user*', 'yuri2 *@user*'
 ]]
 const seccionesFotos = () => {
 const precio = `💎 ${precios.nsfw}`
@@ -104,10 +104,10 @@ const sinTildes = t => t.normalize('NFD').replace(/\p{M}/gu, '')
 
 const seccionDe = k => typeof secciones[k] === 'function' ? secciones[k]() : secciones[k]
 
-const seccionesDe = (menu, chat) => {
+const seccionesDe = (menu, mas18) => {
 if (menu.nsfw) return seccionesMas18()
 if (menu.partes) return menu.partes.map(seccionDe).filter(([, cmds]) => cmds.length)
-return [...Object.keys(secciones).map(seccionDe), ...(chat.nsfw ? seccionesMas18() : [])].filter(([, cmds]) => cmds.length)
+return [...Object.keys(secciones).map(seccionDe), ...(mas18 ? seccionesMas18() : [])].filter(([, cmds]) => cmds.length)
 }
 
 const saludo = () => {
@@ -130,8 +130,9 @@ const p = usedPrefix
 const pedido = sinTildes(text.split(/\s+/)[0].toLowerCase())
 const menu = menus.find(x => x.nombre === pedido || x.alias.includes(pedido))
 
-if (menu?.nsfw && !chat.nsfw) {
-await m.reply(global.messages.nsfw)
+const mas18 = m.isGroup ? Boolean(chat.nsfw) : Boolean(user?.registered && user.age >= 18)
+if (menu?.nsfw && !mas18) {
+await m.reply(m.isGroup ? global.messages.nsfw : global.messages.adult)
 return false
 }
 
@@ -145,8 +146,8 @@ const inicio = caja(null, [
 ])
 
 const seccion = ([titulo, cmds]) => caja(titulo, cmds.map(c => ` _${p}${c}_`))
-const lista = caja(' 📋 *「 MENÚS 」* 📋', menus.filter(x => (!x.nsfw || chat.nsfw) && (!x.partes || seccionesDe(x, chat).length)).map(x => ` _${p}menu ${x.nombre}_ ${x.emoji}`))
-const cajas = menu ? seccionesDe(menu, chat).map(seccion) : [lista, seccion(secciones.contacto)]
+const lista = caja(' 📋 *「 MENÚS 」* 📋', menus.filter(x => (!x.nsfw || mas18) && (!x.partes || seccionesDe(x, mas18).length)).map(x => ` _${p}menu ${x.nombre}_ ${x.emoji}`))
+const cajas = menu ? seccionesDe(menu, mas18).map(seccion) : [lista, seccion(secciones.contacto)]
 
 if (menu?.balance) {
 cajas.unshift(caja('  📊 *「 BALANCE 」* 📊', [

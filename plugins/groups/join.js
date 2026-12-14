@@ -54,7 +54,7 @@ let handler = async (m, { conn, args, usedPrefix, command, user, isOwner }) => {
       const lineas = pendientes.map(([n, s]) => `  _*${n}.* ${s.nombre} (*${s.miembros}* miembros)_`)
       return m.reply(`${caja('  📥 *「 SOLICITUDES 」* 📥', lineas)}\n- _Acepta con *${pre} aceptar <número>* o rechaza con *${pre} rechazar <número>*._ 📥`)
     }
-    await m.reply(`- _Escribe *${pre} <link del grupo>* para pedir que entre a tu grupo._ 🤖\n- _Mi creador revisa la solicitud y, si la acepta, entro solo._ 📩`)
+    await m.reply(`- _Pídeme entrar a tu grupo con *${pre} <link del grupo>*._ 🤖\n- _Mi creador revisa la solicitud y, si la acepta, entro solo._ 📩`)
     return false
   }
 
@@ -107,7 +107,7 @@ let handler = async (m, { conn, args, usedPrefix, command, user, isOwner }) => {
   return m.reply(`- _¡Listo! Le mandé tu solicitud a mi creador._ 📩\n- _Cuando la acepte, entro a *${nombre}*._ 🤖`)
 }
 
-handler.command = ['join', 'invitar']
+handler.command = ['join', 'unirse', 'invitar']
 handler.allowPrivate = true
 handler.exp = 0
 

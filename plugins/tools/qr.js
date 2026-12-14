@@ -11,7 +11,7 @@ const borde = 4
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   const contenido = (text || m.quoted?.text || '').trim()
   if (!contenido) {
-    await m.reply(`_Escribe un texto o link con *${usedPrefix + command}* para convertirlo en QR._ 🔳`)
+    await m.reply(`_Convierte un texto o link en QR con *${usedPrefix + command} <texto>*._ 🔳`)
     return false
   }
   if (contenido.length > maxQr) {

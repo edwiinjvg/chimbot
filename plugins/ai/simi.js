@@ -66,11 +66,11 @@ async function hablarConSimi(conn, m, texto) {
   }
 }
 
-let handler = async (m, { conn, text, usedPrefix }) => {
+let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!iaConfigurada()) return avisoSinIA(m)
   const texto = (text || '').trim()
   if (!texto) {
-    await m.reply(`- _Escríbele algo, por ejemplo: *${usedPrefix}simi hola*_ 🐤\n- _En grupos, con *${usedPrefix}on simi* respondo cuando me mencionen o respondan a un mensaje del bot._`)
+    await m.reply(`- _Escríbele algo con *${usedPrefix + command}*, por ejemplo: *${usedPrefix + command} hola*._ 🐤\n- _En grupos, con *${usedPrefix}on simi* respondo cuando me mencionen o respondan a un mensaje del bot._`)
     return false
   }
   if (simiOcupado.has(m.chat)) return

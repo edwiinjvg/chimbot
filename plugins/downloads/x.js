@@ -15,9 +15,9 @@ async function mediosTweet(id) {
   }).filter(Boolean)
 }
 
-let handler = async (m, { conn, args }) => {
+let handler = async (m, { conn, args, usedPrefix, command }) => {
   const id = (args[0] || '').match(/^https?:\/\/\S*(?:twitter\.com|x\.com)\/\S+\/status\/(\d+)/i)?.[1]
-  if (!id) { await m.reply('_Ingresa el link del tweet que quieres descargar._'); return false }
+  if (!id) { await m.reply(`_Descarga fotos o videos de *X* con *${usedPrefix + command} <link>*._ 📥`); return false }
 
   await m.espera()
   try {
@@ -26,14 +26,14 @@ let handler = async (m, { conn, args }) => {
       for (const { tipo, url } of medios) {
         const buffer = await getBuffer(url, { timeout: 2 * 60_000 })
         await conn.sendMessage(m.chat, tipo === 'foto'
-          ? { image: buffer }
-          : { video: buffer, mimetype: 'video/mp4', ...(tipo === 'gif' ? { gifPlayback: true } : {}) }, { quoted: m })
+          ? { image: buffer, caption: m.conCobro() }
+          : { video: buffer, mimetype: 'video/mp4', caption: m.conCobro(), ...(tipo === 'gif' ? { gifPlayback: true } : {}) }, { quoted: m })
       }
       return
     }
 
     for (const { video, buffer } of await publicacion(args[0], { maximo: 4 })) {
-      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4' } : { image: buffer }, { quoted: m })
+      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4', caption: m.conCobro() } : { image: buffer, caption: m.conCobro() }, { quoted: m })
     }
   } catch (e) {
     console.error('❌ twitter:', e.message)

@@ -51,11 +51,11 @@ async function queMePerdi(m) {
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!iaConfigurada()) return avisoSinIA(m)
-  if (['resumen', 'quemeperdi'].includes(command)) return queMePerdi(m)
+  if (['resumen', 'summary', 'quemeperdi'].includes(command)) return queMePerdi(m)
 
   const { src, pregunta } = pedidoIA(m, text)
   if (!pregunta && !src) {
-    await m.reply(`- _Escribe una pregunta, por ejemplo: *${usedPrefix + command} cuál es la capital de Japón*_\n- _También puedes responder a una imagen para preguntar sobre ella._\n- _Con *${usedPrefix + command} olvidar* borro lo que hemos hablado._\n- _Con *${usedPrefix}iavoz* te respondo con una nota de voz._`)
+    await m.reply(`- _Pregúntame lo que quieras con *${usedPrefix + command} <pregunta>*, por ejemplo: *${usedPrefix + command} cuál es la capital de Japón*._\n- _También puedes responder a una imagen para preguntar sobre ella._\n- _Con *${usedPrefix + command} olvidar* borro lo que hemos hablado._\n- _Con *${usedPrefix}iavoz* te respondo con una nota de voz._`)
     return false
   }
   if (esOlvidar(pregunta)) {
@@ -81,6 +81,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   }
 }
 
-handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt', 'resumen', 'quemeperdi']
+handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt', 'resumen', 'summary', 'quemeperdi']
 
 export default handler

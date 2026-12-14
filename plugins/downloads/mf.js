@@ -20,9 +20,9 @@ async function linkDirecto(url) {
   return { link, nombre }
 }
 
-let handler = async (m, { conn, args }) => {
+let handler = async (m, { conn, args, usedPrefix, command }) => {
   if (!/^https?:\/\/(www\.)?mediafire\.com\/(file|view|download)\//i.test(args[0] || '')) {
-    await m.reply('_Ingresa el link del archivo de Mediafire que quieres descargar._')
+    await m.reply(`_Descarga archivos de *Mediafire* con *${usedPrefix + command} <link>*._ 📦`)
     return false
   }
 
@@ -39,7 +39,8 @@ let handler = async (m, { conn, args }) => {
     await conn.sendMessage(m.chat, {
       document: Buffer.from(await res.arrayBuffer()),
       fileName: nombre,
-      mimetype: tipos[extension] || 'application/octet-stream'
+      mimetype: tipos[extension] || 'application/octet-stream',
+      caption: m.conCobro()
     }, { quoted: m })
   } catch (e) {
     console.error('❌ mediafire:', e.message)

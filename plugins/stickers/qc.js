@@ -59,6 +59,6 @@ let handler = async (m, { conn, args, user, usedPrefix, command }) => {
   }
 }
 
-handler.command = /^(qc|quotely)$/i
+handler.command = /^(qc|quotely|cita)$/i
 
 export default handler

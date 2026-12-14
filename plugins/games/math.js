@@ -47,14 +47,14 @@ let handler = async (m, { text, usedPrefix, command }) => {
   if (actual) return m.reply(`${textoCuenta(actual)}\n\n_Todavía nadie la resuelve, ¡respondan!_ ⏳`)
 
   const nivel = nivelDe(text)
-  if (!nivel) return m.reply(`- _Usa *${usedPrefix + command}*, o elige un nivel: *facil*, *normal* o *dificil*._\n- _Ejemplo: *${usedPrefix + command} dificil*_ 🧮`)
+  if (!nivel) return m.reply(`- _Juega con *${usedPrefix + command}* o elige un nivel: *facil*, *normal* o *dificil*._\n- _Ejemplo: *${usedPrefix + command} dificil*._ 🧮`)
 
   const [cuenta, resultado] = alAzar(generadores[nivel])()
   const juego = { nivel, cuenta, resultado, fallos: new Map() }
   juego.timer = setTimeout(() => {
     if (activos.get(m.chat) !== juego) return
     activos.delete(m.chat)
-    m.reply(`- _¡Se acabó el tiempo! Nadie la resolvió._ ⏰\n- _*${cuenta}* = *${resultado}*_ 🧮`)
+    m.reply(`- _¡Se acabó el tiempo! Nadie la resolvió._ ⏰\n- _*${cuenta}* = *${resultado}*._ 🧮`)
   }, tiempos[nivel] * 1000)
   activos.set(m.chat, juego)
   return m.reply(`${textoCuenta(juego)}\n- _Cada uno tiene *${maxFallos}* intentos._ 🎯`)

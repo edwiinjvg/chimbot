@@ -8,7 +8,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
   const parejas = parejasDe(m)
   const miPareja = parejas[m.sender]
 
-  if (['pareja', 'proponer'].includes(command)) {
+  if (['couple', 'pareja', 'propose', 'proponer'].includes(command)) {
     if (!m.isGroup) return m.reply(global.messages.group)
 
     if (miPareja) {
@@ -16,7 +16,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     }
 
     const target = m.pn(getTarget(m, ''))
-    if (!target) return m.reply('_Menciona a un usuario o responde su mensaje para proponerle ser tu pareja._')
+    if (!target) return m.reply(`_Menciona a alguien o responde a su mensaje con *${usedPrefix + command}* para proponerle ser tu pareja._ 💍`)
 
     if (target === m.sender) return m.reply('_No puedes hacerte pareja de ti mismo, rarito_ 💀')
 
@@ -89,7 +89,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     )
   }
 
-  if (['terminar', 'romper'].includes(command)) {
+  if (['breakup', 'terminar', 'romper'].includes(command)) {
     if (!miPareja) return m.reply('_No tienes a quien terminarle, perdedor._ 😹')
 
     delete parejas[m.sender]
@@ -98,7 +98,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     return m.reply(`_*${tag(m.sender)}* terminó con *${tag(miPareja)}*._ 💔`, { mentions: [m.sender, miPareja] })
   }
 
-  if (['parejas', 'listaparejas'].includes(command)) {
+  if (['couples', 'parejas', 'listaparejas'].includes(command)) {
     const vistos = new Set()
     const lista = []
 
@@ -138,6 +138,6 @@ handler.before = async (m, { conn }) => {
   return true
 }
 
-handler.command = ['pareja', 'proponer', 'terminar', 'romper', 'mipareja', 'parejas', 'listaparejas']
+handler.command = ['couple', 'pareja', 'propose', 'proponer', 'breakup', 'terminar', 'romper', 'mycouple', 'mipareja', 'couples', 'parejas', 'listaparejas']
 
 export default handler

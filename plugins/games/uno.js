@@ -562,7 +562,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
   const { p: suya, jugador } = buscar(m)
 
   if (!m.isGroup) {
-    if (!suya) return m.reply(`_El UNO se arma en un grupo: escribe *${usedPrefix + command}* allá._`)
+    if (!suya) return m.reply(global.messages.group)
     if (palabras.salir.includes(op)) return salir(conn, m, suya, jugador)
     if (suya.estado !== 'jugando') return m.reply('_¡La partida todavía no ha empezado!_')
     if (!op) return mandarMano(conn, suya, jugador)

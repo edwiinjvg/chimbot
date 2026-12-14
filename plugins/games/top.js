@@ -2,11 +2,11 @@ import { tag } from '../../lib/simple.js'
 
 const emojis = ['🍒', '🍑', '🍆', '🔥', '👑', '💫', '🌟', '✨', '💋', '😈', '🥵', '💦']
 
-let handler = async (m, { conn, args, participants }) => {
+let handler = async (m, { conn, args, participants, usedPrefix, command }) => {
   if (!participants.length) return m.reply('_Este grupo no tiene participantes._')
 
   const topText = args.join(' ')
-  if (!topText) return m.reply('_Escribe un texto para tu top._')
+  if (!topText) return m.reply(`_Arma un top 10 del grupo con *${usedPrefix + command} <tema>*, por ejemplo: *${usedPrefix + command} más imbéciles*._ 🏆`)
 
   let top10 = []
   if (participants.length < 10) {

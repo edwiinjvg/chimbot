@@ -1,9 +1,9 @@
-let handler = async (m, { text, command, chat }) => {
+let handler = async (m, { text, usedPrefix, command, chat }) => {
   if (!text) {
-    return m.reply('_Escribe el mensaje que quieres guardar._\n_Puedes usar @user para mencionar al usuario y @group para mencionar el nombre del grupo._')
+    return m.reply(`- _Guarda el mensaje de *${['setwelcome', 'setbienvenida'].includes(command) ? 'bienvenida' : 'despedida'}* con *${usedPrefix + command} <mensaje>*._ 👋\n- _Puedes usar *@user* para mencionar al usuario y *@group* para el nombre del grupo._`)
   }
 
-  if (command === 'setwelcome') {
+  if (['setwelcome', 'setbienvenida'].includes(command)) {
     chat.welcomeMessage = text
     return m.reply('_El mensaje de bienvenida se ha guardado correctamente._')
   }
@@ -12,7 +12,7 @@ let handler = async (m, { text, command, chat }) => {
   return m.reply('_El mensaje de despedida se ha guardado correctamente._')
 }
 
-handler.command = ['setwelcome', 'setbye']
+handler.command = ['setwelcome', 'setbienvenida', 'setbye', 'setdespedida']
 handler.registered = false
 handler.group = true
 handler.admin = true

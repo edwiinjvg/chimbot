@@ -351,7 +351,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
   if (!m.isGroup) {
     if (suya && palabras.salir.includes(op)) return salir(conn, m, suya, jugador)
     if (suya?.estado === 'jugando') return m.reply('_Escríbeme tu palabra aquí cuando te toque, sin el comando._ ✍️')
-    return m.reply(`_Las palabras encadenadas se arman en un grupo: escribe *${usedPrefix + command}* allá._`)
+    return m.reply(global.messages.group)
   }
 
   const p = partidas.get(m.chat)
@@ -379,7 +379,7 @@ handler.before = async (m, { conn }) => {
   return jugar(conn, m, p, jugador)
 }
 
-handler.command = ['encadenadas', 'cadena']
+handler.command = ['wordchain', 'encadenadas', 'cadena']
 handler.registered = false
 handler.allowPrivate = true
 handler.exp = 0

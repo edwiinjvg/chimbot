@@ -3,7 +3,7 @@ import { rand } from '../../lib/simple.js'
 import { sendResult, enEspera } from '../../lib/helpers/media.js'
 import { caja, lineaResultado, lineaSaldo } from '../../lib/helpers/caja.js'
 
-const precioRaspadita = 500
+const precioRaspadita = 750
 
 const tablaPremios = [
   ['cereza', '🍒', 2, 17.5],
@@ -62,7 +62,7 @@ handler.before = async (m, { conn, user }) => {
 
 async function raspar(conn, m, user) {
   if (user.coins < precioRaspadita) {
-    return m.reply(`_No tienes suficientes monedas para comprar una raspadita de *${precioRaspadita}*._ 🪙\n\n_Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
+    return m.reply(`- _No tienes suficientes monedas para comprar una raspadita de *${precioRaspadita}*._ 🪙\n- _Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
   }
   if (await enEspera(m, user)) return
 

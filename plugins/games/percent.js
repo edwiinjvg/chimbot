@@ -21,7 +21,7 @@ async function ship(m, conn, usedPrefix) {
 const mencionados = (m.mentionedJid || []).map(j => m.pn(j))
 let [a, b] = mencionados.length >= 2 ? mencionados : [m.sender, m.pn(getTarget(m, ''))]
 
-if (!b) return m.reply(`_Menciona a alguien o responde su mensaje_`)
+if (!b) return m.reply(`_Menciona a alguien o responde a su mensaje con *${usedPrefix}ship* para ver qué tan compatibles son._ 💘`)
 if (a === b) return m.reply('_No puedes shippearte contigo mismo, rarito._ 💀')
 
 const porcentaje = Math.floor(Math.random() * 101)

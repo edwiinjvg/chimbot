@@ -17,11 +17,11 @@ const mensaje = (tipo, m, victima, monedas) => {
   return `_¡${frase.replaceAll('{victima}', `*${tag(victima)}*`)}!_ ${emoji}`.replaceAll('¡*', '*¡')
 }
 
-let handler = async (m, { user }) => {
+let handler = async (m, { user, usedPrefix, command }) => {
   const target = m.pn(getTarget(m, ''))
 
   if (!target) {
-    await m.reply('_Menciona a un usuario o responde a su mensaje para robarle._')
+    await m.reply(`_Menciona a alguien o responde a su mensaje con *${usedPrefix + command}* para robarle._ 🥷`)
     return false
   }
 

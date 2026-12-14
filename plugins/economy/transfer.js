@@ -6,7 +6,7 @@ const cfg = economia.transferMonedas
 
 let handler = async (m, { user, args, usedPrefix, command }) => {
   if (args[0] === undefined) {
-    return m.reply(`- _Escribe *${usedPrefix}${command} <cantidad> @usuario* para transferir monedas._ 🪙\n- _Comisión: *${cfg.comision * 100}%*. Mínimo: *${cfg.minimo}* monedas._`)
+    return m.reply(`- _Pásale monedas a alguien con *${usedPrefix}${command} <cantidad> @usuario*._ 🪙\n- _Comisión: *${cfg.comision * 100}%*. Mínimo: *${cfg.minimo}* monedas._`)
   }
 
   const cantidad = Number(args[0])
@@ -19,7 +19,7 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
   }
 
   const target = m.pn(getTarget(m, ''))
-  if (!target) return m.reply('_Menciona a un usuario o responde a su mensaje para transferirle._')
+  if (!target) return m.reply(`_Menciona a alguien o responde a su mensaje con *${usedPrefix + command} <cantidad>* para pasarle monedas._ 🪙`)
 
   if (target === m.sender) {
     return m.reply('_No puedes transferirte monedas a ti mismo, idiota._')

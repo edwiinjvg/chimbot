@@ -8,10 +8,10 @@ import { smsg, formatTime, descargando, mensajeDescargando } from './lib/simple.
 import { logMessage } from './lib/consola.js'
 import { addExp, mensajeNivel } from './lib/level.js'
 import { normalizeJid } from './lib/helpers/jid.js'
-import { economia, processEconomy, refund, precioDe, mensajeCobro, mensajeCobroMonedas } from './lib/economy.js'
+import { economia, processEconomy, refund, precioDe, precioMonedasDe, mensajeCobro, mensajeCobroMonedas } from './lib/economy.js'
 
 import { storeMessage } from './lib/events/antidelete.js'
-import antilinkEvent, { antipornoEvent } from './lib/events/antilink.js'
+import antilinkEvent, { antinsfwEvent } from './lib/events/antilink.js'
 import antispamEvent from './lib/events/antispam.js'
 
 const escapar = s => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
@@ -41,7 +41,7 @@ function validatePlugin({ plugin, m, user, chat, settings }) {
   if (plugin.registered && !user.registered)
     return msg.registered
 
-  if (plugin.nsfw && !chat.nsfw)
+  if (plugin.nsfw && m.isGroup && !chat.nsfw)
     return msg.nsfw
 
   if (plugin.adult && !(user.registered && user.age >= 18))
@@ -166,7 +166,7 @@ export async function handler(sock, raw) {
     if (desconocido) return
 
     if (await antilinkEvent(sock, m)) return
-    if (await antipornoEvent(sock, m)) return
+    if (await antinsfwEvent(sock, m)) return
     if (await antispamEvent(sock, m)) return
 
     if (m.isGroup && chat.modoadmin && !m.isAdmin && !m.isOwner) return
@@ -214,7 +214,8 @@ export async function handler(sock, raw) {
       }
     }
 
-    const cobro = { coins: plugin.coins || 0, diamonds: precioDe(plugin, m, { text, args, command }) }
+    const cobro = { coins: precioMonedasDe(plugin, m, { text, args, command }), diamonds: precioDe(plugin, m, { text, args, command }) }
+    if ((cobro.coins || cobro.diamonds) && !user.registered) return m.reply(global.messages.registered)
     const ecoError = processEconomy(user, cobro, usedPrefix)
     if (ecoError) return m.reply(ecoError)
 
@@ -223,6 +224,13 @@ export async function handler(sock, raw) {
     const undo = () => {
       refund(user, cobro)
       if (cd) user[cd.key] = prevStamp
+    }
+
+    m.textoCobro = [cobro.coins && mensajeCobroMonedas(cobro.coins), cobro.diamonds && mensajeCobro(cobro.diamonds)].filter(Boolean).join('\n')
+    m.conCobro = (caption = '') => {
+      if (!m.textoCobro || m.cobroMostrado) return caption
+      m.cobroMostrado = true
+      return caption ? `${caption}\n\n${m.textoCobro}` : m.textoCobro
     }
 
     let result
@@ -246,7 +254,7 @@ export async function handler(sock, raw) {
       })
     } catch (e) {
       undo()
-      if (m.reaccionando) m.react(global.reacciones?.error ?? '❌')
+      if (m.reaccionando) m.react(global.reactions?.error ?? '❌')
       console.error(chalk.red(`❌ Error en ${usedPrefix}${command}:`), e)
       return m.reply(global.messages.error).catch(() => {})
     } finally {
@@ -254,13 +262,12 @@ export async function handler(sock, raw) {
     }
 
     if (m.reaccionando) {
-      await m.react(result === false ? (global.reacciones?.error ?? '❌') : (global.reacciones?.success ?? '✅'))
+      await m.react(result === false ? (global.reactions?.error ?? '❌') : (global.reactions?.success ?? '✅'))
     }
 
     if (result === false) return undo()
 
-    if (cobro.coins) await m.reply(mensajeCobroMonedas(cobro.coins))
-    if (cobro.diamonds) await m.reply(mensajeCobro(cobro.diamonds))
+    if (m.textoCobro && !m.cobroMostrado) await m.reply(m.textoCobro)
 
     const exp = plugin.exp ?? economia.expComando
     if (chat.autolevelup) {

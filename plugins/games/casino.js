@@ -1,7 +1,7 @@
 import { rand } from '../../lib/simple.js'
 import { sendResult, enEspera } from '../../lib/helpers/media.js'
 import { caja, lineaResultado, lineaSaldo } from '../../lib/helpers/caja.js'
-import { buscarRival, retar, elegir, estaEligiendo } from '../../lib/pvp.js'
+import { buscarRival, retar } from '../../lib/pvp.js'
 import { economia } from '../../lib/economy.js'
 
 const apuestaMinima = economia.apuestaMinima
@@ -11,19 +11,17 @@ const ventaja = {
   ruleta: 0,
   ruletaAFavor: 0.05,
   dado: 0,
-  dadoAFavor: 0.18,
-  ppt: 0.03
+  dadoAFavor: 0.18
 }
 
-const esperaGif = { cf: 2000, ruleta: 3500, dado: 3000, ppt: 3500 }
+const esperaGif = { cf: 2000, ruleta: 3500, dado: 3000 }
 
-const emojiJuego = { cf: '🪙', ruleta: '🎡', dado: '🎲', ppt: '✊' }
+const emojiJuego = { cf: '🪙', ruleta: '🎡', dado: '🎲' }
 
 const aliasJuegos = {
   cf: 'cf', coinflip: 'cf', caraosello: 'cf',
   ruleta: 'ruleta', roulette: 'ruleta',
-  dado: 'dado', dados: 'dado',
-  ppt: 'ppt', piedrapapel: 'ppt'
+  dado: 'dado', dados: 'dado', dice: 'dado'
 }
 
 let handler = async (m, { conn, user, args, usedPrefix, command }) => {
@@ -37,16 +35,15 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   args = limpios
 
   const uso = {
-    cf: `- _Escribe *${usedPrefix + command} <cara|sello> <cantidad>* para apostar monedas._\n- _Contra otro usuario: *${usedPrefix + command} @usuario <cara|sello> <cantidad>*._`,
-    ruleta: `- _Escribe *${usedPrefix + command} <rojo|negro|verde> <cantidad>* para apostar monedas._\n- _*Rojo* y *negro* pagan x2, *verde* paga x14._`,
-    dado: `- _Escribe *${usedPrefix + command} <cantidad>* para apostar monedas contra el bot._\n- _Contra otro usuario: *${usedPrefix + command} @usuario <cantidad>*._`,
-    ppt: `- _Escribe *${usedPrefix + command} <piedra|papel|tijera> <cantidad>* para apostar monedas contra el bot._\n- _Contra otro usuario: *${usedPrefix + command} @usuario <cantidad>*._`
+    cf: `- _Apuesta contra el bot con *${usedPrefix + command} <cara|sello> <cantidad>*._ 🪙\n- _Contra otro usuario: *${usedPrefix + command} @usuario <cara|sello> <cantidad>*._`,
+    ruleta: `- _Apuesta en la ruleta con *${usedPrefix + command} <rojo|negro|verde> <cantidad>*._ 🎡\n- _*Rojo* y *negro* pagan x2, *verde* paga x14._`,
+    dado: `- _Apuesta contra el bot con *${usedPrefix + command} <cantidad>*._ 🎲\n- _Contra otro usuario: *${usedPrefix + command} @usuario <cantidad>*._`
   }
 
   const eleccion = cmd === 'dado' ? null : (args[0] || '').toLowerCase()
   const cantidad = Number(cmd === 'dado' ? args[0] : args[1])
 
-  const opciones = { cf: ['cara', 'sello'], ruleta: ['rojo', 'negro', 'verde'], ppt: ['piedra', 'papel', 'tijera'] }[cmd]
+  const opciones = { cf: ['cara', 'sello'], ruleta: ['rojo', 'negro', 'verde'] }[cmd]
   if (opciones && !opciones.includes(eleccion)) return m.reply(uso[cmd])
 
   if ((cmd === 'dado' ? args[0] : args[1]) === undefined) return m.reply(uso[cmd])
@@ -105,23 +102,6 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     gif = `dado-${tu}-${bot}`
   }
 
-  if (cmd === 'ppt') {
-    const emojis = { piedra: '🪨', papel: '📄', tijera: '✂️' }
-    const leGanaA = { piedra: 'tijera', papel: 'piedra', tijera: 'papel' }
-    const pierdeContra = { piedra: 'papel', papel: 'tijera', tijera: 'piedra' }
-    let botElige = ['piedra', 'papel', 'tijera'][rand(0, 2)]
-    if (leGanaA[eleccion] === botElige && Math.random() < ventaja.ppt) botElige = pierdeContra[eleccion]
-    const gana = leGanaA[eleccion] === botElige
-
-    if (eleccion === botElige) premio = cantidad
-    else if (gana) premio = cantidad * 2
-
-    titulo = '   ✊ *「 PPT 」* ✌️'
-    ancho = 13
-    detalle = [`   _Tú: ${emojis[eleccion]}_ ┃ _Bot: ${emojis[botElige]}_`]
-    gif = `ppt-${eleccion}-${botElige}`
-  }
-
   user.coins += premio
   user.exp += economia.expApuesta
 
@@ -130,16 +110,6 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
 
   await m.react(emojiJuego[cmd])
   return sendResult(conn, m, gif, corto, { wait: esperaGif[cmd], fallback: completo })
-}
-
-const manos = { piedra: 'piedra', papel: 'papel', tijera: 'tijera', tijeras: 'tijera' }
-
-handler.before = async (m, { conn }) => {
-  if (m.isGroup || m.fromMe || !m.text) return false
-  const mano = manos[m.text.trim().toLowerCase().replace(/[^a-z]/g, '')]
-  if (!mano || !estaEligiendo(m.sender)) return false
-  await elegir(conn, m, mano)
-  return true
 }
 
 handler.command = Object.keys(aliasJuegos)

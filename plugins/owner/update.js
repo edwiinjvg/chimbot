@@ -6,7 +6,7 @@ let handler = async (m) => {
     const stdout = execSync('git pull', { cwd: process.cwd() })
     await m.reply(stdout.toString())
   } catch (e) {
-    await m.reply(`No pude actualizar (¿esta carpeta es un repositorio de git?):\n\n${e.message}`)
+    await m.reply(`_No pude actualizar, ¿esta carpeta es un repositorio de git?_ ⚠️\n\n${e.message}`)
     return false
   }
 }

@@ -5,7 +5,7 @@ const cortar = (texto, max) => texto.length > max ? texto.slice(0, max).replace(
 let handler = async (m, { text, usedPrefix, command }) => {
   const texto = (text || '').trim()
   if (!texto) {
-    await m.reply(`_Escribe *${usedPrefix + command} <texto>* para buscar en Google._ 🔎`)
+    await m.reply(`_Busca en *Google* con *${usedPrefix + command} <texto>*._ 🔎`)
     return false
   }
 

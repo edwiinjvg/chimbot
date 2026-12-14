@@ -18,7 +18,7 @@ const climas = {
 let handler = async (m, { text, usedPrefix, command }) => {
   const texto = (text || '').trim()
   if (!texto) {
-    await m.reply(`_Escribe *${usedPrefix + command} <ciudad>* para ver el clima._ 🌦️`)
+    await m.reply(`_Mira el clima de una ciudad con *${usedPrefix + command} <ciudad>*._ 🌦️`)
     return false
   }
 
@@ -49,6 +49,6 @@ let handler = async (m, { text, usedPrefix, command }) => {
   }
 }
 
-handler.command = ['clima', 'tiempo']
+handler.command = ['weather', 'clima', 'tiempo']
 
 export default handler

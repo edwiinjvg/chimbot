@@ -2,7 +2,7 @@ import { mandarAlOwner, avisoParaOwner, formatTime } from '../../lib/simple.js'
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) {
-    await m.reply(`- _Escribe *${usedPrefix + command} <mensaje>* para mandarle una idea a mi creador._\n- _Puede ser un comando nuevo, un juego o algo que te gustaría cambiar._ 💡`)
+    await m.reply(`- _Mándale una idea a mi creador con *${usedPrefix + command} <mensaje>*._\n- _Puede ser un comando nuevo, un juego o algo que te gustaría cambiar._ 💡`)
     return false
   }
 

@@ -3,9 +3,9 @@ import { descargar, resultados } from '../../lib/helpers/ytdlp.js'
 
 const completa = r => r.formatos.some(f => !/preview/i.test(f))
 
-let handler = async (m, { conn, text }) => {
+let handler = async (m, { conn, text, usedPrefix, command }) => {
   const pedido = (text || '').trim()
-  if (!pedido) { await m.reply('_Escribe el nombre de la canción o un link de SoundCloud._'); return false }
+  if (!pedido) { await m.reply(`_Descarga canciones de *SoundCloud* con *${usedPrefix + command} <nombre o link>*._ 🎧`); return false }
 
   const esLink = /^https?:\/\/\S*soundcloud\.com\//i.test(pedido)
   await m.espera(esLink ? undefined : '🔍')

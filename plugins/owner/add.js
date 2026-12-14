@@ -34,7 +34,7 @@ let handler = async (m, { args, usedPrefix, command, chat }) => {
   const cantidad = Number(args.find(a => !a.startsWith('@')))
 
   if (!Number.isInteger(cantidad) || cantidad <= 0) {
-    await m.reply(`_Escribe *${usedPrefix + command} <cantidad> <usuario>*. (Sin mención es para ti)_`)
+    await m.reply(`_${sumar ? 'Agrega' : 'Quita'} ${tipo.nombre} con *${usedPrefix + command} <cantidad> @usuario*, o sin mención para ti._ ${tipo.emoji}`)
     return false
   }
 

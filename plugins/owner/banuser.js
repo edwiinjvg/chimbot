@@ -6,7 +6,7 @@ let handler = async (m, { conn, text, usedPrefix, command, chat }) => {
   const objetivo = getTarget(m, text)
   if (!objetivo) return m.reply(`_Menciona, responde o escribe el número del usuario: *${usedPrefix + command} @usuario*._`)
   const jid = m.pn ? m.pn(objetivo) : objetivo
-  const banear = command === 'banuser'
+  const banear = ['banuser', 'banear'].includes(command)
   const mentions = [jid]
 
   if (banear && (isOwnerJid(jid) || isOwnerJid(objetivo))) return m.reply('_No puedo banear al owner del bot._')
@@ -25,7 +25,7 @@ let handler = async (m, { conn, text, usedPrefix, command, chat }) => {
     : `_*${tag(jid)}* fue desbaneado, el bot volverá a responder sus comandos en este grupo._ ✅`, { mentions })
 }
 
-handler.command = ['banuser', 'unbanuser']
+handler.command = ['banuser', 'banear', 'unbanuser', 'desbanear']
 handler.admin = true
 handler.group = true
 

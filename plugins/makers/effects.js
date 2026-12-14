@@ -1,6 +1,7 @@
 import { nombreDe, getTarget, leerDatos } from '../../lib/simple.js'
 import { getBuffer, lolhumanArchivo } from '../../lib/helpers/http.js'
 import { esImagen, guardarReciente, bufferFoto, linkFoto, comoArchivo, sinFoto } from '../../lib/helpers/media.js'
+import { preciosMonedas } from '../../lib/economy.js'
 
 const api = 'https://api.some-random-api.com/canvas/'
 const maxCaracteres = 150
@@ -18,7 +19,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
       const png = await bufferFoto(conn, m, objetivo, !!mencionado, efecto === 'toanime' ? 768 : 512)
       if (!png) return sinFoto(conn, m, objetivo, usedPrefix, command)
       const image = await lolhumanArchivo(lol[efecto], {}, { archivos: { img: comoArchivo(png) }, timeout: 90_000 })
-      await conn.sendMessage(m.chat, { image }, { quoted: m })
+      await conn.sendMessage(m.chat, { image, caption: m.conCobro() }, { quoted: m })
     } catch (e) {
       console.error(`❌ ${command}:`, e.message)
       await m.reply(global.messages.error)
@@ -32,7 +33,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
   if (texto[efecto]) {
     const escrito = text.replace(/@\d+/g, '').trim() || (efecto !== 'mentiroso' && !m.mentionedJid?.length ? (m.quoted?.text || '').trim() : '')
     if (!escrito && efecto !== 'mentiroso') {
-      await m.reply(`_Escribe un texto, por ejemplo: *${usedPrefix + command} hola*_`)
+      await m.reply(`_Crea la imagen con *${usedPrefix + command} <texto>*._ 🎨`)
       return false
     }
     if (escrito.length > maxCaracteres) {
@@ -55,7 +56,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
     if (!avatar) return sinFoto(conn, m, objetivo, usedPrefix, command)
     const query = new URLSearchParams({ ...params, avatar })
     const image = await getBuffer(`${api}${foto[efecto] || texto[efecto]}?${query}`, { timeout: 45_000 })
-    await conn.sendMessage(m.chat, { image }, { quoted: m })
+    await conn.sendMessage(m.chat, { image, caption: m.conCobro() }, { quoted: m })
   } catch (e) {
     console.error(`❌ ${command}:`, e.message)
     await m.reply(global.messages.error)
@@ -64,6 +65,13 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
 }
 
 Object.defineProperty(handler, 'command', { get: () => Object.values(efectos()).flatMap(Object.keys), enumerable: true })
+
+handler.coins = (m, { text, command }) => {
+  const { texto = {}, alias = {} } = efectos()
+  const efecto = alias[command] || command
+  const escrito = (text || '').replace(/@\d+/g, '').trim() || (m.quoted?.text || '').trim()
+  return texto[efecto] && efecto !== 'mentiroso' && !escrito ? 0 : preciosMonedas.efecto
+}
 
 handler.before = m => {
   if (!m.fromMe && esImagen(m)) guardarReciente(m)

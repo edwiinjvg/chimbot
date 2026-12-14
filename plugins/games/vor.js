@@ -1,7 +1,7 @@
 import { getTarget, tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
 
 let handler = async (m, { conn, text, command }) => {
-  let tipo = command === 'verdad' ? 'verdad' : command === 'reto' ? 'reto' : null
+  let tipo = ['truth', 'verdad'].includes(command) ? 'verdad' : ['dare', 'reto'].includes(command) ? 'reto' : null
   if (!tipo) tipo = Math.random() < 0.5 ? 'verdad' : 'reto'
 
   const datos = leerDatos('game/vor', { verdades: [], retos: [] })
@@ -16,6 +16,6 @@ let handler = async (m, { conn, text, command }) => {
   return m.reply(`_${pregunta}_`)
 }
 
-handler.command = ['verdad', 'reto', 'vor', 'verdadoreto']
+handler.command = ['truth', 'verdad', 'dare', 'reto', 'tod', 'vor', 'truthordare', 'verdadoreto']
 
 export default handler

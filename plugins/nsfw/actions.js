@@ -1,5 +1,4 @@
 import { getTarget, tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
-import { categorias, enviarCategoria, compartidos } from '../../lib/helpers/nsfw.js'
 
 const accionesNsfw = [
 [['fuck', 'follar', 'coger'], 'fuck'],
@@ -10,17 +9,11 @@ const accionesNsfw = [
 [['grabboobs', 'agarrartetas'], 'grabboobs'],
 [['spank', 'nalgada'], 'spank'],
 [['suckboobs', 'chupartetas'], 'suckboobs'],
-[['yuri', 'lesbianas', 'tijeras'], 'yuri2']
+[['yuri2', 'tijeras'], 'yuri2']
 ]
 
 let handler = async (m, { conn, usedPrefix, command, user }) => {
 const who = m.pn(getTarget(m, ''))
-
-const categoria = compartidos.includes(command) && categorias()[command]
-if (!who && categoria) {
-if (!(await enviarCategoria(conn, m, categoria, user, usedPrefix))) return false
-return
-}
 
 if (!who) {
 await m.reply(`_Menciona a un usuario o responde a un mensaje para usar *${usedPrefix + command}*._`)

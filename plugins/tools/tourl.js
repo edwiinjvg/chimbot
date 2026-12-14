@@ -40,7 +40,7 @@ async function aUrl(m, usedPrefix, command) {
 async function acortar(m, texto, usedPrefix, command) {
   const link = leerLink(texto)
   if (!link) {
-    await m.reply(`_Escribe un link con *${usedPrefix + command}* para acortarlo._ 🔗`)
+    await m.reply(`_Acorta un link con *${usedPrefix + command} <link>*._ 🔗`)
     return false
   }
   await m.espera('🔗')

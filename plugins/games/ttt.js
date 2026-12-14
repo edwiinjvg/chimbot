@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { tag, pick, formatTime, registrarRespondedor, pendienteDe, nombreDe } from '../../lib/simple.js'
+import { tag, pick, registrarRespondedor, pendienteDe, nombreDe } from '../../lib/simple.js'
 import { caja, separador } from '../../lib/helpers/caja.js'
 import { economia } from '../../lib/economy.js'
 import { buscarRival } from '../../lib/pvp.js'
@@ -165,8 +165,8 @@ async function mandar(sock, p, lineas, quoted, estado) {
 const lineaTurno = p =>
   `- _*${nombre(p.jugadores[p.turno])}* escribe un número del *1* al *9*._`
 
-function crearPartida({ chat, jugadores, apuesta = 0 }) {
-  return { id: ++contador, chat, jugadores, tablero: tableroVacio(), turno: 0, apuesta, timer: null }
+function crearPartida({ chat, jugadores }) {
+  return { id: ++contador, chat, jugadores, tablero: tableroVacio(), turno: 0, timer: null }
 }
 
 function programar(sock, p) {
@@ -183,8 +183,7 @@ async function empezar(sock, p, quoted) {
     lineaTurno(p),
     `- _${contraElBot(p) ? 'Tienes' : 'Tienen'} *${economia.ttt.turno / 1000}* segundos por turno._ ⏳`
   ]
-  if (p.apuesta) lineas.push(`- _Apuesta: *${p.apuesta}* monedas cada uno._ 💰`)
-  if (contraElBot(p)) lineas.push(`- _Premio: *${economia.ttt.bot}* monedas si le ganas._ 🤖`)
+  if (!contraElBot(p)) lineas.push(`- _El que gane se lleva *${economia.ttt.premio}* monedas y al que pierda se le quitan *${Math.floor(economia.ttt.premio / 2)}*._ 🏆`)
 
   return mandar(sock, p, lineas, quoted)
 }
@@ -194,42 +193,25 @@ const cerrar = p => {
   partidas.delete(p.id)
 }
 
-function premioBot(user) {
-  const t = economia.ttt
-  const espera = t.botEspera - (Date.now() - (user.lastTtt || 0))
-  if (espera > 0) return `- _Sin premio por ahora, podrás ganar monedas contra el bot en *${formatTime(espera)}*._ ⏳`
-
-  const monedas = t.bot
-  user.coins += monedas
-  user.exp += t.expBot
-  user.lastTtt = Date.now()
-  return `- _¡Ganaste *${monedas}* monedas!_ 🪙`
-}
-
 function resolver(p, ganadorJid) {
   cerrar(p)
   const u = users(p.chat)
-  const [uno, dos] = humanos(p)
+  const [, dos] = humanos(p)
 
   if (!dos) {
     if (ganadorJid === botId) return [`- _*${nombre(botId)}* te ganó, ¡suerte para la próxima!_ 🤖`]
     if (ganadorJid === null) return ['- _¡Empate!_ 😐']
-    return [`- _¡Le ganaste a *${nombre(botId)}*!_ 🏆`, premioBot(u[uno])]
+    return [`- _¡Le ganaste a *${nombre(botId)}*!_ 🏆`]
   }
 
-  if (p.apuesta) for (const j of [uno, dos]) u[j].tttApuesta = 0
+  if (ganadorJid === null) return ['- _¡Empate!_ 😐']
 
-  if (ganadorJid === null) {
-    if (p.apuesta) for (const j of [uno, dos]) u[j].coins += p.apuesta
-    return [`- _¡Empate!${p.apuesta ? ' Cada uno recupera su apuesta.' : ''}_ 😐`]
-  }
-
-  const bote = p.apuesta * 2
-  if (p.apuesta) {
-    u[ganadorJid].coins += bote
-    u[ganadorJid].exp += economia.expRetoGanado
-  }
-  return [`- _¡Ganó *${tag(ganadorJid)}*!${p.apuesta ? ` Se lleva *${bote}* monedas.` : ''}_ 🏆`]
+  const perdedor = humanos(p).find(j => j !== ganadorJid)
+  const { premio, exp } = economia.ttt
+  u[perdedor].coins -= Math.min(Math.floor(premio / 2), Math.max(u[perdedor].coins || 0, 0))
+  u[ganadorJid].coins += premio
+  u[ganadorJid].exp += exp
+  return [`- _¡Ganó *${tag(ganadorJid)}*! Se lleva *${premio}* monedas._ 🏆`]
 }
 
 async function agotado(sock, p) {
@@ -239,7 +221,7 @@ async function agotado(sock, p) {
   let lineas
   if (humanos(p).length === 1) {
     cerrar(p)
-    lineas = ['- _Partida cancelada, no hay premio._ 🤖']
+    lineas = ['- _Partida cancelada._ 🤖']
   } else {
     lineas = resolver(p, p.jugadores.find(j => j !== perdedor))
   }
@@ -268,7 +250,7 @@ async function jugar(sock, m, numero) {
   if (!p || p.chat !== m.chat) return false
 
   if (p.jugadores[p.turno] !== m.sender) {
-    m.react(global.reacciones?.wait ?? '⏳')
+    m.react(global.reactions?.wait ?? '⏳')
     return true
   }
 
@@ -300,7 +282,7 @@ async function contraBot(sock, m) {
   return empezar(sock, crearPartida({ chat: m.chat, jugadores: [m.sender, botId] }), m)
 }
 
-async function retar(sock, m, { rival, apuesta, usedPrefix }) {
+async function retar(sock, m, rival) {
   if (!m.isGroup) return m.reply(global.messages.group)
   if (rival === m.sender) return m.reply('_No puedes retarte a ti mismo, genio._ 🤡')
 
@@ -309,31 +291,19 @@ async function retar(sock, m, { rival, apuesta, usedPrefix }) {
     return m.reply(`_*${tag(rival)}* no está registrado._ 📝`, { mentions: [rival] })
   }
 
-  if (apuesta) {
-    const minimo = economia.ttt.apuestaMinima
-    if (apuesta < minimo) return m.reply(`_La apuesta mínima es de *${minimo}* monedas._ 🪙`)
-    if (u[m.sender].coins < apuesta) {
-      return m.reply(`- _No tienes suficientes monedas para apostar *${apuesta}*._ 🪙\n- _Tu saldo actual es de *${u[m.sender].coins}* monedas._ 💰`)
-    }
-    if (u[rival].coins < apuesta) {
-      return m.reply(`_*${tag(rival)}* no tiene suficientes monedas para esa apuesta._ 🪙`, { mentions: [rival] })
-    }
-  }
-
   if (partidaDe(m.sender)) return m.reply('_Ya estás en una partida de tres en raya._ 🎮')
   if (partidaDe(rival)) return m.reply(`_*${tag(rival)}* ya está en una partida, espera a que termine._ 🎮`, { mentions: [rival] })
   if (retoDe(m.sender) || retoDe(rival) || pendienteDe(rival)) {
     return m.reply('_Ya hay un reto pendiente con alguno de los dos, espera a que se resuelva._ ⏳')
   }
 
-  const reto = { retador: m.sender, rival, apuesta, chat: m.chat }
+  const reto = { retador: m.sender, rival, chat: m.chat }
   reto.timer = setTimeout(() => expirar(sock, reto), tiempoReto)
   retos.set(m.sender, reto)
   m.react('⚔️')
 
-  const detalle = apuesta ? ` por *${apuesta}* monedas` : ' (sin apuesta)'
   const enviado = await m.reply(
-    `- _*${tag(m.sender)}* retó a *${tag(rival)}* a tres en raya${detalle}._ ⚔️\n\n- _*${tag(rival)}*, tienes 1 minuto para responder a este mensaje con *aceptar* o *rechazar*._`,
+    `- _*${tag(m.sender)}* retó a *${tag(rival)}* a tres en raya, el que gane se lleva *${economia.ttt.premio}* monedas y al que pierda se le quitan *${Math.floor(economia.ttt.premio / 2)}*._ ⚔️\n\n- _*${tag(rival)}*, tienes 1 minuto para responder a este mensaje con *aceptar* o *rechazar*._`,
     { mentions: [m.sender, rival] }
   )
   reto.mensaje = enviado?.key?.id
@@ -350,26 +320,14 @@ async function aceptar(sock, m) {
   if (!reto) return m.reply('_No tienes ningún reto pendiente._ 🥺')
   if (m.chat !== reto.chat) return m.reply('_Acepta el reto en el grupo donde te retaron._ 👥')
 
-  const { retador, rival, apuesta } = reto
-  const u = users(reto.chat)
+  const { retador, rival } = reto
   cerrarReto(reto)
 
   if (partidaDe(retador) || partidaDe(rival)) {
     return m.reply('_Alguno de los dos ya está en otra partida, el reto se canceló._ 🎮')
   }
-  if (apuesta && (u[retador].coins < apuesta || u[rival].coins < apuesta)) {
-    return m.reply('_Uno de los dos ya no tiene suficientes monedas, el reto se canceló._ 🪙')
-  }
-
-  if (apuesta) {
-    for (const j of [retador, rival]) {
-      u[j].coins -= apuesta
-      u[j].tttApuesta = apuesta
-    }
-  }
-
   const jugadores = pick([[retador, rival], [rival, retador]])
-  return empezar(sock, crearPartida({ chat: reto.chat, jugadores, apuesta }), m)
+  return empezar(sock, crearPartida({ chat: reto.chat, jugadores }), m)
 }
 
 async function rechazar(sock, m) {
@@ -395,34 +353,22 @@ registrarRespondedor('ttt', {
   rechazar: (sock, m) => rechazar(sock, m)
 })
 
-const panel = p => `${caja(' ❌ *「 TRES EN RAYA 」* ⭕', [
-  ` _${p}ttt *bot* → vs el bot._`,
+const panel = c => `${caja(' ❌ *「 TRES EN RAYA 」* ⭕', [
+  ` _${c} *bot* → vs el bot._`,
   separador,
-  ` _${p}ttt *@usuario* → vs usuario._`
+  ` _${c} *@usuario* → vs usuario._`
 ], 18)}
-- _Apuesta contra otro usuario con:_
-- _${p}ttt *@usuario 500* (mínimo ${economia.ttt.apuestaMinima})._ ⚔️`
+- _Contra otro usuario, el que gane se lleva *${economia.ttt.premio}* monedas y al que pierda se le quitan *${Math.floor(economia.ttt.premio / 2)}*._ 🏆`
 
-let handler = async (m, { conn, args, usedPrefix }) => {
-  const p = usedPrefix
-  const limpios = args.filter(a => !a.startsWith('@')).map(a => a.toLowerCase())
-  const [opcion] = limpios
+let handler = async (m, { conn, args, usedPrefix, command }) => {
+  const [opcion] = args.filter(a => !a.startsWith('@')).map(a => a.toLowerCase())
 
   const rival = buscarRival(conn, m)
-  if (rival) {
-    let apuesta = 0
-    if (opcion !== undefined) {
-      apuesta = Number(opcion)
-      if (!Number.isInteger(apuesta) || apuesta <= 0) {
-        return m.reply(`_Escribe *${p}ttt @usuario 500* para apostar o solo *${p}ttt @usuario* para retar._ ⚔️`)
-      }
-    }
-    return retar(conn, m, { rival, apuesta, usedPrefix })
-  }
+  if (rival) return retar(conn, m, rival)
 
   if (['bot', 'ia'].includes(opcion)) return contraBot(conn, m)
 
-  return m.reply(panel(p))
+  return m.reply(panel(usedPrefix + command))
 }
 
 handler.before = async (m, { conn, user }) => {

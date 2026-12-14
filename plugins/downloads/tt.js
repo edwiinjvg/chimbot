@@ -28,14 +28,14 @@ async function videoLolhuman(url) {
 async function mandarFotos(conn, m, fotos) {
   for (const link of fotos) {
     const imagen = await sharp(await getBuffer(link)).jpeg({ quality: 92 }).toBuffer()
-    await conn.sendMessage(m.chat, { image: imagen }, { quoted: m })
+    await conn.sendMessage(m.chat, { image: imagen, caption: m.conCobro() }, { quoted: m })
   }
 }
 
-let handler = async (m, { conn, args }) => {
+let handler = async (m, { conn, args, usedPrefix, command }) => {
   const url = args[0] || ''
   if (!/^https?:\/\/\S*tiktok\.com\//i.test(url)) {
-    await m.reply('_Ingresa el link del video o las fotos de TikTok que quieres descargar._')
+    await m.reply(`_Descarga videos o fotos de *TikTok* con *${usedPrefix + command} <link>*._ 📥`)
     return false
   }
 
@@ -50,12 +50,12 @@ let handler = async (m, { conn, args }) => {
 
     try {
       const [{ buffer }] = await descargar(url, 'video')
-      await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4' }, { quoted: m })
+      await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4', caption: m.conCobro() }, { quoted: m })
     } catch (e) {
       if (e.privado) throw e
       const video = await videoLolhuman(url).catch(() => null)
       if (video?.length) {
-        await conn.sendMessage(m.chat, { video, mimetype: 'video/mp4' }, { quoted: m })
+        await conn.sendMessage(m.chat, { video, mimetype: 'video/mp4', caption: m.conCobro() }, { quoted: m })
         return
       }
       const fotos = await fotosTiktok(url).catch(() => [])

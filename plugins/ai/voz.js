@@ -75,7 +75,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   const { src, pregunta } = pedidoIA(m, text)
   if (!pregunta && !src) {
-    await m.reply(`- _Escribe *${usedPrefix + command} <pregunta>* para hacerme una pregunta._\n- _También puedes responder a una imagen para preguntar sobre ella._\n- _Con *${usedPrefix + command} olvidar* olvido todo lo que hemos hablado._`)
+    await m.reply(`- _Pregúntame algo y te respondo con voz con *${usedPrefix + command} <pregunta>*._\n- _También puedes responder a una imagen para preguntar sobre ella._\n- _Con *${usedPrefix + command} olvidar* olvido todo lo que hemos hablado._`)
     return false
   }
   if (esOlvidar(pregunta)) {
@@ -117,6 +117,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   }
 }
 
-handler.command = ['iavoz', 'aivoz', 'iav']
+handler.command = ['iavoz', 'aivoz', 'aivoice', 'iav']
 
 export default handler

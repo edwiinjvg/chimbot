@@ -16,7 +16,7 @@ let handler = async (m) => {
   }, 3000)
 }
 
-handler.command = ['restart']
+handler.command = ['restart', 'reiniciar']
 handler.owner = true
 
 export default handler

@@ -2,12 +2,12 @@ import { getTarget, isBotJid, tag } from '../../lib/simple.js'
 import { isOwnerJid, isParticipantAdmin } from '../../lib/permissions.js'
 import { maxWarns, advertir } from '../../lib/helpers/warns.js'
 
-let handler = async (m, { conn, text, command, chat, participants }) => {
+let handler = async (m, { conn, text, usedPrefix, command, chat, participants }) => {
   switch (command) {
     case 'warn':
     case 'advertir': {
       const target = getTarget(m, text)
-      if (!target) return m.reply('_Menciona o responde al mensaje de un usuario para advertirlo._')
+      if (!target) return m.reply(`_Menciona a alguien o responde a su mensaje con *${usedPrefix + command}* para advertirlo._ ⚠️`)
 
       const who = m.pn(target)
 
@@ -26,7 +26,7 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
     case 'unwarn':
     case 'quitaradvertencia': {
       const target = getTarget(m, text)
-      if (!target) return m.reply('_Menciona o responde al mensaje de un usuario para quitarle una advertencia._')
+      if (!target) return m.reply(`_Menciona a alguien o responde a su mensaje con *${usedPrefix + command}* para quitarle una advertencia._ ⚠️`)
 
       const who = m.pn(target)
       if (!chat.warns[who]) {
@@ -43,7 +43,8 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
       )
     }
 
-    case 'warnlist': {
+    case 'warnlist':
+    case 'advertencias': {
       const list = Object.entries(chat.warns).filter(([, n]) => n > 0)
       if (!list.length) return m.reply('_No hay usuarios con advertencias en este grupo._')
 
@@ -56,7 +57,7 @@ let handler = async (m, { conn, text, command, chat, participants }) => {
   }
 }
 
-handler.command = ['warn', 'advertir', 'unwarn', 'quitaradvertencia', 'warnlist']
+handler.command = ['warn', 'advertir', 'unwarn', 'quitaradvertencia', 'warnlist', 'advertencias']
 handler.group = true
 handler.admin = true
 

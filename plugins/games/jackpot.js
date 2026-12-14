@@ -45,7 +45,7 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
   if (!Number.isInteger(apuesta) || apuesta <= 0) return m.reply('_Ingresa una cantidad válida para apostar._')
   if (apuesta < apuestaMinima) return m.reply(`_La apuesta mínima es de *${apuestaMinima}* monedas._`)
   if (user.coins < apuesta) {
-    return m.reply(`_No tienes suficientes monedas para apostar *${apuesta}*._ 🪙\n\n_Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
+    return m.reply(`- _No tienes suficientes monedas para apostar *${apuesta}*._ 🪙\n- _Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
   }
 
   if (await enEspera(m, user)) return
@@ -103,7 +103,7 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
   return sendResult(conn, m, gif, corto, { wait: 3000, fallback: completo })
 }
 
-handler.command = ['jackpot', 'jp', 'slot']
+handler.command = ['jackpot', 'jp', 'slot', 'tragamonedas']
 handler.registered = true
 handler.exp = 0
 
