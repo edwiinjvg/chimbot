@@ -12,6 +12,8 @@ name: '𝓔𝓭𝔀𝓲𝓷 👑',
 number: '',
 lid: '...' // Opcional
 },
+// Mods: [{ name, number }, ...]  Pueden usar algunos comandos del owner (lid opcional, igual que el owner)
+mods: [],
 prefixes: ['.', '!', '#', '/', '?', '*']
 }
 
@@ -20,6 +22,7 @@ global.messages = {
 
 error: '_Ocurrió un error, inténtalo de nuevo._',
 owner: '_¡Solo mi creador puede utilizar este comando!_',
+mod: '_¡Este comando solo lo pueden usar mi creador y los mods!_',
 group: '_¡Este comando solo puede ser utilizado en grupos!_',
 private: '_¡Este comando solo puede ser utilizado en chats privados!_',
 admin: '_¡Este comando solo puede ser utilizado por administradores!_',

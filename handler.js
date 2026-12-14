@@ -29,6 +29,9 @@ function validatePlugin({ plugin, m, user, chat, settings }) {
   if (plugin.owner && !m.isOwner)
     return msg.owner
 
+  if (plugin.mod && !m.isMod)
+    return msg.mod
+
   if (plugin.group && !m.isGroup)
     return msg.group
 
@@ -154,7 +157,7 @@ export async function handler(sock, raw) {
 
     if (m.isGroup && chat.banned && !m.isOwner) return
     if (m.isGroup && chat.baneados?.includes(m.sender) && !m.isOwner) return
-    if (m.isGroup && chat.bot === false && !((m.isOwner || m.isAdmin) && esOnBot(m.text))) return
+    if (m.isGroup && chat.bot === false && !((m.isMod || m.isAdmin) && esOnBot(m.text))) return
 
     if (m.isGroup && chat.muted?.[m.sender] && m.isBotAdmin && !m.isAdmin && !m.isOwner) {
       await sock.sendMessage(m.chat, { delete: m.key }).catch(() => {})
@@ -237,6 +240,7 @@ export async function handler(sock, raw) {
         isAdmin: m.isAdmin,
         isBotAdmin: m.isBotAdmin,
         isOwner: m.isOwner,
+        isMod: m.isMod,
         groupMetadata: m.groupMetadata,
         participants: m.participants
       })

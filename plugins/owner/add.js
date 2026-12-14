@@ -78,7 +78,7 @@ let handler = async (m, { args, usedPrefix, command, chat }) => {
 }
 
 handler.command = [...Object.keys(operaciones), 'add', 'remove']
-handler.owner = true
+handler.mod = true
 handler.allowPrivate = true
 handler.exp = 0
 

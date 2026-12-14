@@ -40,7 +40,7 @@ let handler = async (m, { args, command, chat, settings, usedPrefix }) => {
 
   if (isChat) {
     if (!m.isGroup) return m.reply(global.messages.group)
-    if (!(m.isAdmin || m.isOwner)) return m.reply(global.messages.admin)
+    if (!(m.isAdmin || m.isMod)) return m.reply(global.messages.admin)
   }
 
   const store = isBot ? settings : chat
