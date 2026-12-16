@@ -1,12 +1,12 @@
 import { getJson } from '../../lib/helpers/http.js'
-import { hacerMeme } from '../../lib/sticker.js'
-import { imagenConBotones } from '../../lib/helpers/media.js'
+import { makeMeme } from '../../lib/sticker.js'
+import { sendButtons } from '../../lib/helpers/media.js'
 
 const maxCaracteres = 120
-const esImagen = x => x && (/^image\//.test(x.mimetype || '') || x.mtype === 'stickerMessage')
+const isImage = x => x && (/^image\//.test(x.mimetype || '') || x.mtype === 'stickerMessage')
 
 async function memePropio(m, conn, texto, usedPrefix, command) {
-  const src = esImagen(m) ? m : esImagen(m.quoted) ? m.quoted : null
+  const src = isImage(m) ? m : isImage(m.quoted) ? m.quoted : null
   const [arriba = '', abajo = ''] = texto.split('|').map(t => t.trim())
   if (!src || (!arriba && !abajo)) {
     await m.reply(`_Responde a una *foto o sticker* con *${usedPrefix + command} <arriba> | <abajo>* para crear un meme._ 🖼️`)
@@ -17,7 +17,7 @@ async function memePropio(m, conn, texto, usedPrefix, command) {
     return false
   }
   await m.espera()
-  return conn.sendMessage(m.chat, { image: await hacerMeme(await src.download(), arriba, abajo) }, { quoted: m })
+  return conn.sendMessage(m.chat, { image: await makeMeme(await src.download(), arriba, abajo) }, { quoted: m })
 }
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
@@ -29,7 +29,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
       const url = (await getJson('https://g-mini-ia.vercel.app/api/meme').catch(() => null))?.url
       if (!url) continue
       try {
-        return await imagenConBotones(conn, m.chat, { url }, '', [['🔁 𝘚𝘐𝘎𝘜𝘐𝘌𝘕𝘛𝘌 🔁', usedPrefix + command]], m)
+        return await sendButtons(conn, m.chat, { url }, '', [['🔁 𝘚𝘐𝘎𝘜𝘐𝘌𝘕𝘛𝘌 🔁', usedPrefix + command]], m)
       } catch (e) {
         console.error('❌ meme:', e.message)
       }

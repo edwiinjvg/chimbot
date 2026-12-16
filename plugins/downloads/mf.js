@@ -1,4 +1,4 @@
-import { precios, siHayTexto } from '../../lib/economy.js'
+import { precios, ifText } from '../../lib/economy.js'
 import path from 'path'
 import { getText, http } from '../../lib/helpers/http.js'
 
@@ -40,7 +40,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
       document: Buffer.from(await res.arrayBuffer()),
       fileName: nombre,
       mimetype: tipos[extension] || 'application/octet-stream',
-      caption: m.conCobro()
+      caption: m.withCharge()
     }, { quoted: m })
   } catch (e) {
     console.error('❌ mediafire:', e.message)
@@ -53,6 +53,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 
 handler.command = ['mediafire', 'mf']
 handler.descarga = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.diamonds = ifText(precios.descarga)
 
 export default handler

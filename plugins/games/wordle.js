@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
+import { tag, readData, pickNew } from '../../lib/simple.js'
 import { economia } from '../../lib/economy.js'
 
 const maxIntentos = 6
@@ -20,7 +20,7 @@ const normalizar = t => String(t).toLowerCase().trim().replace(/ñ/g, '\u0000')
 let cache
 function datos() {
   if (!cache) {
-    const d = leerDatos('game/wordle', {})
+    const d = readData('game/wordle', {})
     cache = { respuestas: d.respuestas || {}, validas: new Set(largos.flatMap(n => [...d.validas?.[n] || [], ...(d.respuestas?.[n] || []).map(normalizar)])) }
   }
   return cache
@@ -143,7 +143,7 @@ let handler = async (m, { conn }) => {
   const opciones = largos.filter(n => respuestas[n]?.length)
   if (!opciones.length) return m.reply('_No hay palabras guardadas._')
   const largo = opciones[Math.floor(Math.random() * opciones.length)]
-  const palabra = elegirSinRepetir(`wordle:${largo}:${m.chat}`, respuestas[largo])
+  const palabra = pickNew(`wordle:${largo}:${m.chat}`, respuestas[largo])
   const juego = { chat: m.chat, jugador: m.sender, jugadorPn: m.pn?.(m.sender), palabra, objetivo: normalizar(palabra), intentos: [], mensajes: new Set(), avisados: new Set() }
   activos.set(m.chat, [...(activos.get(m.chat) || []), juego])
   vigilar(conn, juego)

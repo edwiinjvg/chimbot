@@ -1,14 +1,14 @@
 import fs from 'fs'
 import path from 'path'
 import { respaldar } from '../../lib/database.js'
-import { mandarAlOwner } from '../../lib/simple.js'
+import { notifyOwner } from '../../lib/simple.js'
 
 let handler = async (m, { conn }) => {
   const ruta = respaldar('manual')
   if (!ruta) return m.reply('_No pude hacer el respaldo, revisa la consola del bot._ ⚠️')
 
   const { users = {}, chats = {} } = global.db.data
-  const enviado = await mandarAlOwner(conn, {
+  const enviado = await notifyOwner(conn, {
     document: fs.readFileSync(ruta),
     fileName: path.basename(ruta),
     mimetype: 'application/json',

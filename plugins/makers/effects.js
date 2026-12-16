@@ -1,11 +1,11 @@
-import { nombreDe, getTarget, leerDatos } from '../../lib/simple.js'
-import { getBuffer, lolhumanArchivo } from '../../lib/helpers/http.js'
-import { esImagen, guardarReciente, bufferFoto, linkFoto, comoArchivo, sinFoto } from '../../lib/helpers/media.js'
-import { preciosMonedas } from '../../lib/economy.js'
+import { getName, getTarget, readData } from '../../lib/simple.js'
+import { getBuffer, lolhumanFile } from '../../lib/helpers/http.js'
+import { isImage, saveRecent, photoBuffer, photoUrl, asFile, noPhoto } from '../../lib/helpers/media.js'
+import { coinPrices } from '../../lib/economy.js'
 
 const api = 'https://api.some-random-api.com/canvas/'
 const maxCaracteres = 150
-const efectos = () => leerDatos('effects/effects', {})
+const efectos = () => readData('effects/effects', {})
 
 let handler = async (m, { conn, text, command, usedPrefix }) => {
   const { foto = {}, texto = {}, lol = {}, alias = {} } = efectos()
@@ -16,10 +16,10 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
   if (lol[efecto]) {
     await m.espera('🎨')
     try {
-      const png = await bufferFoto(conn, m, objetivo, !!mencionado, efecto === 'toanime' ? 768 : 512)
-      if (!png) return sinFoto(conn, m, objetivo, usedPrefix, command)
-      const image = await lolhumanArchivo(lol[efecto], {}, { archivos: { img: comoArchivo(png) }, timeout: 90_000 })
-      await conn.sendMessage(m.chat, { image, caption: m.conCobro() }, { quoted: m })
+      const png = await photoBuffer(conn, m, objetivo, !!mencionado, efecto === 'toanime' ? 768 : 512)
+      if (!png) return noPhoto(conn, m, objetivo, usedPrefix, command)
+      const image = await lolhumanFile(lol[efecto], {}, { archivos: { img: asFile(png) }, timeout: 90_000 })
+      await conn.sendMessage(m.chat, { image, caption: m.withCharge() }, { quoted: m })
     } catch (e) {
       console.error(`❌ ${command}:`, e.message)
       await m.reply(global.messages.error)
@@ -40,7 +40,7 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
       await m.reply(`_El texto no puede superar los *${maxCaracteres}* caracteres._ 🔠`)
       return false
     }
-    const nombre = nombreDe(conn, m, who) || who.split('@')[0]
+    const nombre = getName(conn, m, who) || who.split('@')[0]
     params = {
       tweet: { displayname: nombre, username: nombre.toLowerCase().replace(/\s+/g, ''), comment: escrito, theme: 'dark' },
       ytcomment: { username: nombre, comment: escrito },
@@ -52,11 +52,11 @@ let handler = async (m, { conn, text, command, usedPrefix }) => {
 
   await m.espera('🎨')
   try {
-    const avatar = await linkFoto(conn, m, objetivo, !!mencionado)
-    if (!avatar) return sinFoto(conn, m, objetivo, usedPrefix, command)
+    const avatar = await photoUrl(conn, m, objetivo, !!mencionado)
+    if (!avatar) return noPhoto(conn, m, objetivo, usedPrefix, command)
     const query = new URLSearchParams({ ...params, avatar })
     const image = await getBuffer(`${api}${foto[efecto] || texto[efecto]}?${query}`, { timeout: 45_000 })
-    await conn.sendMessage(m.chat, { image, caption: m.conCobro() }, { quoted: m })
+    await conn.sendMessage(m.chat, { image, caption: m.withCharge() }, { quoted: m })
   } catch (e) {
     console.error(`❌ ${command}:`, e.message)
     await m.reply(global.messages.error)
@@ -70,11 +70,11 @@ handler.coins = (m, { text, command }) => {
   const { texto = {}, alias = {} } = efectos()
   const efecto = alias[command] || command
   const escrito = (text || '').replace(/@\d+/g, '').trim() || (m.quoted?.text || '').trim()
-  return texto[efecto] && efecto !== 'mentiroso' && !escrito ? 0 : preciosMonedas.efecto
+  return texto[efecto] && efecto !== 'mentiroso' && !escrito ? 0 : coinPrices.efecto
 }
 
 handler.before = m => {
-  if (!m.fromMe && esImagen(m)) guardarReciente(m)
+  if (!m.fromMe && isImage(m)) saveRecent(m)
 }
 
 export default handler

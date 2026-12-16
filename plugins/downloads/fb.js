@@ -1,9 +1,9 @@
-import { precios, siHayTexto } from '../../lib/economy.js'
-import { descargar, avisoPrivado } from '../../lib/helpers/ytdlp.js'
-import { getBuffer, lolhuman, hayLolhuman } from '../../lib/helpers/http.js'
+import { precios, ifText } from '../../lib/economy.js'
+import { descargar, privateMsg } from '../../lib/helpers/ytdlp.js'
+import { getBuffer, lolhuman, hasLolhuman } from '../../lib/helpers/http.js'
 
 async function videoLolhuman(url) {
-  if (!hayLolhuman()) return null
+  if (!hasLolhuman()) return null
   const links = [].concat(await lolhuman('facebook', { url }, { timeout: 60_000 })).filter(Boolean)
   for (const link of links) {
     try {
@@ -29,16 +29,16 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
       video = await videoLolhuman(args[0]).catch(() => null)
       if (!video?.length) throw e
     }
-    await conn.sendMessage(m.chat, { video, mimetype: 'video/mp4', caption: m.conCobro() }, { quoted: m })
+    await conn.sendMessage(m.chat, { video, mimetype: 'video/mp4', caption: m.withCharge() }, { quoted: m })
   } catch (e) {
     console.error('❌ facebook:', e.message)
-    await m.reply(e.privado ? avisoPrivado('Facebook') : global.messages.error)
+    await m.reply(e.privado ? privateMsg('Facebook') : global.messages.error)
     return false
   }
 }
 
 handler.command = ['facebook', 'fb', 'fbvideo']
 handler.descarga = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.diamonds = ifText(precios.descarga)
 
 export default handler

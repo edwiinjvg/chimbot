@@ -1,7 +1,7 @@
 import { rand } from '../../lib/simple.js'
-import { sendResult, enEspera } from '../../lib/helpers/media.js'
-import { caja, lineaResultado, lineaSaldo } from '../../lib/helpers/caja.js'
-import { buscarRival, retar } from '../../lib/pvp.js'
+import { sendResult, onCooldown } from '../../lib/helpers/media.js'
+import { caja, resultLine, balanceLine } from '../../lib/helpers/caja.js'
+import { findRival, retar } from '../../lib/pvp.js'
 import { economia } from '../../lib/economy.js'
 
 const apuestaMinima = economia.apuestaMinima
@@ -27,7 +27,7 @@ const aliasJuegos = {
 let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   const cmd = aliasJuegos[command]
 
-  const rival = cmd === 'ruleta' ? null : buscarRival(conn, m)
+  const rival = cmd === 'ruleta' ? null : findRival(conn, m)
   const limpios = args.filter(a => !a.startsWith('@'))
   if (rival) {
     return retar(conn, m, { juego: cmd, rival, args: limpios, usedPrefix })
@@ -53,7 +53,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   if (user.coins < cantidad) {
     return m.reply(`- _No tienes suficientes monedas para apostar *${cantidad}*._ 🪙\n- _Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
   }
-  if (await enEspera(m, user)) return
+  if (await onCooldown(m, user)) return
 
   user.coins -= cantidad
   let premio = 0
@@ -105,7 +105,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   user.coins += premio
   user.exp += economia.expApuesta
 
-  const corto = `${lineaResultado(cantidad, premio)}\n${lineaSaldo(user.coins)}`
+  const corto = `${resultLine(cantidad, premio)}\n${balanceLine(user.coins)}`
   const completo = `${caja(titulo, detalle, ancho)}\n${corto}`
 
   await m.react(emojiJuego[cmd])

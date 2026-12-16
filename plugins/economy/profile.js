@@ -1,11 +1,11 @@
 import { getTarget, tag } from '../../lib/simple.js'
-import { cuentaDe, parejasDe } from '../../lib/database.js'
+import { getUser, getCouples } from '../../lib/database.js'
 import { getNeedExp } from '../../lib/level.js'
 import { caja, profileImage } from '../../lib/helpers/caja.js'
 
 let handler = async (m, { conn, text }) => {
   const targetJid = m.pn(getTarget(m, text)) || m.sender
-  const u = cuentaDe(targetJid)
+  const u = getUser(targetJid)
 
   if (!u) {
     return m.reply(`_*${tag(targetJid)}* no está registrado, no puedo mostrar su perfil._`, { mentions: [targetJid] })
@@ -13,7 +13,7 @@ let handler = async (m, { conn, text }) => {
 
   const mentions = [targetJid]
   let pareja = '_Pareja: *Sin pareja*_'
-  const suPareja = parejasDe(m)[targetJid]
+  const suPareja = getCouples(m)[targetJid]
   if (suPareja) {
     pareja = `_Pareja: *${tag(suPareja)}*_ 💕`
     mentions.push(suPareja)

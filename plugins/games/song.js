@@ -4,8 +4,8 @@ import path from 'path'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
 import yts from 'yt-search'
-import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
-import { fragmentoAudio } from '../../lib/helpers/ytdlp.js'
+import { tag, readData, pickNew } from '../../lib/simple.js'
+import { audioClip } from '../../lib/helpers/ytdlp.js'
 import { getJson, getBuffer } from '../../lib/helpers/http.js'
 import { economia } from '../../lib/economy.js'
 
@@ -53,14 +53,14 @@ async function clipYoutube(cancion) {
   const videos = (await yts(`${cancion.artista} ${cancion.titulo}`)).videos
   const video = videos.find(v => v.seconds >= 90 && v.seconds <= 600) || videos.find(v => v.seconds >= 60 && v.seconds <= 1200)
   if (!video) throw new Error(`no encontré ${cancion.titulo} en YouTube`)
-  return fragmentoAudio(video.url, segundosClip)
+  return audioClip(video.url, segundosClip)
 }
 
 let handler = async (m, { conn }) => {
   if (activos.has(m.chat)) return m.reply('_Ya hay una canción en juego, ¡adivinen!_ 🎵')
   if (preparando.has(m.chat)) return m.reply('_Ya estoy buscando una canción, espera un momento..._ ⏳')
 
-  const lista = leerDatos('game/song')
+  const lista = readData('game/song')
   if (!lista.length) return m.reply('_No hay canciones guardadas._')
 
   preparando.add(m.chat)
@@ -68,7 +68,7 @@ let handler = async (m, { conn }) => {
   let cancion, clip
   try {
     for (let intento = 0; intento < 3 && !clip; intento++) {
-      cancion = elegirSinRepetir(`cancion:${m.chat}`, lista)
+      cancion = pickNew(`cancion:${m.chat}`, lista)
       try {
         clip = await clipDeezer(cancion).catch(e => {
           console.error('❌ cancion (Deezer):', e.message)

@@ -6,7 +6,7 @@ import { execFile } from 'child_process'
 import { promisify } from 'util'
 import { vozGoogle } from '../../lib/helpers/vozGoogle.js'
 import {
-  apiGemini, risaRegex, ocupadosIA, iaConfigurada, avisoSinIA, mensajeErrorIA, pedidoIA, esOlvidar, olvidar, conversar
+  apiGemini, risaRegex, busyAI, hasAI, noAIMsg, aiErrorMsg, parsePrompt, isForget, olvidar, conversar
 } from '../../lib/helpers/ia.js'
 
 const run = promisify(execFile)
@@ -71,24 +71,24 @@ const paraVoz = t => t
   .trim()
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-  if (!iaConfigurada()) return avisoSinIA(m)
+  if (!hasAI()) return noAIMsg(m)
 
-  const { src, pregunta } = pedidoIA(m, text)
+  const { src, pregunta } = parsePrompt(m, text)
   if (!pregunta && !src) {
     await m.reply(`- _Pregúntame algo y te respondo con voz con *${usedPrefix + command} <pregunta>*._\n- _También puedes responder a una imagen para preguntar sobre ella._\n- _Con *${usedPrefix + command} olvidar* olvido todo lo que hemos hablado._`)
     return false
   }
-  if (esOlvidar(pregunta)) {
+  if (isForget(pregunta)) {
     olvidar(m.sender)
     await m.reply('_Listo, olvidé lo que habíamos hablado._ 🧠')
     return
   }
-  if (ocupadosIA.has(m.sender)) {
+  if (busyAI.has(m.sender)) {
     await m.reply('_Espera a que termine de responderte._ ⏳')
     return false
   }
 
-  ocupadosIA.add(m.sender)
+  busyAI.add(m.sender)
   await m.espera('🎙️')
   try {
     const respuesta = await conversar(m, src, pregunta, extraVoz)
@@ -110,10 +110,10 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     console.error('❌ iavoz:', fallo?.code === 'ENOENT' ? 'ffmpeg no está instalado' : fallo?.message.slice(0, 150))
     await m.reply(respuesta.replace(/\*\*(.+?)\*\*/g, '*$1*'))
   } catch (e) {
-    await m.reply(mensajeErrorIA(e))
+    await m.reply(aiErrorMsg(e))
     return false
   } finally {
-    ocupadosIA.delete(m.sender)
+    busyAI.delete(m.sender)
   }
 }
 

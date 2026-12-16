@@ -68,7 +68,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
         document: { url: data.link },
         fileName: data.appname + '.apk',
         mimetype: 'application/vnd.android.package-archive',
-        caption: m.conCobro()
+        caption: m.withCharge()
       }, { quoted: m })
     } catch (e) {
       console.error('❌ apk:', e.message)

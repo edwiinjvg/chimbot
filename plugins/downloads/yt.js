@@ -1,6 +1,6 @@
 import yts from 'yt-search'
-import { enviarYoutube, confirmarReaccion, bloqueoYoutube, avisoBloqueo } from '../../lib/helpers/ytdlp.js'
-import { precios, mensajeSinDiamantes } from '../../lib/economy.js'
+import { sendYt, onReaction, isBlocked, blockedMsg } from '../../lib/helpers/ytdlp.js'
+import { precios, noDiamondsMsg } from '../../lib/economy.js'
 import { lolhuman } from '../../lib/helpers/http.js'
 
 const comandosAudio = ['play', 'ytmp3', 'yt']
@@ -27,7 +27,7 @@ async function spotify(conn, m, { text, user, usedPrefix, command }) {
     return false
   }
   if (!user.registered) return m.reply(global.messages.registered)
-  if (user.diamonds < precios.descarga) return m.reply(mensajeSinDiamantes(precios.descarga, user, usedPrefix))
+  if (user.diamonds < precios.descarga) return m.reply(noDiamondsMsg(precios.descarga, user, usedPrefix))
 
   await m.espera('🎧')
   try {
@@ -45,7 +45,7 @@ async function spotify(conn, m, { text, user, usedPrefix, command }) {
       await m.reply('_Encontré la canción, pero no la pude conseguir para descargarla._ 🎧')
       return false
     }
-    return await enviarYoutube(conn, m, {
+    return await sendYt(conn, m, {
       ...video,
       title: pista.title,
       artista: pista.artists,
@@ -111,7 +111,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
   const conLink = esLink(args[0])
 
   if (!conLink && !user.registered) return m.reply(global.messages.registered)
-  if (!conLink && user.diamonds < precio(command)) return m.reply(mensajeSinDiamantes(precio(command), user, usedPrefix))
+  if (!conLink && user.diamonds < precio(command)) return m.reply(noDiamondsMsg(precio(command), user, usedPrefix))
 
   await m.espera()
   try {
@@ -130,13 +130,13 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
       video = { ...(await yts({ videoId: id }).catch(() => null)), url }
     }
 
-    return await enviarYoutube(conn, m, video, isAudio, {
+    return await sendYt(conn, m, video, isAudio, {
       confirmar: !conLink,
       cobro: conLink ? null : { user, precio: precio(command), usedPrefix }
     })
   } catch (e) {
     console.error('❌ youtube:', e.message)
-    await m.reply(e.bloqueo || bloqueoYoutube(e.message) ? avisoBloqueo : global.messages.error)
+    await m.reply(e.bloqueo || isBlocked(e.message) ? blockedMsg : global.messages.error)
     return false
   }
 }
@@ -146,6 +146,6 @@ handler.descarga = true
 
 handler.diamonds = (m, { args, command }) => [...comandosAudio, ...comandosVideo].includes(command) && esLink(args[0]) ? precio(command) : 0
 
-handler.before = (m, { conn }) => confirmarReaccion(conn, m)
+handler.before = (m, { conn }) => onReaction(conn, m)
 
 export default handler

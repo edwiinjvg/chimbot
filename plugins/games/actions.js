@@ -1,6 +1,6 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { getTarget, tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
+import { getTarget, tag, readData, pickNew } from '../../lib/simple.js'
 
 const mediaPath = fileURLToPath(new URL('../../media/gifs/actions/', import.meta.url))
 
@@ -46,7 +46,7 @@ return false
 }
 
 const action = acciones.find(a => a.cmds.includes(command))
-const elegido = elegirSinRepetir(`accion:${action.key}:${m.chat}`, leerDatos('game/actions', {})[action.key] ?? [])
+const elegido = pickNew(`accion:${action.key}:${m.chat}`, readData('game/actions', {})[action.key] ?? [])
 const { texto, emoji } = typeof elegido === 'string' ? { texto: elegido } : elegido ?? {}
 if (!texto) {
 await m.reply('_No hay mensajes guardados para esta acción._')

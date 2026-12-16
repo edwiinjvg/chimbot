@@ -3,12 +3,12 @@ import path from 'path'
 import chalk from 'chalk'
 import { fileURLToPath, pathToFileURL } from 'url'
 
-import { initUser, initChat, initSettings, cuentaVacia, guardarNombre } from './lib/database.js'
-import { smsg, formatTime, descargando, mensajeDescargando } from './lib/simple.js'
+import { initUser, initChat, initSettings, newUser, saveName } from './lib/database.js'
+import { smsg, formatTime, descargando, busyMsg } from './lib/simple.js'
 import { logMessage } from './lib/consola.js'
-import { addExp, mensajeNivel } from './lib/level.js'
+import { addExp, levelMsg } from './lib/level.js'
 import { normalizeJid } from './lib/helpers/jid.js'
-import { economia, processEconomy, refund, precioDe, precioMonedasDe, mensajeCobro, mensajeCobroMonedas } from './lib/economy.js'
+import { economia, processEconomy, refund, getPrice, getCoinPrice, chargeMsg, coinsChargeMsg } from './lib/economy.js'
 
 import { storeMessage } from './lib/events/antidelete.js'
 import antilinkEvent, { antinsfwEvent } from './lib/events/antilink.js'
@@ -140,8 +140,8 @@ export async function handler(sock, raw) {
     const botJid = normalizeJid(sock.user.id)
     const settings = initSettings(botJid)
     const chat = initChat(m.chat)
-    if (m.pushName && !m.fromMe) guardarNombre(m.sender, m.pushName)
-    let user = global.db.data.users[m.sender] || cuentaVacia()
+    if (m.pushName && !m.fromMe) saveName(m.sender, m.pushName)
+    let user = global.db.data.users[m.sender] || newUser()
     const desconocido = m.mtype === 'desconocido'
 
     if (!desconocido) {
@@ -203,7 +203,7 @@ export async function handler(sock, raw) {
     const error = validatePlugin({ plugin, m, user, chat, settings, usedPrefix })
     if (error) return m.reply(error)
 
-    if (plugin.descarga && descargando.has(m.sender)) return m.reply(mensajeDescargando)
+    if (plugin.descarga && descargando.has(m.sender)) return m.reply(busyMsg)
 
     const cd = plugin.cooldown
     const prevStamp = cd ? user[cd.key] || 0 : 0
@@ -214,7 +214,7 @@ export async function handler(sock, raw) {
       }
     }
 
-    const cobro = { coins: precioMonedasDe(plugin, m, { text, args, command }), diamonds: precioDe(plugin, m, { text, args, command }) }
+    const cobro = { coins: getCoinPrice(plugin, m, { text, args, command }), diamonds: getPrice(plugin, m, { text, args, command }) }
     if ((cobro.coins || cobro.diamonds) && !user.registered) return m.reply(global.messages.registered)
     const ecoError = processEconomy(user, cobro, usedPrefix)
     if (ecoError) return m.reply(ecoError)
@@ -226,11 +226,11 @@ export async function handler(sock, raw) {
       if (cd) user[cd.key] = prevStamp
     }
 
-    m.textoCobro = [cobro.coins && mensajeCobroMonedas(cobro.coins), cobro.diamonds && mensajeCobro(cobro.diamonds)].filter(Boolean).join('\n')
-    m.conCobro = (caption = '') => {
-      if (!m.textoCobro || m.cobroMostrado) return caption
-      m.cobroMostrado = true
-      return caption ? `${caption}\n\n${m.textoCobro}` : m.textoCobro
+    m.chargeText = [cobro.coins && coinsChargeMsg(cobro.coins), cobro.diamonds && chargeMsg(cobro.diamonds)].filter(Boolean).join('\n')
+    m.withCharge = (caption = '') => {
+      if (!m.chargeText || m.chargeShown) return caption
+      m.chargeShown = true
+      return caption ? `${caption}\n\n${m.chargeText}` : m.chargeText
     }
 
     let result
@@ -267,12 +267,12 @@ export async function handler(sock, raw) {
 
     if (result === false) return undo()
 
-    if (m.textoCobro && !m.cobroMostrado) await m.reply(m.textoCobro)
+    if (m.chargeText && !m.chargeShown) await m.reply(m.chargeText)
 
     const exp = plugin.exp ?? economia.expComando
     if (chat.autolevelup) {
       const lvl = addExp(user, exp)
-      if (lvl?.levelUp) await m.reply(mensajeNivel(user, lvl))
+      if (lvl?.levelUp) await m.reply(levelMsg(user, lvl))
     } else {
       user.exp += exp
     }

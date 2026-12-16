@@ -1,4 +1,4 @@
-import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
+import { tag, readData, pickNew } from '../../lib/simple.js'
 import { economia } from '../../lib/economy.js'
 
 const tiempoLimite = 45 * 1000
@@ -25,7 +25,7 @@ let handler = async (m) => {
     return enviar(m, `${actual.emojis}\n\n- _Todavía nadie adivina la película, ¡respondan!_ ⏳${actual.pista ? '' : `\n- _Reacciona con ${emojiPista} para ver una pista._`}`, actual)
   }
 
-  const pelicula = elegirSinRepetir(`pelicula:${m.chat}`, leerDatos('game/movie'))
+  const pelicula = pickNew(`pelicula:${m.chat}`, readData('game/movie'))
   if (!pelicula?.titulo) return m.reply('_No hay películas guardadas._')
 
   const { emojis, titulo, genero } = pelicula

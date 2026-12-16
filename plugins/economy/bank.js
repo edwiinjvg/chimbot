@@ -1,5 +1,5 @@
 import { economia } from '../../lib/economy.js'
-import { caja, conImagen } from '../../lib/helpers/caja.js'
+import { caja, withImage } from '../../lib/helpers/caja.js'
 
 const cfg = economia.banco
 
@@ -25,16 +25,16 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     }
 
     const comision = Math.ceil(cantidad * cfg.comision)
-    const totalDescontar = cantidad + comision
+    const totalCost = cantidad + comision
 
-    if (user.coins < totalDescontar) {
-      return m.reply(`_No tienes suficientes monedas. Necesitas *${totalDescontar}* (incluyendo la comisión del bot: *${comision}*)._`)
+    if (user.coins < totalCost) {
+      return m.reply(`_No tienes suficientes monedas. Necesitas *${totalCost}* (incluyendo la comisión del bot: *${comision}*)._`)
     }
 
-    user.coins -= totalDescontar
+    user.coins -= totalCost
     user.bank += cantidad
 
-    return conImagen(conn, m, 'bank.jpg', `${cajaBanco('Guardaste', cantidad, user)}\n- _Comisión del bot: *${comision}* monedas._ 🤖`)
+    return withImage(conn, m, 'bank.jpg', `${cajaBanco('Guardaste', cantidad, user)}\n- _Comisión del bot: *${comision}* monedas._ 🤖`)
   }
 
   if (!Number.isInteger(cantidad) || cantidad <= 0) return m.reply('_Ingresa una cantidad válida para retirar._')
@@ -46,7 +46,7 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   user.coins += cantidad
   user.bank -= cantidad
 
-  return conImagen(conn, m, 'bank.jpg', cajaBanco('Retiraste', cantidad, user))
+  return withImage(conn, m, 'bank.jpg', cajaBanco('Retiraste', cantidad, user))
 }
 
 handler.command = ['bank', 'banco', 'bankg', 'deposit', 'guardar', 'depositar', 'bankr', 'withdraw', 'retirar']

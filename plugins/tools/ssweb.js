@@ -1,4 +1,4 @@
-import { lolhumanArchivo } from '../../lib/helpers/http.js'
+import { lolhumanFile } from '../../lib/helpers/http.js'
 
 const leerLink = texto => {
   const link = (texto || '').match(/(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?/i)?.[0]
@@ -14,7 +14,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   await m.espera('🖥️')
   try {
-    const image = await lolhumanArchivo('ssweb', { url: link }, { timeout: 60_000 })
+    const image = await lolhumanFile('ssweb', { url: link }, { timeout: 60_000 })
     await conn.sendMessage(m.chat, { image, caption: `_${link}_ 🖥️` }, { quoted: m })
   } catch (e) {
     console.error('❌ ssweb:', e.message)

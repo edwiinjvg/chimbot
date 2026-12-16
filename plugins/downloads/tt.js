@@ -1,7 +1,7 @@
-import { precios, siHayTexto } from '../../lib/economy.js'
+import { precios, ifText } from '../../lib/economy.js'
 import { createRequire } from 'module'
-import { descargar, avisoPrivado } from '../../lib/helpers/ytdlp.js'
-import { getBuffer, getJson, lolhuman, hayLolhuman } from '../../lib/helpers/http.js'
+import { descargar, privateMsg } from '../../lib/helpers/ytdlp.js'
+import { getBuffer, getJson, lolhuman, hasLolhuman } from '../../lib/helpers/http.js'
 
 const sharp = createRequire(import.meta.url)('sharp')
 const maxFotos = 20
@@ -20,7 +20,7 @@ async function esDeFotos(url) {
 }
 
 async function videoLolhuman(url) {
-  if (!hayLolhuman()) return null
+  if (!hasLolhuman()) return null
   const { link } = await lolhuman('tiktok', { url }, { timeout: 60_000 })
   return link ? getBuffer(link, { timeout: 120_000 }) : null
 }
@@ -28,7 +28,7 @@ async function videoLolhuman(url) {
 async function mandarFotos(conn, m, fotos) {
   for (const link of fotos) {
     const imagen = await sharp(await getBuffer(link)).jpeg({ quality: 92 }).toBuffer()
-    await conn.sendMessage(m.chat, { image: imagen, caption: m.conCobro() }, { quoted: m })
+    await conn.sendMessage(m.chat, { image: imagen, caption: m.withCharge() }, { quoted: m })
   }
 }
 
@@ -50,12 +50,12 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 
     try {
       const [{ buffer }] = await descargar(url, 'video')
-      await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4', caption: m.conCobro() }, { quoted: m })
+      await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4', caption: m.withCharge() }, { quoted: m })
     } catch (e) {
       if (e.privado) throw e
       const video = await videoLolhuman(url).catch(() => null)
       if (video?.length) {
-        await conn.sendMessage(m.chat, { video, mimetype: 'video/mp4', caption: m.conCobro() }, { quoted: m })
+        await conn.sendMessage(m.chat, { video, mimetype: 'video/mp4', caption: m.withCharge() }, { quoted: m })
         return
       }
       const fotos = await fotosTiktok(url).catch(() => [])
@@ -64,13 +64,13 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     }
   } catch (e) {
     console.error('❌ tiktok:', e.message)
-    await m.reply(e.privado ? avisoPrivado('TikTok') : global.messages.error)
+    await m.reply(e.privado ? privateMsg('TikTok') : global.messages.error)
     return false
   }
 }
 
 handler.command = ['tiktok', 'tt']
 handler.descarga = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.diamonds = ifText(precios.descarga)
 
 export default handler

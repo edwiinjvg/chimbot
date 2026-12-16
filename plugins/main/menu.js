@@ -1,9 +1,9 @@
 import fs from 'fs'
 import { fileURLToPath } from 'url'
-import { leerDatos } from '../../lib/simple.js'
+import { readData } from '../../lib/simple.js'
 import { getNeedExp } from '../../lib/level.js'
 import { caja } from '../../lib/helpers/caja.js'
-import { comandosMenu } from '../../lib/helpers/nsfw.js'
+import { menuCommands } from '../../lib/helpers/nsfw.js'
 import { precios } from '../../lib/economy.js'
 
 const carpetaImg = new URL('../../media/menus/', import.meta.url)
@@ -68,9 +68,9 @@ efectos: [' 🎨 *「 EFECTOS 」* 🎨', [
 'filtro *<nombre>*', 'logo *<estilo> <texto>*', 'meme *<arriba> | <abajo>*'
 ]],
 audios: () => [' 🎧 *「 AUDIOS 」* 🎧', (Object.values(global.plugins).find(x => Array.isArray(x.efectos))?.efectos || [])],
-anime: () => [' 🌸 *「 ANIME 」* 🌸', Object.entries(leerDatos('random/anime', {})).filter(([, p]) => p?.imagenes?.length).map(([c]) => c)],
-logos: () => [' 🔠 *「 LOGOS 」* 🔠', Object.keys(leerDatos('effects/logos', {})).map(l => `logo ${l} *<texto>*`)],
-filtros: () => [' 🎞️ *「 FILTROS 」* 🎞️', leerDatos('effects/filters').map(f => `filtro ${f}`)]
+anime: () => [' 🌸 *「 ANIME 」* 🌸', Object.entries(readData('random/anime', {})).filter(([, p]) => p?.imagenes?.length).map(([c]) => c)],
+logos: () => [' 🔠 *「 LOGOS 」* 🔠', Object.keys(readData('effects/logos', {})).map(l => `logo ${l} *<texto>*`)],
+filtros: () => [' 🎞️ *「 FILTROS 」* 🎞️', readData('effects/filters').map(f => `filtro ${f}`)]
 }
 
 const seccionNsfw = [' 🔞 *「 ACCIONES +18 」* 🔞', [
@@ -80,8 +80,8 @@ const seccionNsfw = [' 🔞 *「 ACCIONES +18 」* 🔞', [
 const seccionesFotos = () => {
 const precio = `💎 ${precios.nsfw}`
 return [
-[` 🔞 *「 HENTAI 」* 🔞 (${precio})`, comandosMenu('hentai')],
-[` 🔞 *「 NSFW 」* 🔞 (${precio})`, comandosMenu('nsfw')]
+[` 🔞 *「 HENTAI 」* 🔞 (${precio})`, menuCommands('hentai')],
+[` 🔞 *「 NSFW 」* 🔞 (${precio})`, menuCommands('nsfw')]
 ].filter(([, cmds]) => cmds.length)
 }
 const seccionesMas18 = () => [seccionNsfw, ...seccionesFotos()]

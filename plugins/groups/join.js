@@ -1,4 +1,4 @@
-import { mandarAlOwner, nombreDe, tag, formatTime } from '../../lib/simple.js'
+import { notifyOwner, getName, tag, formatTime } from '../../lib/simple.js'
 import { caja } from '../../lib/helpers/caja.js'
 
 const enlace = /chat\.whatsapp\.com\/(?:invite\/)?([0-9A-Za-z]{20,24})/i
@@ -92,13 +92,13 @@ let handler = async (m, { conn, args, usedPrefix, command, user, isOwner }) => {
   const aviso = {
     text: `${caja('  📥 *「 SOLICITUD 」* 📥', [
       `  _De: *${tag(quien)}*_ 👤`,
-      `  _Nombre: *${nombreDe(conn, m, m.sender) || 'sin nombre'}*_ 🏷️`,
+      `  _Nombre: *${getName(conn, m, m.sender) || 'sin nombre'}*_ 🏷️`,
       `  _Grupo: *${nombre}*_ 👥`,
       `  _Miembros: *${lista[n].miembros}*_ 🙋`
     ])}\n- _Acéptala con *${pre} aceptar ${n}* o recházala con *${pre} rechazar ${n}*._ 📥`,
     mentions: [quien]
   }
-  if (!await mandarAlOwner(conn, aviso)) {
+  if (!await notifyOwner(conn, aviso)) {
     delete lista[n]
     await m.reply('_No pude mandarle tu solicitud a mi creador, inténtalo más tarde._ 😿')
     return false

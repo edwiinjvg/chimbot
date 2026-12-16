@@ -1,4 +1,4 @@
-import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
+import { tag, readData, pickNew } from '../../lib/simple.js'
 import { economia } from '../../lib/economy.js'
 
 const tiempoLimite = 30 * 1000
@@ -45,7 +45,7 @@ let handler = async m => {
   const actual = activas.get(m.chat)
   if (actual) return m.reply(`${textoPregunta(actual)}\n- _Todavía nadie acierta, ¡respondan!_ 👀`)
 
-  const t = elegirSinRepetir(`trivia:${m.chat}`, leerDatos('game/trivia'))
+  const t = pickNew(`trivia:${m.chat}`, readData('game/trivia'))
   if (!t?.respuesta || !t.otras?.length) return m.reply('_No hay preguntas de trivia guardadas._')
 
   const opciones = barajar([t.respuesta, ...t.otras]).slice(0, letras.length)

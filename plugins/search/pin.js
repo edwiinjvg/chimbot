@@ -57,7 +57,7 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
   try {
     if (text.includes('https://')) {
       const { video, buffer } = await downloadPin(args[0])
-      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4', caption: m.conCobro() } : { image: buffer, caption: m.conCobro() }, { quoted: m })
+      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4', caption: m.withCharge() } : { image: buffer, caption: m.withCharge() }, { quoted: m })
       return
     }
 

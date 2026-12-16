@@ -1,4 +1,4 @@
-import { subirArchivo, getText, lolhuman, hayLolhuman } from '../../lib/helpers/http.js'
+import { uploadFile, getText, lolhuman, hasLolhuman } from '../../lib/helpers/http.js'
 
 const maxMb = 100
 
@@ -27,7 +27,7 @@ async function aUrl(m, usedPrefix, command) {
   }
 
   const mime = src.mimetype.split(';')[0]
-  const { url, temporal } = await subirArchivo(buffer, `archivo.${extensiones[mime] ?? mime.split('/')[1] ?? 'bin'}`, mime)
+  const { url, temporal } = await uploadFile(buffer, `archivo.${extensiones[mime] ?? mime.split('/')[1] ?? 'bin'}`, mime)
 
   const kb = buffer.length / 1024
   const tamaño = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.ceil(kb)} KB`
@@ -45,7 +45,7 @@ async function acortar(m, texto, usedPrefix, command) {
   }
   await m.espera('🔗')
   let corto = await getText(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(link)}`, { timeout: 15_000 }).then(t => t.trim()).catch(() => '')
-  if (!/^https?:\/\//.test(corto) && hayLolhuman()) corto = await lolhuman('shortlink', { url: link }).catch(() => '')
+  if (!/^https?:\/\//.test(corto) && hasLolhuman()) corto = await lolhuman('shortlink', { url: link }).catch(() => '')
   if (!/^https?:\/\//.test(corto)) throw new Error('no se pudo acortar')
   await m.reply(`- _*Link corto:*_ ${corto} 🔗`)
 }

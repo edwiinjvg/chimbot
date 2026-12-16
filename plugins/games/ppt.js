@@ -1,7 +1,7 @@
 import { pick } from '../../lib/simple.js'
 import { sendResult } from '../../lib/helpers/media.js'
 import { caja } from '../../lib/helpers/caja.js'
-import { buscarRival, retar, elegir, estaEligiendo } from '../../lib/pvp.js'
+import { findRival, retar, elegir, isChoosing } from '../../lib/pvp.js'
 import { economia } from '../../lib/economy.js'
 
 const emojis = { piedra: '🪨', papel: '📄', tijera: '✂️' }
@@ -9,7 +9,7 @@ const leGanaA = { piedra: 'tijera', papel: 'piedra', tijera: 'papel' }
 const manos = { piedra: 'piedra', papel: 'papel', tijera: 'tijera', tijeras: 'tijera' }
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
-  const rival = buscarRival(conn, m)
+  const rival = findRival(conn, m)
   if (rival) return retar(conn, m, { juego: 'ppt', rival, args: [], usedPrefix })
 
   const eleccion = manos[(args[0] || '').toLowerCase()]
@@ -30,7 +30,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 handler.before = async (m, { conn }) => {
   if (m.isGroup || m.fromMe || !m.text) return false
   const mano = manos[m.text.trim().toLowerCase().replace(/[^a-z]/g, '')]
-  if (!mano || !estaEligiendo(m.sender)) return false
+  if (!mano || !isChoosing(m.sender)) return false
   await elegir(conn, m, mano)
   return true
 }

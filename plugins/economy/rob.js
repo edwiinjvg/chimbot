@@ -1,5 +1,5 @@
-import { getTarget, tag, hms, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
-import { cuentaDe } from '../../lib/database.js'
+import { getTarget, tag, hms, readData, pickNew } from '../../lib/simple.js'
+import { getUser } from '../../lib/database.js'
 import { economia, azar } from '../../lib/economy.js'
 
 const cfg = economia.rob
@@ -9,7 +9,7 @@ const porDefecto = {
 }
 
 const mensaje = (tipo, m, victima, monedas) => {
-  const elegido = elegirSinRepetir(`rob:${tipo}:${m.sender}`, leerDatos('economy/rob', {})[tipo] ?? [])
+  const elegido = pickNew(`rob:${tipo}:${m.sender}`, readData('economy/rob', {})[tipo] ?? [])
   const item = typeof elegido === 'string' ? { texto: elegido } : elegido
   const { texto, emoji = porDefecto[tipo].emoji } = item?.texto ? item : porDefecto[tipo]
   const premio = `*${monedas}* monedas`
@@ -30,7 +30,7 @@ let handler = async (m, { user, usedPrefix, command }) => {
     return false
   }
 
-  const targetUser = cuentaDe(target)
+  const targetUser = getUser(target)
   if (!targetUser || !targetUser.registered) {
     await m.reply(`_*${tag(target)}* no está registrado, no puedes robarle._`, { mentions: [target] })
     return false

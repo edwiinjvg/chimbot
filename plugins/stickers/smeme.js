@@ -1,10 +1,10 @@
-import { hacerMeme, createSticker, autorSticker } from '../../lib/sticker.js'
+import { makeMeme, createSticker, stickerAuthor } from '../../lib/sticker.js'
 
 const maxCaracteres = 120
-const esImagen = x => x && (/^image\//.test(x.mimetype || '') || x.mtype === 'stickerMessage')
+const isImage = x => x && (/^image\//.test(x.mimetype || '') || x.mtype === 'stickerMessage')
 
 let handler = async (m, { conn, text, user, usedPrefix, command }) => {
-  const src = esImagen(m) ? m : esImagen(m.quoted) ? m.quoted : null
+  const src = isImage(m) ? m : isImage(m.quoted) ? m.quoted : null
   const [arriba = '', abajo = ''] = (text || '').split('|').map(t => t.trim())
   if (!src || (!arriba && !abajo)) {
     await m.reply(`_Responde o manda una *foto* o *sticker* con *${usedPrefix + command} <arriba> | <abajo>* para crear un sticker meme._ 🧩`)
@@ -17,7 +17,7 @@ let handler = async (m, { conn, text, user, usedPrefix, command }) => {
 
   await m.espera()
   try {
-    const sticker = await createSticker(await hacerMeme(await src.download(), arriba, abajo), autorSticker(m, user))
+    const sticker = await createSticker(await makeMeme(await src.download(), arriba, abajo), stickerAuthor(m, user))
     return conn.sendMessage(m.chat, { sticker }, { quoted: m })
   } catch (e) {
     console.error('❌ smeme:', e.message)

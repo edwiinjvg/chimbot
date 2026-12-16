@@ -1,7 +1,7 @@
 import { economia } from '../../lib/economy.js'
 import { rand } from '../../lib/simple.js'
-import { sendResult, enEspera } from '../../lib/helpers/media.js'
-import { caja, lineaResultado, lineaSaldo } from '../../lib/helpers/caja.js'
+import { sendResult, onCooldown } from '../../lib/helpers/media.js'
+import { caja, resultLine, balanceLine } from '../../lib/helpers/caja.js'
 
 const precioRaspadita = 750
 
@@ -64,7 +64,7 @@ async function raspar(conn, m, user) {
   if (user.coins < precioRaspadita) {
     return m.reply(`- _No tienes suficientes monedas para comprar una raspadita de *${precioRaspadita}*._ 🪙\n- _Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
   }
-  if (await enEspera(m, user)) return
+  if (await onCooldown(m, user)) return
 
   user.coins -= precioRaspadita
   user.exp += economia.expApuesta
@@ -91,7 +91,7 @@ async function raspar(conn, m, user) {
 
   user.coins += premio
 
-  const corto = `${lineaResultado(precioRaspadita, premio)}\n${lineaSaldo(user.coins)}`
+  const corto = `${resultLine(precioRaspadita, premio)}\n${balanceLine(user.coins)}`
   const completo = `${caja(' 🎟️ *「 RASPADITA 」* 🎟️', [`        ${casillas.join(' ┃ ')}`], 16)}\n${corto}`
 
   await m.react('🎟️')

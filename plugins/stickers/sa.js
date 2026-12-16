@@ -1,4 +1,4 @@
-import { createSticker, autorSticker, enviarStickerAudio, tieneSonido, maxSegundos, maxBytesConAudio } from '../../lib/sticker.js'
+import { createSticker, stickerAuthor, sendAudioSticker, hasSound, maxSegundos, maxAudioBytes } from '../../lib/sticker.js'
 
 const tiempoEspera = 60 * 1000
 const pendientes = new Map()
@@ -28,12 +28,12 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
   await m.espera()
   const buffer = await src.download()
   const esSticker = src.mtype === 'stickerMessage'
-  const webp = esSticker && buffer.length <= maxBytesConAudio ? buffer : await createSticker(buffer, { isVideo: esVideo, maxBytes: maxBytesConAudio, cuadrado: true, ...autorSticker(m, user) })
+  const webp = esSticker && buffer.length <= maxAudioBytes ? buffer : await createSticker(buffer, { isVideo: esVideo, maxBytes: maxAudioBytes, cuadrado: true, ...stickerAuthor(m, user) })
   const animado = esSticker ? !!src.msg?.isAnimated : esVideo
 
-  if (esVideo && !src.msg?.gifPlayback && await tieneSonido(buffer)) {
+  if (esVideo && !src.msg?.gifPlayback && await hasSound(buffer)) {
     try {
-      await enviarStickerAudio(conn, m.chat, webp, buffer, { animado, quoted: m })
+      await sendAudioSticker(conn, m.chat, webp, buffer, { animado, quoted: m })
     } catch (e) {
       console.error('❌ stickeraudio:', e.message)
       await m.reply(avisoFallo)
@@ -61,7 +61,7 @@ handler.before = async (m, { conn }) => {
 
   await m.react(global.reactions?.wait ?? '⏳')
   try {
-    await enviarStickerAudio(conn, m.chat, pendiente.webp, await audio.download(), { animado: pendiente.animado, quoted: m })
+    await sendAudioSticker(conn, m.chat, pendiente.webp, await audio.download(), { animado: pendiente.animado, quoted: m })
     await m.react(global.reactions?.success ?? '✅')
   } catch (e) {
     console.error('❌ stickeraudio:', e.message)

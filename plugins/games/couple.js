@@ -1,11 +1,11 @@
-import { getTarget, tag, respondedorDeMensaje } from '../../lib/simple.js'
-import { parejasDe } from '../../lib/database.js'
+import { getTarget, tag, findResponder } from '../../lib/simple.js'
+import { getCouples } from '../../lib/database.js'
 
 const pendingProposals = new Map()
 const tiempoPropuesta = 60 * 1000
 
 let handler = async (m, { conn, usedPrefix, command }) => {
-  const parejas = parejasDe(m)
+  const parejas = getCouples(m)
   const miPareja = parejas[m.sender]
 
   if (['couple', 'pareja', 'propose', 'proponer'].includes(command)) {
@@ -132,7 +132,7 @@ handler.before = async (m, { conn }) => {
     await handler(m, { conn, usedPrefix, command })
     return true
   }
-  const respondedor = respondedorDeMensaje(m.sender, id)
+  const respondedor = findResponder(m.sender, id)
   if (!respondedor) return false
   await respondedor[command](conn, m, usedPrefix)
   return true

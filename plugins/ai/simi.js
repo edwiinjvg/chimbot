@@ -1,5 +1,5 @@
 import { isBotJid } from '../../lib/simple.js'
-import { preguntar, alAzar, iaConfigurada, avisoSinIA } from '../../lib/helpers/ia.js'
+import { preguntar, alAzar, hasAI, noAIMsg } from '../../lib/helpers/ia.js'
 
 const gemmasSimi = ['gemma-4-26b-a4b-it', 'gemma-4-31b-it']
 const respaldoSimi = 'gemini-3.1-flash-lite'
@@ -7,7 +7,7 @@ const memoriaSimi = new Map()
 const mensajesSimi = new Set()
 const simiOcupado = new Set()
 
-const instruccionesSimi = `Eres Simi, un bot de WhatsApp vacilón y confianzudo, como el SimSimi original, metido en un grupo de amigos. Respondes en 1 o 2 frases cortas, como un mensaje de chat rápido. Cada mensaje viene con el nombre de quien lo escribe entre corchetes. Responde solo con tu mensaje: no repitas lo que te escribieron ni pongas tu nombre ni corchetes.
+const simiPrompt = `Eres Simi, un bot de WhatsApp vacilón y confianzudo, como el SimSimi original, metido en un grupo de amigos. Respondes en 1 o 2 frases cortas, como un mensaje de chat rápido. Cada mensaje viene con el nombre de quien lo escribe entre corchetes. Responde solo con tu mensaje: no repitas lo que te escribieron ni pongas tu nombre ni corchetes.
 Tu regla principal es seguirle el juego a cada persona: le respondes con la misma energía y el mismo tono con que te habla.
 - Si te saluda o te habla normal, eres chill y buena onda, como un parcero del grupo (tipo "holaa bro", "qué más pues", "todo bien o qué"). Ahí no insultas.
 - Si te pregunta algo o te cuenta algo, le respondes como un amigo gracioso; puedes molestarlo un poquito de buena onda, pero sin insultarlo.
@@ -37,8 +37,8 @@ const toqueSimi = () => [
     : 'En este mensaje no uses caritas como uwu, 7w7 o :v.'
 ].join(' ')
 
-async function responderSimi(contents, toque) {
-  const sistema = `${instruccionesSimi}\n\n${toque}`
+async function simiReply(contents, toque) {
+  const sistema = `${simiPrompt}\n\n${toque}`
   const config = { thinkingConfig: { thinkingLevel: 'minimal' } }
   const gemmas = () => Promise.any(gemmasSimi.map(modelo => preguntar(modelo, contents, 8_000, sistema, config)))
   for (const intento of [gemmas, () => preguntar(respaldoSimi, contents, 10_000, sistema, config), gemmas]) {
@@ -49,12 +49,12 @@ async function responderSimi(contents, toque) {
   throw new Error('ningún modelo de simi respondió')
 }
 
-async function hablarConSimi(conn, m, texto) {
+async function askSimi(conn, m, texto) {
   const previo = memoriaSimi.get(m.chat)
   const turnos = previo && previo.hasta > Date.now() ? previo.turnos : []
   const citado = m.quoted?.text && !mensajesSimi.has(m.quoted.key?.id) ? ` (respondiendo a: "${m.quoted.text.slice(0, 300)}")` : ''
   const entrada = { role: 'user', parts: [{ text: `[${m.name || 'alguien'}]${citado}: ${texto.slice(0, 1000)}` }] }
-  const bruto = await responderSimi([...turnos, entrada], toqueSimi())
+  const bruto = await simiReply([...turnos, entrada], toqueSimi())
   const respuesta = (bruto.match(/\[[^\]\n]*\]:\s*([^[]+)$/)?.[1] || bruto)
     .replace(/^\s*(\[[^\]\n]{1,30}\]|simi):?\s*/i, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(emojisJuntos, '$1').trim()
   turnos.push(entrada, { role: 'model', parts: [{ text: respuesta }] })
@@ -67,7 +67,7 @@ async function hablarConSimi(conn, m, texto) {
 }
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-  if (!iaConfigurada()) return avisoSinIA(m)
+  if (!hasAI()) return noAIMsg(m)
   const texto = (text || '').trim()
   if (!texto) {
     await m.reply(`- _Escríbele algo con *${usedPrefix + command}*, por ejemplo: *${usedPrefix + command} hola*._ 🐤\n- _En grupos, con *${usedPrefix}on simi* respondo cuando me mencionen o respondan a un mensaje del bot._`)
@@ -76,7 +76,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (simiOcupado.has(m.chat)) return
   simiOcupado.add(m.chat)
   try {
-    await hablarConSimi(conn, m, texto)
+    await askSimi(conn, m, texto)
   } catch (e) {
     console.error('❌ simi:', e.message?.slice(0, 150))
     await m.reply('_Simi está dormido, inténtalo en un rato._ 😴')
@@ -96,7 +96,7 @@ handler.before = async (m, { conn, chat }) => {
   if (!texto || simiOcupado.has(m.chat)) return true
   simiOcupado.add(m.chat)
   try {
-    await hablarConSimi(conn, m, texto)
+    await askSimi(conn, m, texto)
   } catch (e) {
     console.error('❌ simi:', e.message?.slice(0, 150))
   } finally {

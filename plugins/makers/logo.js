@@ -1,11 +1,11 @@
-import { leerDatos } from '../../lib/simple.js'
-import { lolhumanArchivo } from '../../lib/helpers/http.js'
-import { preciosMonedas } from '../../lib/economy.js'
+import { readData } from '../../lib/simple.js'
+import { lolhumanFile } from '../../lib/helpers/http.js'
+import { coinPrices } from '../../lib/economy.js'
 
 const maxLogo = 40
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-  const logos = leerDatos('effects/logos', {})
+  const logos = readData('effects/logos', {})
   const [estilo, ...resto] = (text || '').trim().split(/\s+/)
   const ruta = logos[(estilo || '').toLowerCase()]
   const escrito = resto.join(' ').trim()
@@ -24,8 +24,8 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const params = ruta.startsWith('textprome2/')
       ? { text1: uno || escrito, text2: dos || uno.split(' ').slice(1).join(' ') || ' ' }
       : { text: escrito.replace(/\s*\|\s*/g, ' ') }
-    const image = await lolhumanArchivo(ruta, params, { timeout: 60_000 })
-    await conn.sendMessage(m.chat, { image, caption: m.conCobro() }, { quoted: m })
+    const image = await lolhumanFile(ruta, params, { timeout: 60_000 })
+    await conn.sendMessage(m.chat, { image, caption: m.withCharge() }, { quoted: m })
   } catch (e) {
     console.error('❌ logo:', e.message)
     await m.reply(global.messages.error)
@@ -36,7 +36,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 handler.command = ['logo', 'logos']
 handler.coins = (m, { text }) => {
   const [estilo, ...resto] = (text || '').trim().split(/\s+/)
-  return leerDatos('effects/logos', {})[(estilo || '').toLowerCase()] && resto.join(' ').trim() ? preciosMonedas.logo : 0
+  return readData('effects/logos', {})[(estilo || '').toLowerCase()] && resto.join(' ').trim() ? coinPrices.logo : 0
 }
 
 export default handler

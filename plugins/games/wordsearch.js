@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { tag, leerDatos, nombreDe } from '../../lib/simple.js'
+import { tag, readData, getName } from '../../lib/simple.js'
 import { economia } from '../../lib/economy.js'
 
 const activos = new Map()
@@ -156,7 +156,7 @@ let handler = async (m, { conn }) => {
     const queda = segundos < 60 ? `${segundos} segundos` : `${Math.ceil(segundos / 60)} ${Math.ceil(segundos / 60) === 1 ? 'minuto' : 'minutos'}`
     return m.reply(`_Ya hay una sopa de letras en juego, termínenla para abrir otra. Si no, se cierra sola en *${queda}*._ 🔠`)
   }
-  const categorias = leerDatos('game/hangman', {})
+  const categorias = readData('game/hangman', {})
   const sirven = lista => [...new Map(lista.map(w => normalizar(w).replace(/\s+/g, ' ')).filter(w => /^[a-zñ ]+$/.test(w)).map(w => [w.replace(/ /g, ''), w.toUpperCase()]).filter(([p]) => p.length >= 3 && p.length <= nivel.lado)).entries()]
   const utiles = c => Object.entries(gruposDe(c)).map(([genero, lista]) => [genero, sirven(lista)]).filter(([, lista]) => lista.length >= nivel.palabras)
   const disponibles = Object.keys(categorias).filter(k => utiles(categorias[k]).length)
@@ -211,7 +211,7 @@ handler.before = async (m, { conn, user }) => {
   }
 
   palabra.quien = m.sender
-  palabra.nombre = '@' + String(nombreDe(conn, m, m.sender) || tag(m.sender)).replace(/^@/, '').slice(0, 18)
+  palabra.nombre = '@' + String(getName(conn, m, m.sender) || tag(m.sender)).replace(/^@/, '').slice(0, 18)
   let premio
   if (user.registered) {
     user.coins += economia.sopa.monedas

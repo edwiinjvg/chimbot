@@ -1,7 +1,7 @@
 import { economia } from '../../lib/economy.js'
 import { rand } from '../../lib/simple.js'
-import { sendResult, enEspera } from '../../lib/helpers/media.js'
-import { caja, lineaResultado, lineaSaldo } from '../../lib/helpers/caja.js'
+import { sendResult, onCooldown } from '../../lib/helpers/media.js'
+import { caja, resultLine, balanceLine } from '../../lib/helpers/caja.js'
 
 const apuestaMinima = economia.apuestaMinima
 const semilla = 5000
@@ -48,7 +48,7 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
     return m.reply(`- _No tienes suficientes monedas para apostar *${apuesta}*._ 🪙\n- _Tu saldo actual es de: *${user.coins}* monedas._ 💰`)
   }
 
-  if (await enEspera(m, user)) return
+  if (await onCooldown(m, user)) return
 
   user.coins -= apuesta
   user.exp += economia.expApuesta
@@ -96,7 +96,7 @@ let handler = async (m, { conn, user, args, usedPrefix }) => {
 
   user.coins += premio
 
-  const corto = `${primeraLinea ?? lineaResultado(apuesta, premio)}\n${lineaSaldo(user.coins)}`
+  const corto = `${primeraLinea ?? resultLine(apuesta, premio)}\n${balanceLine(user.coins)}`
   const completo = `${caja(' 🎰 *「 JACKPOT 」* 🎰', [`        ${casillas.join(' ┃ ')}`], 15)}\n${corto}`
 
   await m.react('🎰')

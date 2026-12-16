@@ -1,5 +1,5 @@
-import { precios, siHayTexto } from '../../lib/economy.js'
-import { publicacion, avisoPrivado } from '../../lib/helpers/ytdlp.js'
+import { precios, ifText } from '../../lib/economy.js'
+import { publicacion, privateMsg } from '../../lib/helpers/ytdlp.js'
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
   if (!/^https?:\/\/\S*instagram\.com\//i.test(args[0] || '')) {
@@ -10,11 +10,11 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
   await m.espera()
   try {
     for (const { video, buffer } of await publicacion(args[0])) {
-      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4', caption: m.conCobro() } : { image: buffer, caption: m.conCobro() }, { quoted: m })
+      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4', caption: m.withCharge() } : { image: buffer, caption: m.withCharge() }, { quoted: m })
     }
   } catch (e) {
     console.error('❌ instagram:', e.message)
-    if (e.privado) await m.reply(avisoPrivado('Instagram'))
+    if (e.privado) await m.reply(privateMsg('Instagram'))
     else await m.reply(global.messages.error)
     return false
   }
@@ -22,6 +22,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 
 handler.command = ['ig', 'instagram']
 handler.descarga = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.diamonds = ifText(precios.descarga)
 
 export default handler

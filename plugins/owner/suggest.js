@@ -1,4 +1,4 @@
-import { mandarAlOwner, avisoParaOwner, formatTime } from '../../lib/simple.js'
+import { notifyOwner, ownerText, formatTime } from '../../lib/simple.js'
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) {
@@ -6,7 +6,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     return false
   }
 
-  const enviado = await mandarAlOwner(conn, avisoParaOwner(conn, m, '  💡 *「 SUGERENCIA 」* 💡', text))
+  const enviado = await notifyOwner(conn, ownerText(conn, m, '  💡 *「 SUGERENCIA 」* 💡', text))
   if (!enviado) {
     await m.reply('_No pude mandarle tu sugerencia a mi creador, inténtalo más tarde._ 😿')
     return false

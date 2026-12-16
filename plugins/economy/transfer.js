@@ -1,5 +1,5 @@
 import { getTarget, tag } from '../../lib/simple.js'
-import { cuentaDe } from '../../lib/database.js'
+import { getUser } from '../../lib/database.js'
 import { economia } from '../../lib/economy.js'
 
 const cfg = economia.transferMonedas
@@ -25,19 +25,19 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
     return m.reply('_No puedes transferirte monedas a ti mismo, idiota._')
   }
 
-  const targetUser = cuentaDe(target)
+  const targetUser = getUser(target)
   if (!targetUser || !targetUser.registered) {
     return m.reply(`_*${tag(target)}* no está registrado, no puedes transferirle._`, { mentions: [target] })
   }
 
   const comision = Math.ceil(cantidad * cfg.comision)
-  const totalDescontar = cantidad + comision
+  const totalCost = cantidad + comision
 
-  if (user.coins < totalDescontar) {
-    return m.reply(`_No tienes suficientes monedas para transferir. Necesitas *${totalDescontar}* (incluyendo la comisión de *${comision}*)._`)
+  if (user.coins < totalCost) {
+    return m.reply(`_No tienes suficientes monedas para transferir. Necesitas *${totalCost}* (incluyendo la comisión de *${comision}*)._`)
   }
 
-  user.coins -= totalDescontar
+  user.coins -= totalCost
   targetUser.coins += cantidad
 
   return m.reply([

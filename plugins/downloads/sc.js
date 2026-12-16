@@ -1,4 +1,4 @@
-import { precios, siHayTexto } from '../../lib/economy.js'
+import { precios, ifText } from '../../lib/economy.js'
 import { descargar, resultados } from '../../lib/helpers/ytdlp.js'
 
 const completa = r => r.formatos.some(f => !/preview/i.test(f))
@@ -34,6 +34,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
 handler.command = ['soundcloud', 'sc']
 handler.descarga = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.diamonds = ifText(precios.descarga)
 
 export default handler

@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
+import { tag, readData, pickNew } from '../../lib/simple.js'
 import { economia } from '../../lib/economy.js'
 
 const maxErrores = 6
@@ -144,7 +144,7 @@ function vigilar(conn, j) {
 
 let handler = async (m, { conn }) => {
   const actual = buscar(m)
-  const categorias = leerDatos('game/hangman', {})
+  const categorias = readData('game/hangman', {})
 
   if (actual) return m.reply(`_Ya tienes un ahorcado en juego, termínalo para abrir otro. Si lo dejas *${inactividad / 60000}* minuto sin jugar, se cierra solo._ 🪢`)
 
@@ -153,7 +153,7 @@ let handler = async (m, { conn }) => {
   const clave = disponibles[Math.floor(Math.random() * disponibles.length)]
 
   const categoria = categorias[clave]
-  const palabra = elegirSinRepetir(`ahorcado:${clave}:${m.chat}`, palabrasDe(categoria))
+  const palabra = pickNew(`ahorcado:${clave}:${m.chat}`, palabrasDe(categoria))
   const grupo = Object.entries(categoria.generos || {}).find(([, lista]) => lista.includes(palabra))?.[0] || null
   const juego = { chat: m.chat, jugador: m.sender, jugadorPn: m.pn?.(m.sender), palabra, categoria, grupo, letras: new Set(), errores: 0, mensajes: new Set(), avisados: new Set() }
   activos.set(m.chat, [...(activos.get(m.chat) || []), juego])

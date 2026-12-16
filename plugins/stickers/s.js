@@ -1,4 +1,4 @@
-import { createSticker, autorSticker, maxSegundos, esAnimado } from '../../lib/sticker.js'
+import { createSticker, stickerAuthor, maxSegundos, checkAnimated } from '../../lib/sticker.js'
 
 const isMedia = x => x && /^(image|video)\//.test(x.mimetype || '')
 
@@ -20,8 +20,8 @@ let handler = async (m, { conn, user, usedPrefix, command }) => {
   if (isVideo) await m.espera()
 
   try {
-    const sticker = await createSticker(await src.download(), { isVideo, ...autorSticker(m, user) })
-    await conn.sendMessage(m.chat, { sticker, isAnimated: esAnimado(sticker) }, { quoted: m })
+    const sticker = await createSticker(await src.download(), { isVideo, ...stickerAuthor(m, user) })
+    await conn.sendMessage(m.chat, { sticker, isAnimated: checkAnimated(sticker) }, { quoted: m })
   } catch (e) {
     console.error('❌ Error creando sticker:', e.code === 'ENOENT' ? 'ffmpeg no está instalado' : e)
     await m.reply(global.messages.error)

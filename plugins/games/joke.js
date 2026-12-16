@@ -1,7 +1,7 @@
-import { leerDatos, elegirSinRepetir } from '../../lib/simple.js'
+import { readData, pickNew } from '../../lib/simple.js'
 
 let handler = async m => {
-  const chiste = elegirSinRepetir(`chiste:${m.chat}`, leerDatos('game/joke'))
+  const chiste = pickNew(`chiste:${m.chat}`, readData('game/joke'))
   if (!chiste) return m.reply('_No hay chistes guardados._')
   return m.reply(chiste.map(l => `_${l}_`).join('\n'))
 }

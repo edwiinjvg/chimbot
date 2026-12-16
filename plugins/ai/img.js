@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { precios } from '../../lib/economy.js'
-import { lolhumanArchivo, hayLolhuman } from '../../lib/helpers/http.js'
+import { lolhumanFile, hasLolhuman } from '../../lib/helpers/http.js'
 
 const modeloImagen = '@cf/black-forest-labs/flux-1-schnell'
 const maxTexto = 500
@@ -12,7 +12,7 @@ const revisar = `Recibes la descripción de una imagen que alguien quiere genera
 - "adulto": true si pide desnudos, contenido sexual o pornográfico.
 - "menores": true si en la imagen sale algún niño, niña o menor de edad.`
 
-async function prepararPedido(texto) {
+async function parseRequest(texto) {
   const ia = global.ia || {}
   const intentos = []
   if (ia.groq?.key) intentos.push(async () => {
@@ -44,7 +44,7 @@ async function prepararPedido(texto) {
   return { prompt: texto, adulto: false, menores: false, revisado: false }
 }
 
-const pareceAdulto = t => /\b(desnud|porn|sex|tetas|culo|pene|verga|vagina|nude|naked|nsfw|hentai|xxx)/i.test(t)
+const looksAdult = t => /\b(desnud|porn|sex|tetas|culo|pene|verga|vagina|nude|naked|nsfw|hentai|xxx)/i.test(t)
 
 let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
   const cf = global.ia?.cloudflare
@@ -66,8 +66,8 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
   ocupados.add(m.sender)
   await m.espera('🎨')
   try {
-    const pedido = await prepararPedido(texto)
-    const adulto = pedido.adulto || (!pedido.revisado && pareceAdulto(texto))
+    const pedido = await parseRequest(texto)
+    const adulto = pedido.adulto || (!pedido.revisado && looksAdult(texto))
 
     if (adulto && pedido.menores) {
       await m.reply('_Eso no lo voy a hacer._')
@@ -105,18 +105,18 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
       }
     }
 
-    for (let intento = 0; !imagen && !adulto && hayLolhuman() && intento < 2; intento++) {
+    for (let intento = 0; !imagen && !adulto && hasLolhuman() && intento < 2; intento++) {
       if (intento) await new Promise(r => setTimeout(r, 2000))
       try {
-        imagen = await lolhumanArchivo('dall-e', { text: pedido.prompt.slice(0, 900) }, { timeout: 90_000 })
+        imagen = await lolhumanFile('dall-e', { text: pedido.prompt.slice(0, 900) }, { timeout: 90_000 })
       } catch (e) {
         error = `${error} | dall-e: ${e.message}`
       }
     }
 
-    if (!imagen && !adulto && hayLolhuman()) {
+    if (!imagen && !adulto && hasLolhuman()) {
       try {
-        const pequeña = await lolhumanArchivo('diffusion-prompt', { prompt: pedido.prompt.slice(0, 900) }, { timeout: 120_000 })
+        const pequeña = await lolhumanFile('diffusion-prompt', { prompt: pedido.prompt.slice(0, 900) }, { timeout: 120_000 })
         imagen = await sharp(pequeña).resize(768, 768, { kernel: 'lanczos3' }).png().toBuffer()
       } catch (e) {
         error = `${error} | diffusion: ${e.message}`
@@ -131,7 +131,7 @@ let handler = async (m, { conn, text, usedPrefix, command, user, chat }) => {
       return false
     }
 
-    await conn.sendMessage(m.chat, { image: imagen, caption: m.conCobro() }, { quoted: m })
+    await conn.sendMessage(m.chat, { image: imagen, caption: m.withCharge() }, { quoted: m })
   } catch (e) {
     console.error('❌ crear:', e.message)
     await m.reply(global.messages.error)

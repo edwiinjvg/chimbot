@@ -6,7 +6,7 @@ import { economia } from '../../lib/economy.js'
 const minimo = 2
 const maximo = 10
 const cartasIniciales = 7
-const faltasMaximas = 2
+const maxMisses = 2
 
 const colores = { rojo: '🟥', amarillo: '🟨', verde: '🟩', azul: '🟦' }
 const valores = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'salta', 'reversa', '+2']
@@ -119,7 +119,7 @@ function enOtroJuego(m) {
 
 const mencionados = (p, texto) => p.vistos.filter(j => texto.includes(tag(j)))
 
-function conMenciones(m) {
+function addMentions(m) {
   const reply = m.reply
   m.reply = (texto, extra = {}) => {
     const conocidos = [m.sender, ...[...partidas.values()].flatMap(p => p.vistos)]
@@ -223,17 +223,17 @@ function cerrar(p) {
   if (partidas.get(p.chat) === p) partidas.delete(p.chat)
 }
 
-function programarSala(conn, p) {
+function lobbyTimer(conn, p) {
   clearTimeout(p.timer)
   p.timer = setTimeout(() => {
     if (partidas.get(p.chat) !== p || p.estado !== 'sala') return
     cerrar(p)
-    devolverTodo(p)
+    refundAll(p)
     decirGrupo(conn, p, p.apuesta ? '- _Se cerró la sala de UNO porque nadie la arrancó._ ⏰\n- _Les devolví sus monedas._ 💰' : '_Se cerró la sala de UNO porque nadie la arrancó._ ⏰')
   }, economia.uno.sala)
 }
 
-function reiniciarReloj(conn, p) {
+function resetTimer(conn, p) {
   clearTimeout(p.timer)
   const ronda = ++p.ronda
   p.timer = setTimeout(() => agotado(conn, p, ronda), economia.uno.turno)
@@ -243,10 +243,10 @@ function avanzar(conn, p, pasos = 1) {
   p.turno = siguiente(p, pasos)
   p.robada = null
   p.pendiente = null
-  reiniciarReloj(conn, p)
+  resetTimer(conn, p)
 }
 
-async function anunciarTurno(conn, p, lineas) {
+async function announceTurn(conn, p, lineas) {
   if (partidas.get(p.chat) !== p) return
   const quien = actual(p)
   for (const j of [...p.jugadores]) {
@@ -279,7 +279,7 @@ function devolver(p, jugador) {
   p.pozo -= p.apuesta
 }
 
-const devolverTodo = p => p.jugadores.forEach(j => devolver(p, j))
+const refundAll = p => p.jugadores.forEach(j => devolver(p, j))
 
 function premio(p, jugador) {
   const u = global.db.data.users[jugador]
@@ -314,7 +314,7 @@ function sacar(p, jugador) {
   else if (eraSuTurno) p.turno = p.sentido === 1 ? i % n : (i - 1 + n) % n
 }
 
-async function quitarJugador(conn, p, jugador, lineas) {
+async function removePlayer(conn, p, jugador, lineas) {
   const eraSuTurno = actual(p) === jugador
   sacar(p, jugador)
   if (p.jugadores.length < minimo) {
@@ -332,17 +332,17 @@ async function quitarJugador(conn, p, jugador, lineas) {
   if (!eraSuTurno) return aTodos(conn, p, juntar(lineas))
   p.robada = null
   p.pendiente = null
-  reiniciarReloj(conn, p)
-  return anunciarTurno(conn, p, lineas)
+  resetTimer(conn, p)
+  return announceTurn(conn, p, lineas)
 }
 
 function agotado(conn, p, ronda) {
   if (partidas.get(p.chat) !== p || p.estado !== 'jugando' || p.ronda !== ronda) return
   const jugador = actual(p)
   const faltas = (p.faltas[jugador] ?? 0) + 1
-  if (faltas >= faltasMaximas) {
+  if (faltas >= maxMisses) {
     privado(conn, p, jugador, '- _Te saqué del UNO porque no jugaste dos veces seguidas._ 💤\n- _Cuando termine la partida, el resultado sale en el grupo._ 📊')
-    return quitarJugador(conn, p, jugador, [`- _*${tag(jugador)}* fue expulsado del UNO porque no jugó._ 💤`])
+    return removePlayer(conn, p, jugador, [`- _*${tag(jugador)}* fue expulsado del UNO porque no jugó._ 💤`])
   }
   p.faltas[jugador] = faltas
   const lineas = [p.robada
@@ -350,7 +350,7 @@ function agotado(conn, p, ronda) {
     : `- _*${tag(jugador)}* se demoró mucho y se comió una carta._ ⏰`]
   if (!p.robada) robar(p, jugador, 1)
   avanzar(conn, p)
-  return anunciarTurno(conn, p, lineas)
+  return announceTurn(conn, p, lineas)
 }
 
 async function tirar(conn, m, p, jugador, indice, textoColor) {
@@ -389,7 +389,7 @@ async function tirar(conn, m, p, jugador, indice, textoColor) {
     lineas.push(`- _*${tag(victima)}* se come *${n}* cartas y pierde el turno._ 😵`)
   }
   avanzar(conn, p, pasos)
-  return anunciarTurno(conn, p, lineas)
+  return announceTurn(conn, p, lineas)
 }
 
 async function comer(conn, m, p, jugador) {
@@ -400,18 +400,18 @@ async function comer(conn, m, p, jugador) {
   const [c] = robar(p, jugador, 1)
   if (!c) {
     avanzar(conn, p)
-    return anunciarTurno(conn, p, [`- _Ya no quedan cartas para comer, ${tag(jugador)} pasa._ 🃏`])
+    return announceTurn(conn, p, [`- _Ya no quedan cartas para comer, ${tag(jugador)} pasa._ 🃏`])
   }
   const i = mano.indexOf(c) + 1
   if (sePuede(p, c)) {
     p.robada = c
-    reiniciarReloj(conn, p)
+    resetTimer(conn, p)
     const como = c.color ? `*${i}*` : `*${i}* y el color (por ejemplo *${i} azul*)`
     return privado(conn, p, jugador, `- _Te salió ${carta(c)} y sí puedes tirarla._\n- _Escribe ${como} para tirarla, o *pasar* para quedártela._`)
   }
   avanzar(conn, p)
   await privado(conn, p, jugador, `_Te salió ${carta(c)}, no la puedes tirar, así que pasas._ 🃏`)
-  return anunciarTurno(conn, p, [`- _*${tag(jugador)}* comió una carta._ 🃏`])
+  return announceTurn(conn, p, [`- _*${tag(jugador)}* comió una carta._ 🃏`])
 }
 
 function pasar(conn, m, p, jugador) {
@@ -419,7 +419,7 @@ function pasar(conn, m, p, jugador) {
   p.faltas[jugador] = 0
   avanzar(conn, p)
   if (!m.isGroup) m.react('👌')
-  return anunciarTurno(conn, p, [`- _*${tag(jugador)}* comió una carta y pasó._ 🃏`])
+  return announceTurn(conn, p, [`- _*${tag(jugador)}* comió una carta y pasó._ 🃏`])
 }
 
 async function mover(conn, m, p, jugador, texto) {
@@ -456,7 +456,7 @@ async function entrar(conn, m, p, suya, usedPrefix, command, apuesta = 0) {
       manos: {}, mazo: [], descarte: [], color: null, sentido: 1, turno: 0, robada: null, pendiente: null, faltas: {}, explicados: [], ronda: 0, timer: null
     }
     if (apuesta && !cobrar(m, nueva, apuesta)) return
-    programarSala(conn, nueva)
+    lobbyTimer(conn, nueva)
     partidas.set(m.chat, nueva)
     return guardarSala(nueva, await m.reply(sala(nueva, `_*${tag(m.sender)}* abrió una sala de UNO${apuesta ? ` apostando *${apuesta}* monedas` : ''}._ 🎴`)))
   }
@@ -465,7 +465,7 @@ async function entrar(conn, m, p, suya, usedPrefix, command, apuesta = 0) {
   if (p.apuesta && !cobrar(m, p, p.apuesta)) return
   p.jugadores.push(m.sender)
   if (!p.vistos.includes(m.sender)) p.vistos.push(m.sender)
-  programarSala(conn, p)
+  lobbyTimer(conn, p)
   const aviso = apuesta && apuesta !== p.apuesta ? ` La sala ya estaba abierta ${p.apuesta ? `con apuesta de *${p.apuesta}*` : 'sin apuesta'}.` : ''
   return guardarSala(p, await m.reply(sala(p, `_*${tag(m.sender)}* se unió a la sala de UNO.${aviso}_ 🎴`)))
 }
@@ -491,7 +491,7 @@ async function empezar(conn, m, p, usedPrefix, command, { isAdmin, isOwner }) {
   }
   p.descarte = [primera]
   p.color = primera.color
-  reiniciarReloj(conn, p)
+  resetTimer(conn, p)
 
   await decirGrupo(conn, p, '- _*¡Empezó el UNO!*_ 🎴\n- _Les mandé sus cartas por privado, desde allá se juega._ 📩')
   for (const j of [...p.jugadores]) await mandarMano(conn, p, j)
@@ -502,7 +502,7 @@ async function terminar(conn, m, p, { isAdmin, isOwner }) {
   if (m.sender !== p.creador && !isAdmin && !isOwner) return m.reply(`_¡Solo ${tag(p.creador)} o los admins pueden cancelar la partida!_`)
   const eraSala = p.estado === 'sala'
   cerrar(p)
-  devolverTodo(p)
+  refundAll(p)
   const con = (texto, devuelto) => p.apuesta ? `- ${texto}\n- _${devuelto}_ 💰` : texto
   if (eraSala) return m.reply(con('_¡Se cerró la sala de UNO exitosamente!_', 'Les devolví sus monedas.'))
   await m.reply(con('_¡Se canceló la partida de UNO! Esta vez no hay premio._', 'Les devolví sus monedas a los que seguían jugando.'))
@@ -511,7 +511,7 @@ async function terminar(conn, m, p, { isAdmin, isOwner }) {
 
 async function salir(conn, m, p, jugador) {
   if (!m.isGroup || m.chat !== p.chat) await m.reply('_Listo, abandonaste el UNO._')
-  if (p.estado !== 'sala') return quitarJugador(conn, p, jugador, [`- _*${tag(jugador)}* abandonó el UNO._ 🏃`])
+  if (p.estado !== 'sala') return removePlayer(conn, p, jugador, [`- _*${tag(jugador)}* abandonó el UNO._ 🏃`])
   devolver(p, jugador)
   p.jugadores.splice(p.jugadores.indexOf(jugador), 1)
   if (!p.jugadores.length) {
@@ -522,7 +522,7 @@ async function salir(conn, m, p, jugador) {
   return guardarSala(p, await decirGrupo(conn, p, sala(p, `_*${tag(jugador)}* abandonó de la sala._`)))
 }
 
-const respuestasSala = {
+const lobbyReplies = {
   unirse: ['unirme', 'unirse', 'me uno', 'yo', 'entro', 'entrar'],
   empezar: palabras.empezar
 }
@@ -537,27 +537,27 @@ const guardarSala = (p, enviado) => {
   return enviado
 }
 
-async function responderSala(conn, m, user) {
+async function onLobbyReply(conn, m, user) {
   const p = partidas.get(m.chat)
   if (!p || p.estado !== 'sala') return false
   const id = m.quoted?.key?.id
   const citado = Boolean(id && m.quoted.key.fromMe && p.salas?.has(id))
   const op = limpiar(m.text).replace(/[^a-z0-9ñ ]/g, '').trim()
-  const lista = citado ? respuestasSala : sinCitar
+  const lista = citado ? lobbyReplies : sinCitar
   const accion = Object.keys(lista).find(k => lista[k].includes(op))
   if (!accion) return false
   if (!citado) {
     if (accion === 'empezar' && m.sender !== p.creador && !m.isAdmin && !m.isOwner) return false
     if (accion === 'unirse' && buscar(m).p) return false
   }
-  conMenciones(m)
+  addMentions(m)
   if (accion === 'empezar') await empezar(conn, m, p, p.usedPrefix, p.command, { isAdmin: m.isAdmin, isOwner: m.isOwner })
   else await entrar(conn, m, p, buscar(m).p, p.usedPrefix, p.command)
   return true
 }
 
 let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) => {
-  conMenciones(m)
+  addMentions(m)
   const op = limpiar(args[0])
   const { p: suya, jugador } = buscar(m)
 
@@ -600,12 +600,12 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
 
 handler.before = async (m, { conn, user }) => {
   if (!partidas.size || m.fromMe || !m.text) return false
-  if (m.isGroup) return responderSala(conn, m, user)
+  if (m.isGroup) return onLobbyReply(conn, m, user)
   const texto = m.text.trim()
   if (texto.length > 20 || global.config.prefixes.some(x => texto.startsWith(x))) return false
   const { p, jugador } = buscar(m)
   if (!p || p.estado !== 'jugando') return false
-  conMenciones(m)
+  addMentions(m)
   return mover(conn, m, p, jugador, texto)
 }
 

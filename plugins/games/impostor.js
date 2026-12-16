@@ -1,4 +1,4 @@
-import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
+import { tag, readData, pickNew } from '../../lib/simple.js'
 import { normalizeJid } from '../../lib/helpers/jid.js'
 import { caja } from '../../lib/helpers/caja.js'
 import { economia } from '../../lib/economy.js'
@@ -6,7 +6,7 @@ import { economia } from '../../lib/economy.js'
 const minimo = 3
 const maximo = 10
 const largoPista = 30
-const faltasMaximas = 2
+const maxMisses = 2
 
 const palabras = {
   unirse: ['unirse', 'unirme', 'entrar', 'jugar', 'join'],
@@ -26,7 +26,7 @@ global.nombresJuegos.impostor = 'al impostor'
 const limpiar = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim()
 const enLista = xs => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}` : xs.join('')
 const tiempoTexto = ms => ms % 60000 ? `${ms / 1000} segundos` : `${ms / 60000} minuto${ms === 60000 ? '' : 's'}`
-const cantidadImpostores = n => n >= 9 ? 3 : n >= 6 ? 2 : 1
+const impostorCount = n => n >= 9 ? 3 : n >= 6 ? 2 : 1
 const actual = p => p.vivos[p.turno]
 const vivas = p => partidas.get(p.chat) === p
 const esImpostor = (p, j) => p.impostores.includes(j)
@@ -46,13 +46,13 @@ function barajar(lista) {
 }
 
 function categoriaDe(palabra) {
-  const datos = leerDatos('game/impostor', {})
+  const datos = readData('game/impostor', {})
   const opciones = Object.keys(datos).filter(k => datos[k]?.includes(palabra))
   return opciones[Math.floor(Math.random() * opciones.length)] || null
 }
 
-function todasLasPalabras() {
-  const datos = leerDatos('game/impostor', {})
+function allWords() {
+  const datos = readData('game/impostor', {})
   return [...new Set(Object.values(datos).flat().filter(Boolean))]
 }
 
@@ -72,7 +72,7 @@ function enOtroJuego(m) {
 
 const mencionados = (p, texto) => p.vistos.filter(j => texto.includes(tag(j)))
 
-function conMenciones(m) {
+function addMentions(m) {
   const reply = m.reply
   m.reply = (texto, extra = {}) => {
     const conocidos = [m.sender, ...[...partidas.values()].flatMap(p => p.vistos)]
@@ -105,7 +105,7 @@ function sala(p, encabezado = '') {
     ? [`_Sala llena, ${tag(p.creador)} la arranca escribiendo *empezar*._`]
     : [`_Únete escribiendo *me uno*, pueden jugar de ${minimo} a ${maximo}._`]
   if (!llena && p.jugadores.length >= minimo) pie.push(`_${tag(p.creador)} la arranca escribiendo *empezar*._`)
-  if (p.jugadores.length >= minimo) pie.push(`_Con ${p.jugadores.length} jugadores habría ${impostoresTexto(cantidadImpostores(p.jugadores.length))}._ 🕵️`)
+  if (p.jugadores.length >= minimo) pie.push(`_Con ${p.jugadores.length} jugadores habría ${impostoresTexto(impostorCount(p.jugadores.length))}._ 🕵️`)
   pie.push('_Las palabras les llegan por privado y desde allá se juega._')
   const partes = [
     encabezado && '- ' + encabezado,
@@ -156,7 +156,7 @@ function cerrar(p) {
   if (vivas(p)) partidas.delete(p.chat)
 }
 
-function programarSala(conn, p) {
+function lobbyTimer(conn, p) {
   clearTimeout(p.timer)
   p.timer = setTimeout(() => {
     if (!vivas(p) || p.estado !== 'sala') return
@@ -213,7 +213,7 @@ function sinPista(conn, p) {
   if (p.estado !== 'pistas') return
   const jugador = actual(p)
   p.faltas[jugador] = (p.faltas[jugador] ?? 0) + 1
-  if (p.faltas[jugador] >= faltasMaximas) {
+  if (p.faltas[jugador] >= maxMisses) {
     p.salieron.push(jugador)
     return sacar(conn, p, jugador, `- _*${tag(jugador)}* no dio pista dos veces seguidas y lo saqué, ${esImpostor(p, jugador) ? '*¡era impostor!*' : 'era inocente'}._ 💤`, false, '- _Te saqué de la partida porque no diste tu pista dos veces seguidas._ 💤')
   }
@@ -406,7 +406,7 @@ async function entrar(conn, m, p, suya, usedPrefix, command) {
       chat: m.chat, usedPrefix, command, creador: m.sender, jugadores: [m.sender], vistos: [m.sender], estado: 'sala',
       palabra: null, impostores: [], vivos: [], salieron: [], historial: [], turno: 0, ronda: 0, pistas: {}, votos: {}, faltas: {}, vez: 0, timer: null
     }
-    programarSala(conn, nueva)
+    lobbyTimer(conn, nueva)
     partidas.set(m.chat, nueva)
     return guardarSala(nueva, await m.reply(sala(nueva, `_*${tag(m.sender)}* abrió una sala del impostor._ 🕵️`)))
   }
@@ -414,7 +414,7 @@ async function entrar(conn, m, p, suya, usedPrefix, command) {
   if (p.jugadores.length >= maximo) return m.reply(`_¡Sala llena! el límite es de ${maximo} jugadores._`)
   p.jugadores.push(m.sender)
   if (!p.vistos.includes(m.sender)) p.vistos.push(m.sender)
-  programarSala(conn, p)
+  lobbyTimer(conn, p)
   return guardarSala(p, await m.reply(sala(p, `_*${tag(m.sender)}* se unió a la sala del impostor._ 🕵️`)))
 }
 
@@ -423,14 +423,14 @@ async function empezar(conn, m, p, usedPrefix, command, { isAdmin, isOwner }) {
   if (p.estado !== 'sala') return m.reply('_¡La partida del impostor ya estaba empezada!_')
   if (m.sender !== p.creador && !isAdmin && !isOwner) return m.reply(`_¡Solo ${tag(p.creador)} o los admins pueden arrancar la partida!_`)
   if (p.jugadores.length < minimo) return m.reply(`_¡Falta gente! se necesitan al menos ${minimo} jugadores para empezar._`)
-  const palabra = elegirSinRepetir(`impostor:${m.chat}`, todasLasPalabras())
+  const palabra = pickNew(`impostor:${m.chat}`, allWords())
   if (!palabra) return m.reply('_No hay palabras guardadas para el impostor._')
 
   barajar(p.jugadores)
   p.palabra = palabra
   p.categoria = categoriaDe(palabra)
   p.vivos = [...p.jugadores]
-  p.impostores = barajar([...p.jugadores]).slice(0, cantidadImpostores(p.jugadores.length))
+  p.impostores = barajar([...p.jugadores]).slice(0, impostorCount(p.jugadores.length))
   const n = p.impostores.length
 
   await decirGrupo(conn, p, `- _*¡Empezó la partida del impostor!*_ 🕵️\n- _Entre los *${p.jugadores.length}* hay ${impostoresTexto(n)}._\n- _Les mandé su palabra por privado, desde allá se juega._ 📩`)
@@ -484,7 +484,7 @@ async function salir(conn, m, p, jugador) {
   return sacar(conn, p, jugador, `- _*${tag(jugador)}* abandonó la partida, ${esImpostor(p, jugador) ? '*¡era impostor!*' : 'era inocente'}._ 🏃`)
 }
 
-const respuestasSala = {
+const lobbyReplies = {
   unirse: ['unirme', 'unirse', 'me uno', 'yo', 'entro', 'entrar'],
   empezar: palabras.empezar
 }
@@ -499,13 +499,13 @@ const guardarSala = (p, enviado) => {
   return enviado
 }
 
-async function responderSala(conn, m, user) {
+async function onLobbyReply(conn, m, user) {
   const p = partidas.get(m.chat)
   if (!p || p.estado !== 'sala') return false
   const id = m.quoted?.key?.id
   const citado = Boolean(id && m.quoted.key.fromMe && p.salas?.has(id))
   const op = limpiar(m.text).replace(/[^a-z0-9ñ ]/g, '').trim()
-  const lista = citado ? respuestasSala : sinCitar
+  const lista = citado ? lobbyReplies : sinCitar
   const accion = Object.keys(lista).find(k => lista[k].includes(op))
   if (!accion) return false
   if (!citado) {
@@ -517,14 +517,14 @@ async function responderSala(conn, m, user) {
     await m.reply(global.messages.registered)
     return true
   }
-  conMenciones(m)
+  addMentions(m)
   if (accion === 'empezar') await empezar(conn, m, p, p.usedPrefix, p.command, { isAdmin: m.isAdmin, isOwner: m.isOwner })
   else await entrar(conn, m, p, buscar(m).p, p.usedPrefix, p.command)
   return true
 }
 
 let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) => {
-  conMenciones(m)
+  addMentions(m)
   const op = limpiar(args[0])
   const { p: suya, jugador } = buscar(m)
 
@@ -557,12 +557,12 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
 
 handler.before = async (m, { conn, user }) => {
   if (!partidas.size || m.fromMe || !m.text) return false
-  if (m.isGroup) return responderSala(conn, m, user)
+  if (m.isGroup) return onLobbyReply(conn, m, user)
   const texto = m.text.trim()
   if (!texto || texto.length > 300 || global.config.prefixes.some(x => texto.startsWith(x))) return false
   const { p, jugador } = buscar(m)
   if (!p || !['pistas', 'votacion'].includes(p.estado)) return false
-  conMenciones(m)
+  addMentions(m)
   if (!p.vivos.includes(jugador)) return false
   if (p.estado === 'pistas') {
     await darPista(conn, m, p, jugador, texto)

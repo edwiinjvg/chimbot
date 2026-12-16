@@ -1,8 +1,8 @@
 import { jidNumber } from '../../lib/helpers/jid.js'
-import { nombreDe } from '../../lib/simple.js'
-import { createSticker, autorSticker } from '../../lib/sticker.js'
+import { getName } from '../../lib/simple.js'
+import { createSticker, stickerAuthor } from '../../lib/sticker.js'
 
-const fotoPorDefecto = 'https://telegra.ph/file/320b066dc81928b782c7b.png'
+const defaultPhoto = 'https://telegra.ph/file/320b066dc81928b782c7b.png'
 const maxCaracteres = 100
 
 let handler = async (m, { conn, args, user, usedPrefix, command }) => {
@@ -20,8 +20,8 @@ let handler = async (m, { conn, args, user, usedPrefix, command }) => {
   }
 
   const quien = m.quoted ? m.pn(m.quoted.sender) : m.sender
-  const nombre = nombreDe(conn, m, quien) || jidNumber(quien)
-  const fotoPerfil = await conn.profilePictureUrl(quien, 'image').catch(() => fotoPorDefecto)
+  const nombre = getName(conn, m, quien) || jidNumber(quien)
+  const fotoPerfil = await conn.profilePictureUrl(quien, 'image').catch(() => defaultPhoto)
 
   await m.espera()
 
@@ -49,7 +49,7 @@ let handler = async (m, { conn, args, user, usedPrefix, command }) => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
     const json = await res.json()
-    const sticker = await createSticker(Buffer.from(json.result.image, 'base64'), { ...autorSticker(m, user) })
+    const sticker = await createSticker(Buffer.from(json.result.image, 'base64'), { ...stickerAuthor(m, user) })
 
     await conn.sendMessage(m.chat, { sticker }, { quoted: m })
   } catch (e) {

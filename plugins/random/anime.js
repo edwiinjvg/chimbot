@@ -1,10 +1,10 @@
-import { leerDatos, elegirSinRepetir } from '../../lib/simple.js'
-import { imagenConBotones } from '../../lib/helpers/media.js'
+import { readData, pickNew } from '../../lib/simple.js'
+import { sendButtons } from '../../lib/helpers/media.js'
 
 const intentos = 3
 
 const personajes = () => {
-  const datos = leerDatos('random/anime', {})
+  const datos = readData('random/anime', {})
   return Object.fromEntries(Object.entries(datos).filter(([, p]) => p?.imagenes?.length))
 }
 
@@ -13,9 +13,9 @@ let handler = async (m, { conn, usedPrefix, command }) => {
   if (!personaje) return false
   await m.espera()
   for (let i = 0; i < intentos; i++) {
-    const url = elegirSinRepetir(`anime:${command}:${m.chat}`, personaje.imagenes)
+    const url = pickNew(`anime:${command}:${m.chat}`, personaje.imagenes)
     try {
-      return await imagenConBotones(conn, m.chat, { url }, `_*${personaje.nombre}*_ · _${personaje.anime}_`, [['🔁 𝘚𝘐𝘎𝘜𝘐𝘌𝘕𝘛𝘌 🔁', usedPrefix + command]], m)
+      return await sendButtons(conn, m.chat, { url }, `_*${personaje.nombre}*_ · _${personaje.anime}_`, [['🔁 𝘚𝘐𝘎𝘜𝘐𝘌𝘕𝘛𝘌 🔁', usedPrefix + command]], m)
     } catch (e) {
       console.error(`❌ anime ${command}: link caído ${url} (${e.message})`)
     }

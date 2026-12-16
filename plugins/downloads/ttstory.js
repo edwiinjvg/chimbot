@@ -1,4 +1,4 @@
-import { precios, siHayTexto } from '../../lib/economy.js'
+import { precios, ifText } from '../../lib/economy.js'
 import { createRequire } from 'module'
 import { getBuffer, getJson } from '../../lib/helpers/http.js'
 
@@ -14,14 +14,14 @@ async function tikwm(ruta) {
   return res.data
 }
 
-async function mandarHistoria(conn, m, h) {
+async function sendStory(conn, m, h) {
   if (h.images?.length) {
     for (const foto of h.images) {
       const imagen = await sharp(await getBuffer(link(foto))).jpeg({ quality: 92 }).toBuffer()
-      await conn.sendMessage(m.chat, { image: imagen, caption: m.conCobro() }, { quoted: m })
+      await conn.sendMessage(m.chat, { image: imagen, caption: m.withCharge() }, { quoted: m })
     }
   } else if (h.play) {
-    await conn.sendMessage(m.chat, { video: await getBuffer(link(h.play), { timeout: 60_000 }), mimetype: 'video/mp4', caption: m.conCobro() }, { quoted: m })
+    await conn.sendMessage(m.chat, { video: await getBuffer(link(h.play), { timeout: 60_000 }), mimetype: 'video/mp4', caption: m.withCharge() }, { quoted: m })
   }
 }
 
@@ -35,7 +35,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
   await m.espera()
   try {
     if (/^https?:\/\/\S*tiktok\.com\//i.test(entrada)) {
-      await mandarHistoria(conn, m, await tikwm(`/?url=${encodeURIComponent(entrada)}`))
+      await sendStory(conn, m, await tikwm(`/?url=${encodeURIComponent(entrada)}`))
       return
     }
 
@@ -49,7 +49,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
       await m.reply(`_*@${usuario}* no tiene historias activas ahora, o la cuenta es privada._`)
       return false
     }
-    for (const h of historias.slice(0, maxHistorias)) await mandarHistoria(conn, m, h)
+    for (const h of historias.slice(0, maxHistorias)) await sendStory(conn, m, h)
   } catch (e) {
     console.error('❌ ttstory:', e.message)
     await m.reply(global.messages.error)
@@ -59,6 +59,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 
 handler.command = ['ttstory', 'tiktokstory', 'ttstories', 'tthistoria']
 handler.descarga = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.diamonds = ifText(precios.descarga)
 
 export default handler

@@ -1,10 +1,10 @@
-import { precios, siHayTexto } from '../../lib/economy.js'
+import { precios, ifText } from '../../lib/economy.js'
 import fs from 'fs'
 import os from 'os'
 import path from 'path'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
-import { http, claveLolhuman } from '../../lib/helpers/http.js'
+import { http, lolKey } from '../../lib/helpers/http.js'
 
 const run = promisify(execFile)
 const maxHistorias = 15
@@ -85,7 +85,7 @@ const leerPedido = texto => {
 }
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
-  const key = claveLolhuman()
+  const key = lolKey()
 
   const { usuario, numero } = leerPedido((args[0] || '').trim())
   if (!usuario) {
@@ -131,10 +131,10 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
       const buffer = Buffer.from(await archivo.arrayBuffer())
       if (esVideo(link) || /video/.test(archivo.headers.get('content-type') || '')) {
         const foto = await fotoConMusica(buffer).catch(() => null)
-        if (foto) await conn.sendMessage(m.chat, { image: foto, caption: m.conCobro() }, { quoted: m })
-        else await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4', caption: m.conCobro() }, { quoted: m })
+        if (foto) await conn.sendMessage(m.chat, { image: foto, caption: m.withCharge() }, { quoted: m })
+        else await conn.sendMessage(m.chat, { video: buffer, mimetype: 'video/mp4', caption: m.withCharge() }, { quoted: m })
       } else {
-        await conn.sendMessage(m.chat, { image: buffer, caption: m.conCobro() }, { quoted: m })
+        await conn.sendMessage(m.chat, { image: buffer, caption: m.withCharge() }, { quoted: m })
       }
     }
   } catch (e) {
@@ -146,6 +146,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 
 handler.command = ['igstory', 'ighistoria', 'ighistorias', 'igstories']
 handler.descarga = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.diamonds = ifText(precios.descarga)
 
 export default handler

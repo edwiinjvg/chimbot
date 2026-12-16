@@ -13,10 +13,10 @@ import readline from 'readline'
 import fs from 'fs'
 
 import { loadDatabase, initSettings } from './lib/database.js'
-import { cachedGroupMetadata, updateGroupParticipants, updateGroupInfo, cargarLidsOwner } from './lib/permissions.js'
+import { cachedGroupMetadata, updateGroupParticipants, updateGroupInfo, loadLids } from './lib/permissions.js'
 import { normalizeJid } from './lib/helpers/jid.js'
 import { loadPlugins, handler } from './handler.js'
-import { versionWhatsApp, alConectar, avisarReinicio, alCerrar, siguienteEspera, getMessage, contadorReintentos, guardarLoQueEnvia } from './lib/conexion.js'
+import { waVersion, onConnect, notifyRestart, onClose, nextDelay, getMessage, retryCache, trackSent } from './lib/conexion.js'
 
 import welcomeEvent from './lib/events/welcome.js'
 import { detectParticipants, detectGroup, detectStub } from './lib/events/detect.js'
@@ -64,7 +64,7 @@ await loadPlugins()
 
 async function startBot() {
   const { state, saveCreds } = await useMultiFileAuthState(authDir)
-  const version = await versionWhatsApp()
+  const version = await waVersion()
 
   if (!state.creds.registered && !state.creds.me) {
     if (!mode) {
@@ -88,7 +88,7 @@ async function startBot() {
     version,
     cachedGroupMetadata: cachedGroupMetadata(() => sock),
     getMessage,
-    msgRetryCounterCache: contadorReintentos,
+    msgRetryCounterCache: retryCache,
     logger,
     auth: {
       creds: state.creds,
@@ -98,7 +98,7 @@ async function startBot() {
     markOnlineOnConnect: false,
     syncFullHistory: false
   })
-  guardarLoQueEnvia(sock)
+  trackSent(sock)
 
   let pairingRequested = false
 
@@ -125,18 +125,18 @@ async function startBot() {
     }
 
     if (connection === 'open') {
-      alConectar()
+      onConnect()
       initSettings(normalizeJid(sock.user.id))
       console.log(chalk.green('Bot conectado correctamente ✅'))
-      avisarReinicio(sock)
+      notifyRestart(sock)
 
-      const lids = await cargarLidsOwner(sock)
+      const lids = await loadLids(sock)
       if (!lids.length) console.log(chalk.yellow('No se pudo averiguar el LID del owner; si no te reconoce, pon "lid" en config.js'))
     }
 
     if (connection === 'close') {
       const vinculado = Boolean(state.creds.registered || state.creds.me)
-      const cierre = alCerrar(lastDisconnect?.error?.output?.statusCode, vinculado)
+      const cierre = onClose(lastDisconnect?.error?.output?.statusCode, vinculado)
       if (cierre.mensaje) console.log(cierre.mensaje)
 
       if (cierre.borrarSesion) {
@@ -175,7 +175,7 @@ async function startBot() {
     }
   })
 
-  const llamadasRespondidas = new Set()
+  const handledCalls = new Set()
 
   sock.ev.on('call', async calls => {
     const settings = global.db.data.settings[normalizeJid(sock.user?.id)]
@@ -185,9 +185,9 @@ async function startBot() {
       if (call.status !== 'offer') continue
       if (call.offline || call.isGroup || call.groupJid) continue
       if (Date.now() - new Date(call.date).getTime() > 60_000) continue
-      if (llamadasRespondidas.has(call.id)) continue
-      llamadasRespondidas.add(call.id)
-      if (llamadasRespondidas.size > 200) llamadasRespondidas.delete(llamadasRespondidas.values().next().value)
+      if (handledCalls.has(call.id)) continue
+      handledCalls.add(call.id)
+      if (handledCalls.size > 200) handledCalls.delete(handledCalls.values().next().value)
 
       await sock.rejectCall(call.id, call.from).catch(() => {})
       await sock.sendMessage(call.callerPn || call.from, { text: '_No respondo llamadas._' }).catch(() => {})
@@ -199,7 +199,7 @@ function reconectar(espera) {
   setTimeout(() => {
     startBot().catch(e => {
       console.error(chalk.red('❌ No se pudo reconectar:'), e)
-      reconectar(siguienteEspera())
+      reconectar(nextDelay())
     })
   }, espera)
 }

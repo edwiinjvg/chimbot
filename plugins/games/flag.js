@@ -1,4 +1,4 @@
-import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
+import { tag, readData, pickNew } from '../../lib/simple.js'
 import { economia } from '../../lib/economy.js'
 
 const tiempoLimite = 30 * 1000
@@ -25,7 +25,7 @@ let handler = async (m, { conn }) => {
     return
   }
 
-  const pais = elegirSinRepetir(`bandera:${m.chat}`, leerDatos('game/flag'))
+  const pais = pickNew(`bandera:${m.chat}`, readData('game/flag'))
   if (!pais?.codigo) return m.reply('_No hay países guardados._')
 
   await m.espera()

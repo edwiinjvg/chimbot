@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
+import { tag, readData, pickNew } from '../../lib/simple.js'
 import { getBuffer } from '../../lib/helpers/http.js'
 import { economia } from '../../lib/economy.js'
 
@@ -44,11 +44,11 @@ async function prepararImagen(url) {
 }
 
 async function elegir(chat) {
-  const datos = leerDatos('game/character', {})
+  const datos = readData('game/character', {})
   const conDatos = Object.keys(temas).filter(t => datos[t]?.length)
   for (let intento = 0; intento < 3; intento++) {
     const cual = conDatos[Math.floor(Math.random() * conDatos.length)]
-    const p = elegirSinRepetir(`personaje:${chat}:${cual}`, datos[cual] || [])
+    const p = pickNew(`personaje:${chat}:${cual}`, datos[cual] || [])
     if (!p?.imagen) continue
     try {
       return { ...p, tema: cual, ...await prepararImagen(p.imagen) }

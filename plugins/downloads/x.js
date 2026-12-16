@@ -1,6 +1,6 @@
-import { precios, siHayTexto } from '../../lib/economy.js'
+import { precios, ifText } from '../../lib/economy.js'
 import { getJson, getBuffer } from '../../lib/helpers/http.js'
-import { publicacion, avisoPrivado } from '../../lib/helpers/ytdlp.js'
+import { publicacion, privateMsg } from '../../lib/helpers/ytdlp.js'
 
 const token = id => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '')
 
@@ -26,18 +26,18 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
       for (const { tipo, url } of medios) {
         const buffer = await getBuffer(url, { timeout: 2 * 60_000 })
         await conn.sendMessage(m.chat, tipo === 'foto'
-          ? { image: buffer, caption: m.conCobro() }
-          : { video: buffer, mimetype: 'video/mp4', caption: m.conCobro(), ...(tipo === 'gif' ? { gifPlayback: true } : {}) }, { quoted: m })
+          ? { image: buffer, caption: m.withCharge() }
+          : { video: buffer, mimetype: 'video/mp4', caption: m.withCharge(), ...(tipo === 'gif' ? { gifPlayback: true } : {}) }, { quoted: m })
       }
       return
     }
 
     for (const { video, buffer } of await publicacion(args[0], { maximo: 4 })) {
-      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4', caption: m.conCobro() } : { image: buffer, caption: m.conCobro() }, { quoted: m })
+      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4', caption: m.withCharge() } : { image: buffer, caption: m.withCharge() }, { quoted: m })
     }
   } catch (e) {
     console.error('❌ twitter:', e.message)
-    if (e.privado) await m.reply(avisoPrivado('X'))
+    if (e.privado) await m.reply(privateMsg('X'))
     else if (/ningún elemento/.test(e.message)) await m.reply('_Ese tweet no tiene fotos ni videos, ya no existe o tiene contenido +18 (X no deja descargarlo sin iniciar sesión)._')
     else await m.reply(global.messages.error)
     return false
@@ -46,6 +46,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 
 handler.command = ['x', 'twitter', 'tw', 'xdl']
 handler.descarga = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.diamonds = ifText(precios.descarga)
 
 export default handler

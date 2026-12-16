@@ -1,4 +1,4 @@
-import { getJson, claveLolhuman } from '../../lib/helpers/http.js'
+import { getJson, lolKey } from '../../lib/helpers/http.js'
 import { tag } from '../../lib/simple.js'
 
 const api = 'https://api.lolhuman.xyz/api/akinator'
@@ -7,7 +7,7 @@ const maxPreguntas = 80
 const maxIntentos = 3
 const maxIntentosIA = 2
 const umbralSeguro = 90
-const preguntasEntreIntentos = 5
+const guessGap = 5
 const etiquetas = ['sí', 'no', 'no sé', 'probablemente', 'probablemente no']
 const identidad = { 'User-Agent': 'ChimBot/1.0 (bot de WhatsApp)' }
 const partidas = new Map()
@@ -29,7 +29,7 @@ const acciones = [
 const accionDe = texto => acciones.find(([, r]) => r.test(texto))?.[0] ?? null
 
 async function llamar(ruta, params = {}) {
-  const qs = new URLSearchParams({ apikey: claveLolhuman(), ...params })
+  const qs = new URLSearchParams({ apikey: lolKey(), ...params })
   const json = await getJson(`${api}/${ruta}?${qs}`, { timeout: 30_000 })
   if (json.status !== 200 || !json.result) throw new Error(String(json.message || 'sin resultado'))
   return json.result
@@ -96,7 +96,7 @@ async function traducir(texto) {
 
 const esIndonesia = pregunta => /indonesia/i.test(pregunta || '')
 
-async function saltarIndonesia(p, r) {
+async function skipIndo(p, r) {
   for (let i = 0; i < 5 && r.question && esIndonesia(r.question); i++) {
     p.session = r.session || p.session
     p.step = r.step ?? p.step
@@ -106,7 +106,7 @@ async function saltarIndonesia(p, r) {
   return r
 }
 
-async function adivinarConIA(p) {
+async function guessAI(p) {
   const lineas = p.historial.map((h, i) => `${i + 1}. ${h.pregunta} → ${h.respuesta}`).join('\n')
   const descartados = p.descartados.length ? `\nYa se sabe que NO es: ${p.descartados.join(', ')}.` : ''
   const salida = await preguntarIA(`Estas son las preguntas de una partida de Akinator y lo que respondió el jugador sobre el personaje en el que está pensando:\n${lineas}${descartados}\n\n¿Quién es el personaje? Responde solo con su nombre más conocido, sin explicación. Si no lo puedes deducir con seguridad, responde exactamente: nose`)
@@ -146,7 +146,7 @@ function vigilar(conn, p) {
 
 const textoPregunta = p => `_*${p.numero}.* ${p.pregunta}_ 🧞`
 
-async function mostrarIntento(conn, m, p, intento, previo = '') {
+async function showGuess(conn, m, p, intento, previo = '') {
   p.intentos++
   p.adivinando = intento
   const antes = previo ? `${previo}\n\n` : ''
@@ -159,25 +159,25 @@ async function mostrarIntento(conn, m, p, intento, previo = '') {
   return conn.sendMessage(p.chat, { text: texto }, { quoted: m })
 }
 
-async function intentarAdivinar(conn, m, p, progreso, previo) {
+async function tryGuess(conn, m, p, progreso, previo) {
   if (!(progreso >= umbralSeguro) || p.historial.length < 5 || p.intentosIA >= maxIntentosIA || p.intentos >= maxIntentos) return false
-  if (p.historial.length - p.ultimoIntento < preguntasEntreIntentos) return false
+  if (p.historial.length - p.ultimoIntento < guessGap) return false
   p.ultimoIntento = p.historial.length
-  const nombre = await adivinarConIA(p).catch(() => null)
+  const nombre = await guessAI(p).catch(() => null)
   if (!nombre) return false
   p.intentosIA++
-  await mostrarIntento(conn, m, p, { nombre, ...await fichaWiki(nombre) }, previo)
+  await showGuess(conn, m, p, { nombre, ...await fichaWiki(nombre) }, previo)
   return true
 }
 
 async function siguiente(conn, m, p, r, { previo = '', sinIntento = false } = {}) {
-  r = await saltarIndonesia(p, r)
+  r = await skipIndo(p, r)
   p.session = r.session || p.session
   p.step = r.step ?? p.step
 
   if (r.name) {
     const descripcion = capitalizar(await traducir(r.description))
-    return mostrarIntento(conn, m, p, { nombre: r.name, descripcion, foto: r.image, deAkinator: true }, previo)
+    return showGuess(conn, m, p, { nombre: r.name, descripcion, foto: r.image, deAkinator: true }, previo)
   }
 
   p.numero++
@@ -186,7 +186,7 @@ async function siguiente(conn, m, p, r, { previo = '', sinIntento = false } = {}
     return m.reply('_Me rindo, no sé quién es. Me ganaste._ 😤')
   }
   p.pregunta = await traducir(r.question)
-  if (!sinIntento && await intentarAdivinar(conn, m, p, r.progression, previo)) return
+  if (!sinIntento && await tryGuess(conn, m, p, r.progression, previo)) return
   return conn.sendMessage(p.chat, { text: `${previo ? `${previo}\n\n` : ''}${textoPregunta(p)}` }, { quoted: m })
 }
 
@@ -247,10 +247,10 @@ let handler = async (m, { conn, text }) => {
     const p = {
       chat: m.chat, jugador: m.sender, jugadorPn: m.pn?.(m.sender),
       server: r.server, session: r.session, step: r.step, numero: 1,
-      historial: [], descartados: [], intentos: 0, intentosIA: 0, ultimoIntento: -preguntasEntreIntentos,
+      historial: [], descartados: [], intentos: 0, intentosIA: 0, ultimoIntento: -guessGap,
       adivinando: null, ocupado: false
     }
-    r = await saltarIndonesia(p, r)
+    r = await skipIndo(p, r)
     if (!r.question) throw new Error('sin pregunta')
     p.session = r.session || p.session
     p.step = r.step ?? p.step

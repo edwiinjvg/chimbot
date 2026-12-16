@@ -1,7 +1,7 @@
 import fs from 'fs'
 import yts from 'yt-search'
 import { fileURLToPath } from 'url'
-import { enviarYoutube } from '../../lib/helpers/ytdlp.js'
+import { sendYt } from '../../lib/helpers/ytdlp.js'
 import { precios } from '../../lib/economy.js'
 
 const banner = fileURLToPath(new URL('../../media/search/ytsearch.jpg', import.meta.url))
@@ -32,7 +32,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     session.descargando = true
     await m.espera()
     try {
-      return await enviarYoutube(conn, m, video, isAudio)
+      return await sendYt(conn, m, video, isAudio)
     } catch (e) {
       console.error('❌ yts:', e.message)
       await m.reply(global.messages.error)

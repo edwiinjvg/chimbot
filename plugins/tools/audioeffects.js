@@ -3,7 +3,7 @@ import os from 'os'
 import path from 'path'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
-import { preciosMonedas } from '../../lib/economy.js'
+import { coinPrices } from '../../lib/economy.js'
 
 const run = promisify(execFile)
 const maxMb = 30
@@ -81,6 +81,6 @@ let handler = async (m, { conn, usedPrefix, command }) => {
 
 handler.efectos = Object.keys(efectos)
 handler.command = [...Object.keys(efectos), ...Object.keys(alias)]
-handler.coins = m => esAudio(m.quoted) || esAudio(m) ? preciosMonedas.audio : 0
+handler.coins = m => esAudio(m.quoted) || esAudio(m) ? coinPrices.audio : 0
 
 export default handler

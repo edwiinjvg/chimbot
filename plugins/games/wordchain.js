@@ -1,4 +1,4 @@
-import { tag, leerDatos } from '../../lib/simple.js'
+import { tag, readData } from '../../lib/simple.js'
 import { normalizeJid } from '../../lib/helpers/jid.js'
 import { caja } from '../../lib/helpers/caja.js'
 import { economia } from '../../lib/economy.js'
@@ -16,7 +16,7 @@ const palabras = {
   ayuda: ['ayuda', 'help', 'reglas', 'info']
 }
 
-const respuestasSala = {
+const lobbyReplies = {
   unirse: ['unirme', 'unirse', 'me uno', 'yo', 'entro', 'entrar'],
   empezar: palabras.empezar
 }
@@ -44,7 +44,7 @@ const alGrupo = '- _El resultado sale en el grupo cuando termine la partida._ �
 let diccionario
 let fechaDiccionario
 function existe(palabra) {
-  const lista = leerDatos('game/chain', [])
+  const lista = readData('game/chain', [])
   if (lista !== fechaDiccionario) {
     fechaDiccionario = lista
     diccionario = new Set(lista)
@@ -74,7 +74,7 @@ function enOtroJuego(m) {
   return Object.entries(global.juegosPrivados).find(([juego, mapa]) => juego !== 'encadenadas' && [...mapa.values()].some(p => p.estado !== 'terminada' && p.jugadores.some(j => ids.includes(j))))?.[0]
 }
 
-function conMenciones(m) {
+function addMentions(m) {
   const reply = m.reply
   m.reply = (texto, extra = {}) => {
     const conocidos = [m.sender, ...[...partidas.values()].flatMap(p => p.vistos)]
@@ -142,7 +142,7 @@ function cerrar(p) {
   if (partidas.get(p.chat) === p) partidas.delete(p.chat)
 }
 
-function programarSala(conn, p) {
+function lobbyTimer(conn, p) {
   clearTimeout(p.timer)
   p.timer = setTimeout(() => {
     if (!vivas(p) || p.estado !== 'sala') return
@@ -254,7 +254,7 @@ async function entrar(conn, m, p, suya, usedPrefix, command) {
       chat: m.chat, usedPrefix, command, creador: m.sender, jugadores: [m.sender], vivos: [], vistos: [m.sender], estado: 'sala',
       salas: new Set(), letra: '', usadas: new Set(), cadena: [], turno: 0, ronda: 1, reloj: 0, timer: null
     }
-    programarSala(conn, nueva)
+    lobbyTimer(conn, nueva)
     partidas.set(m.chat, nueva)
     return guardarSala(nueva, await m.reply(sala(nueva, `_*${tag(m.sender)}* abrió una sala de palabras encadenadas._ 🔗`)))
   }
@@ -262,7 +262,7 @@ async function entrar(conn, m, p, suya, usedPrefix, command) {
   if (p.jugadores.length >= maximo) return m.reply(`_¡Sala llena! el límite es de ${maximo} jugadores._`)
   p.jugadores.push(m.sender)
   if (!p.vistos.includes(m.sender)) p.vistos.push(m.sender)
-  programarSala(conn, p)
+  lobbyTimer(conn, p)
   return guardarSala(p, await m.reply(sala(p, `_*${tag(m.sender)}* se unió a la sala de palabras encadenadas._ 🔗`)))
 }
 
@@ -324,27 +324,27 @@ async function salir(conn, m, p, jugador) {
   return guardarSala(p, await decirGrupo(conn, p, sala(p, `_*${tag(jugador)}* abandonó la sala._`)))
 }
 
-async function responderSala(conn, m) {
+async function onLobbyReply(conn, m) {
   const p = partidas.get(m.chat)
   if (!p || p.estado !== 'sala') return false
   const id = m.quoted?.key?.id
   const citado = Boolean(id && m.quoted.key.fromMe && p.salas.has(id))
   const op = limpiar(m.text).replace(/[^a-z0-9ñ ]/g, '').trim()
-  const lista = citado ? respuestasSala : sinCitar
+  const lista = citado ? lobbyReplies : sinCitar
   const accion = Object.keys(lista).find(k => lista[k].includes(op))
   if (!accion) return false
   if (!citado) {
     if (accion === 'empezar' && m.sender !== p.creador && !m.isAdmin && !m.isOwner) return false
     if (accion === 'unirse' && buscar(m).p) return false
   }
-  conMenciones(m)
+  addMentions(m)
   if (accion === 'empezar') await empezar(conn, m, p, { isAdmin: m.isAdmin, isOwner: m.isOwner })
   else await entrar(conn, m, p, buscar(m).p, p.usedPrefix, p.command)
   return true
 }
 
 let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) => {
-  conMenciones(m)
+  addMentions(m)
   const op = limpiar(args[0])
   const { p: suya, jugador } = buscar(m)
 
@@ -371,11 +371,11 @@ let handler = async (m, { conn, args, usedPrefix, command, isAdmin, isOwner }) =
 
 handler.before = async (m, { conn }) => {
   if (!partidas.size || m.fromMe || !m.text) return false
-  if (m.isGroup) return responderSala(conn, m)
+  if (m.isGroup) return onLobbyReply(conn, m)
   if (global.config.prefixes.some(x => m.text.trim().startsWith(x))) return false
   const { p, jugador } = buscar(m)
   if (!p || p.estado !== 'jugando' || !p.vivos.includes(jugador)) return false
-  conMenciones(m)
+  addMentions(m)
   return jugar(conn, m, p, jugador)
 }
 

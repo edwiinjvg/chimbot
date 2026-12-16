@@ -1,4 +1,4 @@
-import { addExif, cajaSticker, autorSticker } from '../../lib/sticker.js'
+import { addExif, stickerBox, stickerAuthor } from '../../lib/sticker.js'
 
 let handler = async (m, { conn, text, user, usedPrefix, command }) => {
   const q = m.quoted?.mtype === 'stickerMessage' ? m.quoted : m.mtype === 'stickerMessage' ? m : null
@@ -8,7 +8,7 @@ let handler = async (m, { conn, text, user, usedPrefix, command }) => {
   }
 
   let [packname, author] = text.split('|').map(v => v.trim())
-  if (!packname) packname = cajaSticker(autorSticker(m, user))
+  if (!packname) packname = stickerBox(stickerAuthor(m, user))
   if (!author) author = global.sticker?.author ?? ''
 
   const sticker = addExif(await q.download(), packname, author)

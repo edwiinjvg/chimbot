@@ -1,8 +1,8 @@
 import sharp from 'sharp'
-import { tag, pick, registrarRespondedor, pendienteDe, nombreDe } from '../../lib/simple.js'
+import { tag, pick, addResponder, getPending, getName } from '../../lib/simple.js'
 import { caja, separador } from '../../lib/helpers/caja.js'
 import { economia } from '../../lib/economy.js'
-import { buscarRival } from '../../lib/pvp.js'
+import { findRival } from '../../lib/pvp.js'
 
 const lineasGanadoras = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -64,7 +64,7 @@ const decir = (sock, chat, text, mentions = [], quoted) =>
 const partidaDe = jid => [...partidas.values()].find(p => p.jugadores.includes(jid))
 const retoDe = jid => [...retos.values()].find(r => r.retador === jid || r.rival === jid)
 
-const hayRetoPendiente = jid => [...retos.values()].some(r => r.rival === jid)
+const hasChallenge = jid => [...retos.values()].some(r => r.rival === jid)
 
 function dibujar(p) {
   const [x, o] = p.jugadores
@@ -165,7 +165,7 @@ async function mandar(sock, p, lineas, quoted, estado) {
 const lineaTurno = p =>
   `- _*${nombre(p.jugadores[p.turno])}* escribe un número del *1* al *9*._`
 
-function crearPartida({ chat, jugadores }) {
+function newGame({ chat, jugadores }) {
   return { id: ++contador, chat, jugadores, tablero: tableroVacio(), turno: 0, timer: null }
 }
 
@@ -175,7 +175,7 @@ function programar(sock, p) {
 }
 
 async function empezar(sock, p, quoted) {
-  p.nombres = p.jugadores.map(j => (j === botId ? null : nombreDe(sock, quoted, j)))
+  p.nombres = p.jugadores.map(j => (j === botId ? null : getName(sock, quoted, j)))
   partidas.set(p.id, p)
   programar(sock, p)
 
@@ -229,7 +229,7 @@ async function agotado(sock, p) {
   return mandar(sock, p, [`- _*${tag(perdedor)}* no jugó a tiempo._ ⏰`, ...lineas], null, { texto: `${apodo(p, p.jugadores.indexOf(perdedor))} no jugó a tiempo`, color: colorMarca.X })
 }
 
-function reembolsarHuerfana(user, jid) {
+function refundBet(user, jid) {
   const n = user.tttApuesta
   if (!n || partidaDe(jid)) return 0
   user.tttApuesta = 0
@@ -279,7 +279,7 @@ async function contraBot(sock, m) {
   if (partidaDe(m.sender)) return m.reply('_Ya estás en una partida de tres en raya._ 🎮')
   if (retoDe(m.sender)) return m.reply('_Tienes un reto pendiente, espera a que lo respondan o caduque._ ⏳')
 
-  return empezar(sock, crearPartida({ chat: m.chat, jugadores: [m.sender, botId] }), m)
+  return empezar(sock, newGame({ chat: m.chat, jugadores: [m.sender, botId] }), m)
 }
 
 async function retar(sock, m, rival) {
@@ -293,7 +293,7 @@ async function retar(sock, m, rival) {
 
   if (partidaDe(m.sender)) return m.reply('_Ya estás en una partida de tres en raya._ 🎮')
   if (partidaDe(rival)) return m.reply(`_*${tag(rival)}* ya está en una partida, espera a que termine._ 🎮`, { mentions: [rival] })
-  if (retoDe(m.sender) || retoDe(rival) || pendienteDe(rival)) {
+  if (retoDe(m.sender) || retoDe(rival) || getPending(rival)) {
     return m.reply('_Ya hay un reto pendiente con alguno de los dos, espera a que se resuelva._ ⏳')
   }
 
@@ -327,7 +327,7 @@ async function aceptar(sock, m) {
     return m.reply('_Alguno de los dos ya está en otra partida, el reto se canceló._ 🎮')
   }
   const jugadores = pick([[retador, rival], [rival, retador]])
-  return empezar(sock, crearPartida({ chat: reto.chat, jugadores }), m)
+  return empezar(sock, newGame({ chat: reto.chat, jugadores }), m)
 }
 
 async function rechazar(sock, m) {
@@ -346,8 +346,8 @@ async function expirar(sock, reto) {
     [reto.retador, reto.rival])
 }
 
-registrarRespondedor('ttt', {
-  tiene: hayRetoPendiente,
+addResponder('ttt', {
+  tiene: hasChallenge,
   esMensaje: (jid, id) => [...retos.values()].some(r => r.rival === jid && r.mensaje === id),
   aceptar: (sock, m) => aceptar(sock, m),
   rechazar: (sock, m) => rechazar(sock, m)
@@ -363,7 +363,7 @@ const panel = c => `${caja(' ❌ *「 TRES EN RAYA 」* ⭕', [
 let handler = async (m, { conn, args, usedPrefix, command }) => {
   const [opcion] = args.filter(a => !a.startsWith('@')).map(a => a.toLowerCase())
 
-  const rival = buscarRival(conn, m)
+  const rival = findRival(conn, m)
   if (rival) return retar(conn, m, rival)
 
   if (['bot', 'ia'].includes(opcion)) return contraBot(conn, m)
@@ -374,7 +374,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 handler.before = async (m, { conn, user }) => {
   if (m.fromMe || !m.text) return false
 
-  const devuelto = reembolsarHuerfana(user, m.sender)
+  const devuelto = refundBet(user, m.sender)
   if (devuelto) await m.reply(`_Se te devolvieron *${devuelto}* monedas de una partida que se cortó cuando el bot se reinició._ 🪙`)
 
   if (!partidaDe(m.sender)) return false

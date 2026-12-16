@@ -1,11 +1,11 @@
-import { hms, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
+import { hms, readData, pickNew } from '../../lib/simple.js'
 import { economia, azar } from '../../lib/economy.js'
-import { conImagen } from '../../lib/helpers/caja.js'
+import { withImage } from '../../lib/helpers/caja.js'
 
 const cfg = economia.hourly
 
 const encabezado = m => {
-  const elegido = elegirSinRepetir(`recompensa:${m.sender}`, leerDatos('economy/claim', []))
+  const elegido = pickNew(`recompensa:${m.sender}`, readData('economy/claim', []))
   const item = typeof elegido === 'string' ? { texto: elegido } : elegido
   const { texto, emoji = '🎁' } = item?.texto ? item : {}
   return texto ? `_¡${texto}!_ ${emoji}` : '_Reclamaste tu recompensa de la hora, obtienes:_'
@@ -13,20 +13,20 @@ const encabezado = m => {
 
 let handler = async (m, { conn, user }) => {
   const recompensa = azar(cfg.monedas)
-  const xpRecompensa = azar(cfg.exp)
-  const diamantesRecompensa = azar(cfg.diamantes)
+  const xpReward = azar(cfg.exp)
+  const diamondReward = azar(cfg.diamantes)
 
   user.coins += recompensa
-  user.diamonds += diamantesRecompensa
-  user.exp += xpRecompensa
+  user.diamonds += diamondReward
+  user.exp += xpReward
 
   const lineas = [
     `- ${encabezado(m)}\n`,
     `- _*${recompensa}* monedas._ 🪙`,
-    `- _*${xpRecompensa}* XP._ ✨`
+    `- _*${xpReward}* XP._ ✨`
   ]
-  if (diamantesRecompensa) lineas.push(`- _*${diamantesRecompensa}* diamante${diamantesRecompensa === 1 ? '' : 's'}._ 💎`)
-  return conImagen(conn, m, 'hourly.jpg', lineas.join('\n'))
+  if (diamondReward) lineas.push(`- _*${diamondReward}* diamante${diamondReward === 1 ? '' : 's'}._ 💎`)
+  return withImage(conn, m, 'hourly.jpg', lineas.join('\n'))
 }
 
 handler.command = ['hourly', 'horario', 'hora']
