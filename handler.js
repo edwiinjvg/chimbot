@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'url'
 
 import { initUser, initChat, initSettings, newUser, saveName } from './lib/database.js'
 import { smsg, formatTime, descargando, busyMsg } from './lib/simple.js'
-import { logMessage } from './lib/consola.js'
+import { logMessage, logBox } from './lib/consola.js'
 import { addExp, levelMsg } from './lib/level.js'
 import { normalizeJid } from './lib/helpers/jid.js'
 import { economia, processEconomy, refund, getPrice, getCoinPrice, chargeMsg, coinsChargeMsg } from './lib/economy.js'
@@ -86,7 +86,7 @@ async function loadPlugin(file) {
 
 export async function loadPlugins() {
   for (const file of listPlugins()) await loadPlugin(file)
-  console.log(chalk.green(`${Object.keys(global.plugins).length} plugins cargados ✔️`))
+  logBox('green', `${Object.keys(global.plugins).length} plugins cargados ✔️`)
 
   try {
     const timers = new Map()

@@ -1,4 +1,4 @@
-import './lib/consola.js'
+import { logBox } from './lib/consola.js'
 import './config.js'
 import makeWASocket, {
   useMultiFileAuthState,
@@ -112,14 +112,13 @@ async function startBot() {
           try {
             let code = await sock.requestPairingCode(phone)
             code = code?.match(/.{1,4}/g)?.join('-') ?? code
-            console.log('\nCódigo de vinculación:\n', chalk.bgGreen.black(` ${code} `))
-            console.log('WhatsApp > Dispositivos vinculados > Vincular con el número de teléfono\n')
+            logBox('green', `Código de vinculación: ${code} 🔑`, 'WhatsApp > Dispositivos vinculados > Vincular con el número de teléfono')
           } catch (e) {
             console.error(chalk.red('❌ No se pudo generar el código:'), e.message)
           }
         }
       } else {
-        console.log(chalk.yellow('Escanea este QR en WhatsApp > Dispositivos vinculados:'))
+        logBox('yellow', 'Escanea este QR en WhatsApp > Dispositivos vinculados 📷')
         qrcode.generate(qr, { small: true })
       }
     }
@@ -127,17 +126,17 @@ async function startBot() {
     if (connection === 'open') {
       onConnect()
       initSettings(normalizeJid(sock.user.id))
-      console.log(chalk.green('Bot conectado correctamente ✅'))
+      logBox('green', 'Bot conectado correctamente ✅')
       notifyRestart(sock)
 
       const lids = await loadLids(sock)
-      if (!lids.length) console.log(chalk.yellow('No se pudo averiguar el LID del owner; si no te reconoce, pon "lid" en config.js'))
+      if (!lids.length) logBox('yellow', 'No se pudo averiguar el LID del owner; si no te reconoce, pon "lid" en config.js ⚠️')
     }
 
     if (connection === 'close') {
       const vinculado = Boolean(state.creds.registered || state.creds.me)
       const cierre = onClose(lastDisconnect?.error?.output?.statusCode, vinculado)
-      if (cierre.mensaje) console.log(cierre.mensaje)
+      if (cierre.mensaje) logBox(cierre.color, cierre.mensaje)
 
       if (cierre.borrarSesion) {
         fs.rmSync(authDir, { recursive: true, force: true })
